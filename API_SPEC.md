@@ -641,7 +641,7 @@ These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **no
    ```
 6. **Finalise order (conditional, only if not already paid):**
    - `updated != null` → `Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, { $set: { status: "confirmed", paymentStatus: "paid" } })` → `303 ${CLIENT_URL}/payment/success?orderId=<id>&result=confirmed`.
-   - `updated === null` → `Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, { $set: { status: "cancelled", paymentStatus: "refund_pending" } })`; the `VALID` payment record is **kept** for refund → `303 ${CLIENT_URL}/payment/success?orderId=<id>&result=refund_pending` (success page shows the sold-out/refund-pending message).
+   - `updated === null` → `Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, { $set: { status: "cancelled", paymentStatus: "refund_pending" } })`; the `VALID` payment record is **kept** for refund → `303 ${CLIENT_URL}/payment/success?orderId=<id>&result=refund_pending&message=<server-generated sold-out/refund-pending message>`.
    - Late valid payment for an order already marked `failed` or `cancelled/unpaid` still runs steps 4–6 (can become `confirmed/paid` or `cancelled/refund_pending`). A batch `cancelled` status makes the batch filter fail, so the payment resolves to `refund_pending`.
 7. No JSON body on the normal path; `303` with `Location` header to the client origin only (built from `CLIENT_URL`, never from request input — no open redirect).
 

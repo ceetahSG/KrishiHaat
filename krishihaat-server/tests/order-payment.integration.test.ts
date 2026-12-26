@@ -46,6 +46,39 @@ class FakePaymentGateway implements PaymentGateway {
   readonly initiationRequests: GatewayOrder[] = [];
   readonly validations = new Map<string, unknown>();
   initializationUnavailable = false;
+  private validationBarrier:
+    | {
+        valIds: Set<string>;
+        expected: number;
+        arrivals: number;
+        promise: Promise<void>;
+        release: () => void;
+      }
+    | undefined;
+
+  synchronizeValidations(valIds: string[], expected = valIds.length): void {
+    let releasePromise!: () => void;
+    let rejectPromise!: (error: Error) => void;
+    const promise = new Promise<void>((resolve, reject) => {
+      releasePromise = resolve;
+      rejectPromise = reject;
+    });
+    const timeout = setTimeout(() => {
+      this.validationBarrier = undefined;
+      rejectPromise(new Error("Timed out waiting for concurrent validations"));
+    }, 10_000);
+    timeout.unref();
+    this.validationBarrier = {
+      valIds: new Set(valIds),
+      expected,
+      arrivals: 0,
+      promise,
+      release: () => {
+        clearTimeout(timeout);
+        releasePromise();
+      },
+    };
+  }
 
   async initiatePayment(order: GatewayOrder): Promise<string> {
     this.initiationRequests.push(order);
@@ -56,6 +89,15 @@ class FakePaymentGateway implements PaymentGateway {
   }
 
   async validatePayment(valId: string): Promise<unknown> {
+    const barrier = this.validationBarrier;
+    if (barrier?.valIds.has(valId)) {
+      barrier.arrivals += 1;
+      if (barrier.arrivals === barrier.expected) {
+        this.validationBarrier = undefined;
+        barrier.release();
+      }
+      await barrier.promise;
+    }
     const result = this.validations.get(valId);
     if (result instanceof Error) {
       throw result;
@@ -195,9 +237,11 @@ test(
       const closedBatch = await createBatch("Closed Batch", {
         status: "dispatched",
       });
-      const expiredBatch = await createBatch("Expired Batch", {
-        harvestDate: new Date(Date.now() - 86_400_000),
-      });
+      const expiredBatch = await createBatch("Expired Batch");
+      await Batch.updateOne(
+        { _id: expiredBatch._id },
+        { $set: { harvestDate: new Date(Date.now() - 86_400_000) } },
+      ).exec();
       const soldOutBatch = await createBatch("Sold Out Batch", {
         totalKg: 5,
         availableKg: 0,
@@ -647,10 +691,27 @@ test(
         limitedValB,
         validPaymentResult(limitedOrderB, limitedValB),
       );
-      await Promise.all([
+      gateway.synchronizeValidations([limitedValA, limitedValB]);
+      const limitedCallbackLocations = await Promise.all([
         callback("success", limitedOrderA.tranId, limitedValA),
         callback("success", limitedOrderB.tranId, limitedValB),
       ]);
+      const limitedRedirects = await Promise.all(
+        limitedCallbackLocations.map(locationFor),
+      );
+      assert.equal(
+        limitedRedirects.filter(
+          (location) => location.searchParams.get("result") === "confirmed",
+        ).length,
+        1,
+      );
+      const refundRedirect = limitedRedirects.find(
+        (location) =>
+          location.searchParams.get("result") === "refund_pending",
+      );
+      assert.ok(refundRedirect);
+      assert.match(refundRedirect.searchParams.get("message") ?? "", /sold out/i);
+      assert.match(refundRedirect.searchParams.get("message") ?? "", /refund is pending/i);
       assert.equal(
         (await Batch.findById(limitedBatch._id).lean().exec())?.availableKg,
         1,

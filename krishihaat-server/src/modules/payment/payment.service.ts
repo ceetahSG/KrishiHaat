@@ -18,6 +18,9 @@ interface ValidationResult {
   cardType: string;
 }
 
+const REFUND_PENDING_MESSAGE =
+  "This batch sold out before your order could be confirmed. Your payment was validated, and your refund is pending.";
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -99,6 +102,9 @@ function orderSuccessUrl(origin: string, order: OrderState): string {
   return clientUrl(origin, "success", {
     orderId: order._id.toString(),
     result,
+    ...(result === "refund_pending"
+      ? { message: REFUND_PENDING_MESSAGE }
+      : {}),
   });
 }
 
@@ -198,7 +204,7 @@ export async function processSuccessfulCallback(
       availableKg: { $gte: order.quantityKg },
     },
     { $inc: { availableKg: -order.quantityKg } },
-    { new: true },
+    { returnDocument: "after" },
   )
     .select("_id")
     .lean()
@@ -228,9 +234,10 @@ export async function processSuccessfulCallback(
         orderId: order._id.toString(),
         result: "confirmed",
       })
-    : clientUrl(clientOrigin, "success", {
-        orderId: order._id.toString(),
-        result: "refund_pending",
+    : orderSuccessUrl(clientOrigin, {
+        _id: order._id,
+        status: "cancelled",
+        paymentStatus: "refund_pending",
       });
 }
 
