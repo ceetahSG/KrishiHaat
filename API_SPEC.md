@@ -89,7 +89,7 @@ List endpoints accept `page` (integer, min 1, default 1) and `limit` (integer, m
 | Endpoint(s) | Access | Middleware chain (in order) |
 |---|---|---|
 | `GET /api/batches`, `GET /api/batches/:id`, `GET /api/crops` | Public | — |
-| `POST /api/orders`, `GET /api/orders/my`, `GET /api/payments/my`, `POST /api/ai/harvest-assistant` | Buyer | `verifyToken`, `verifyUser` |
+| `POST /api/orders`, `GET /api/orders/my`, `GET /api/payments/my`, `POST /api/ai/chat` | Buyer | `verifyToken`, `verifyUser` |
 | `POST /api/batches`, `PATCH /api/batches/:id`, `DELETE /api/batches/:id`, `PATCH /api/batches/:id/status`, `GET /api/batches/:id/orders`, `GET /api/operator/stats` | Operator | `verifyToken`, then `verifyVerifiedOperator` for batch writes / `verifyOperator` for reads |
 | `POST /api/crops`, `PATCH /api/crops/:id`, `DELETE /api/crops/:id`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments`, `GET /api/admin/stats` | Admin | `verifyToken`, `verifyAdmin` |
 
@@ -108,7 +108,7 @@ List endpoints accept `page` (integer, min 1, default 1) and `limit` (integer, m
 | `GET /api/orders/my/stats` | `verifyToken`, `verifyUser` | Buyer overview stat cards |
 | `GET /api/orders/:id` | `verifyToken`, `verifyUser` | One order for payment result page (buyer-scoped) |
 | `GET /api/payments/my` | `verifyToken`, `verifyUser` | Buyer payment history |
-| `POST /api/ai/harvest-assistant` | `verifyToken`, `verifyUser` | Gemini Harvest Assistant chat |
+| `POST /api/ai/chat` | `verifyToken`, `verifyUser` | Gemini Harvest Assistant chat |
 | `GET /api/operator/stats` | `verifyToken`, `verifyOperator` | Operator overview aggregation cards |
 | `GET /api/operator/batches` | `verifyToken`, `verifyOperator` | Operator's own batches (My Batches table) |
 | `POST /api/batches` | `verifyToken`, `verifyVerifiedOperator` | Create batch |
@@ -141,7 +141,7 @@ List endpoints accept `page` (integer, min 1, default 1) and `limit` (integer, m
 | `batch/` | `GET /api/batches`, `GET /api/batches/:id`, `POST /api/batches`, `PATCH /api/batches/:id`, `DELETE /api/batches/:id`, `PATCH /api/batches/:id/status`, `GET /api/batches/:id/orders` | `batches` — `Batch` |
 | `order/` | `POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/my/stats`, `GET /api/orders/:id` | `orders` — `Order` |
 | `payment/` | `GET /api/payments/my`, `POST /api/payments/success`, `POST /api/payments/fail`, `POST /api/payments/cancel` | `payments` — `Payment` |
-| `ai/` | `POST /api/ai/harvest-assistant` | none — Gemini client/prompt/rate-limit only |
+| `ai/` | `POST /api/ai/chat` | none — Gemini client/prompt/rate-limit only |
 | `dashboard/` | `GET /api/operator/stats`, `GET /api/operator/batches`, `GET /api/admin/stats`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments` | none — aggregations over existing collections (admin verify writes `users.isVerified` via `User.updateOne`) |
 
 No `modules/operator` or `modules/admin` folder exists; every `/api/operator/*` and `/api/admin/*` URL is unchanged. `GET /api/admin/crops` belongs to `modules/crop` (`adminCropRouter`); the other `/api/admin/*` routes and all `/api/operator/*` routes belong to `modules/dashboard` (`adminRouter`, `operatorRouter`). Cross-module reads: `batch.service` reads `Crop`; `order.service → payment.service` (init); `payment.service` reads the `Order` model directly; `dashboard.service` reads `User`/`Crop`/`Batch`/`Order`/`Payment` models. See `ARCHITECTURE.md §3.2, §7`.
@@ -383,13 +383,13 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 - **Query:** `status` optional (`VALID|FAILED|CANCELLED`); `page` default 1; `limit` default 20, max 100. Sort `createdAt: -1, _id: -1`.
 - **Response 200:** `{ success: true, payments: PaymentBuyerView[], total, page, limit, totalPages }`.
 
-### 6.6 `POST /api/ai/harvest-assistant`
+### 6.6 `POST /api/ai/chat`
 
-- **Auth:** `verifyToken`, `verifyUser` (buyers only). Additional in-memory per-user rate limit: 10 requests / minute → `429`.
+- **Auth:** `verifyToken`, `verifyUser` (buyers only). Additional in-memory per-user sliding-window rate limit: 10 requests / minute → `429`.
 - **Request:** `{ "message": "I need 10 kg of good mango in Dhaka this month" }` — trimmed, 1–500 chars.
-- **Server behaviour:** load up to 20 batches where `status: "open"`, `availableKg: { $gt: 0 }`, `harvestDate: { $gt: now }`, sorted `harvestDate: 1`; if none exist, short-circuit with a deterministic reply (no Gemini call). Otherwise call Gemini via `modules/ai/gemini.client.ts` (`@google/genai`, model `env.GEMINI_MODEL`, system instruction from `ai.prompt.ts`) with the buyer's message plus the compact public catalogue (id, title, crop, category, district, farm, harvest date, price/kg, min order, delivery charge, available kg, description ≤ 160 chars). No personal data is sent. Response plain text only; model must only recommend batches in the supplied list.
+- **Server behaviour:** load up to 20 batches where `status: "open"`, `availableKg: { $gt: 0 }`, `harvestDate: { $gt: now }`, sorted by `harvestDate` and `_id`; if none exist, return a deterministic reply without calling Gemini. Otherwise call Gemini via `modules/ai/gemini.client.ts` (`@google/genai` Interactions API, model `GEMINI_MODEL`, system instruction from `ai.prompt.ts`) with the buyer's message plus the live catalog (id, title, crop, category, district, farm, harvest date, price/kg, min order, delivery charge, available kg, description ≤ 160 chars). No personal data is sent. The call is stateless (`store: false`), has a 25-second timeout, and returns validated non-empty plain text (≤ 4,000 chars); the prompt requires batch-specific facts to come only from the supplied catalog.
 - **Response 200:** `{ success: true, reply: "…" }`.
-- **Errors:** `400` invalid message; `401`; `403` non-buyer; `429` rate limit (`"Too many requests. Please wait a moment and try again."`); `502` Gemini/network upstream error; `503` quota/limit or timeout (`"The AI assistant is busy right now. Please try again in a minute."`). Errors never include the API key or upstream raw body.
+- **Errors:** `400` invalid message; `401`; `403` non-buyer; `429` rate limit (`"Too many requests. Please wait a moment and try again."`); `502` Gemini/API or invalid response; `503` quota, upstream busy, or timeout (`"The AI assistant is busy right now. Please try again in a minute."`). Errors never include the API key or upstream raw body.
 
 ---
 
@@ -691,7 +691,7 @@ These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **no
 | `/dashboard/admin/batches` | `GET /api/admin/batches?status&page&limit` |
 | `/dashboard/admin/transactions` | `GET /api/admin/payments?status&page&limit` |
 | `/dashboard/profile` | `useSession` + `GET /api/users/me`, `authClient.updateUser`, `useSession().refetch()` |
-| `/assistant` | `POST /api/ai/harvest-assistant` (buyer only) |
+| `/assistant` | `POST /api/ai/chat` (buyer only) |
 
 All protected calls go through `apiFetch` (Bearer JWT, one-time refresh on 401). Public calls use plain `fetch`/`publicFetch` without credentials.
 

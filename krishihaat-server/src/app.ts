@@ -19,6 +19,8 @@ export function createApp(
       | "SSLCOMMERZ_STORE_ID"
       | "SSLCOMMERZ_STORE_PASSWD"
       | "SSLCOMMERZ_IS_SANDBOX"
+      | "GEMINI_API_KEY"
+      | "GEMINI_MODEL"
     >
   >,
   auth: Auth,

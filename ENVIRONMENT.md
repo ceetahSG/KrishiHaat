@@ -53,7 +53,7 @@ Server variables live in `krishihaat-server/.env` (local) and Render → Environ
 | `SSLCOMMERZ_STORE_PASSWD` | yes | sandbox store password | sandbox store password | server-only; used in init + Validation API |
 | `SSLCOMMERZ_IS_SANDBOX` | yes | `true` | `true` | boolean; must remain `true` for this assignment (sandbox endpoints only) |
 | `GEMINI_API_KEY` | yes | AI Studio key | AI Studio key | server-only; never prefix with `NEXT_PUBLIC_`; never log |
-| `GEMINI_MODEL` | yes | `gemini-3.5-flash-lite` | `gemini-3.5-flash-lite` | default candidate at doc time (**D10**); verify availability with the project's key at implementation; change is a one-line env edit isolated in `modules/ai/gemini.client.ts` |
+| `GEMINI_MODEL` | yes | `gemini-4-neon` | `gemini-4-neon` | Google Gemini model code; can be changed without code changes |
 
 No other server secrets are required. `config/env.ts` should reject unknown/missing required keys and never print secret values. Optional operational variables (e.g. `LOG_LEVEL`) are not needed for MVP.
 
@@ -83,7 +83,7 @@ SSLCOMMERZ_STORE_ID=replace-with-sandbox-store-id
 SSLCOMMERZ_STORE_PASSWD=replace-with-sandbox-store-password
 SSLCOMMERZ_IS_SANDBOX=true
 GEMINI_API_KEY=replace-with-gemini-api-key
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-4-neon
 ```
 
 **`krishihaat-client/.env.example`**
@@ -147,7 +147,7 @@ Use a distinct value for local and production. Rotating it invalidates existing 
 ### 3.5 Google Gemini (AI Studio)
 
 1. Create an API key in Google AI Studio → `GEMINI_API_KEY` (server env only).
-2. Confirm the chosen model is available to your key and free-tier quota; default `GEMINI_MODEL=gemini-3.5-flash-lite` (**D10**; at doc time current docs use the Interactions API `ai.interactions.create({ model, input, system_instruction })` and `interaction.output_text` via `@google/genai`, isolated in `modules/ai/gemini.client.ts`).
+2. Choose a model available to your key and quota; default `GEMINI_MODEL=gemini-4-neon`. The server uses the `@google/genai` Interactions API with stateless interactions (`store: false`) and a request timeout.
 3. Free-tier 429/RESOURCE_EXHAUSTED is expected under load: API maps to `503` with friendly copy; the UI shows a friendly error bubble. Do not log the key.
 4. Never create a `NEXT_PUBLIC_GEMINI_*` variable; the Gemini SDK is never imported in `krishihaat-client/`.
 
@@ -335,6 +335,6 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 | **D1-A** Better Auth on Express with cross-origin cookies | Current env matrix stands: `BETTER_AUTH_URL=SERVER_URL` (Render), Google redirect on the Render domain, `SameSite=None; Secure` cookies, `trustedOrigins=[CLIENT_URL]`. If Safari ITP blocks cookies and the documented **D1-B** fallback is later adopted, Vercel rewrites `/api/:path*` → Render; `BETTER_AUTH_URL` becomes the client origin, the Google redirect URI moves to the Vercel domain, cookies become first-party; server CORS/trustedOrigins adjust accordingly. |
 | **D2-A** Two repositories | App folders are `krishihaat-client/` and `krishihaat-server/`; Vercel imports the client repo root and Render imports the server repo root; each repo has its own `.env.example` and host env settings. |
 | **D7-A** No IPN/reconciliation in MVP | No IPN URL env var or callback configuration; only `${SERVER_URL}/api/payments/{success,fail,cancel}` are built. Adopting D7-B later would add `POST /api/payments/ipn` (URL derived from `SERVER_URL`) and optional SSLCommerz IPN settings. |
-| **D10-A** Gemini model default | `GEMINI_MODEL=gemini-3.5-flash-lite` in server env; confirm the model is available to the project's key at implementation — only this env value changes. |
+| **D10-A** Gemini model default | `GEMINI_MODEL=gemini-4-neon`; override with another supported model in server environment when needed. |
 | **D9-A** No email verification/password reset | No mail-provider env vars; add them only if email flows are introduced later. |
 | **D6-A** Image URLs only | No upload-service env vars or SDK (no `IMGBB_API_KEY`); image URLs are stored as `https://…` strings. |

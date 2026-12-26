@@ -2,7 +2,7 @@
 
 Express 5 + TypeScript (ESM) + Mongoose backend for KrishiHaat.
 
-> **Current stage:** backend foundation, Better Auth, crop/batch APIs, buyer orders, and SSLCommerz sandbox payments. Dashboards and AI endpoints remain unimplemented.
+> **Current stage:** backend foundation, Better Auth, crop/batch APIs, buyer orders, SSLCommerz sandbox payments, and the buyer Harvest Assistant API. Dashboards remain unimplemented.
 
 ## Requirements
 
@@ -37,6 +37,8 @@ ${SERVER_URL}/api/payments/cancel
 
 `SERVER_URL` must be the publicly reachable HTTPS origin in production. The API supplies these callback URLs during checkout; no callback URL or payment credential is accepted from the client. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB replica set to run order/payment integration tests without contacting the real gateway; those tests inject a fake gateway.
 
+The protected `POST /api/ai/chat` endpoint is available to authenticated buyers only. It loads up to 20 live, open, in-stock batches with future harvest dates and asks Gemini to answer from that catalog; no personal data or chat history is sent. Gemini requests are stateless and server-side, limited to 10 requests per buyer per minute, and use `GEMINI_API_KEY` and `GEMINI_MODEL` only from the backend environment. The `@google/genai` Interactions API call has a 25-second timeout; API credentials and upstream error details are never returned to clients.
+
 Check the server:
 
 ```bash
@@ -53,7 +55,7 @@ curl http://localhost:5000/api/health
 | `npm start` | Run the compiled server (`node dist/server.js`) |
 | `npm run typecheck` | Type-check without emitting files |
 | `npm run lint` | Run ESLint |
-| `npm test` | Run middleware tests and opt-in MongoDB-backed API/auth integration tests |
+| `npm test` | Run middleware, SDK adapter, and opt-in MongoDB-backed API integration tests |
 
 MongoDB-backed tests use temporary databases that are dropped after each run. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB URI to enable the API and Better Auth integration tests; otherwise they are skipped.
 
@@ -80,8 +82,9 @@ src/
 │   ├── user/user.model.ts     # User → users (shared with Better Auth)
 │   ├── crop/                  # Crop model, schemas, controllers, service, and routes
 │   ├── batch/                 # Batch model, schemas, controllers, service, and routes
-│   ├── order/                  # Order model, validation, buyer APIs, checkout creation
-│   └── payment/                # Payment model, SSLCommerz adapter, callbacks, buyer history
+│   ├── order/                 # Order model, validation, buyer APIs, checkout creation
+│   ├── payment/               # Payment model, SSLCommerz adapter, callbacks, buyer history
+│   └── ai/                    # Buyer chat, live batch context, prompt, Gemini SDK client
 └── routes/
     └── index.ts               # /api router and feature route mounting
 ```

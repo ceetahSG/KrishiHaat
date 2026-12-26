@@ -208,7 +208,7 @@ export const envSchema = z
     SSLCOMMERZ_STORE_PASSWD: requiredString("SSLCOMMERZ_STORE_PASSWD"),
     SSLCOMMERZ_IS_SANDBOX: sandboxFlagSchema,
     GEMINI_API_KEY: requiredString("GEMINI_API_KEY"),
-    GEMINI_MODEL: requiredString("GEMINI_MODEL").default("gemini-3.5-flash-lite"),
+    GEMINI_MODEL: requiredString("GEMINI_MODEL").default("gemini-4-neon"),
   })
   .superRefine((data, ctx) => {
     if (data.BETTER_AUTH_URL !== data.SERVER_URL) {

@@ -12,10 +12,12 @@ import {
 import { createAdminCropRouter, createCropRouter } from "../modules/crop/crop.routes.js";
 import { createOrderRouter } from "../modules/order/order.routes.js";
 import { createPaymentRouter } from "../modules/payment/payment.routes.js";
+import { createAiRouter } from "../modules/ai/ai.routes.js";
 import {
   createSslCommerzClient,
   type PaymentGateway,
 } from "../modules/payment/sslcommerz.client.js";
+import type { GeminiGenerator } from "../modules/ai/gemini.client.js";
 
 type ApiConfig = Readonly<
   Pick<
@@ -26,12 +28,15 @@ type ApiConfig = Readonly<
     | "SSLCOMMERZ_STORE_ID"
     | "SSLCOMMERZ_STORE_PASSWD"
     | "SSLCOMMERZ_IS_SANDBOX"
+    | "GEMINI_API_KEY"
+    | "GEMINI_MODEL"
   >
 >;
 
 export interface ApiRouterDependencies {
   auth?: AuthMiddlewareDependencies;
   paymentGateway?: PaymentGateway;
+  geminiGenerator?: GeminiGenerator;
 }
 
 export function createApiRouter(
@@ -61,6 +66,14 @@ export function createApiRouter(
   router.use(
     "/payments",
     createPaymentRouter(auth, config, paymentGateway),
+  );
+  router.use(
+    "/ai",
+    createAiRouter(
+      auth,
+      { apiKey: config.GEMINI_API_KEY, model: config.GEMINI_MODEL },
+      dependencies.geminiGenerator,
+    ),
   );
   return router;
 }

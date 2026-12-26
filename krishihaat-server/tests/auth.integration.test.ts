@@ -83,6 +83,8 @@ test(
           SSLCOMMERZ_STORE_ID: "test-store-id",
           SSLCOMMERZ_STORE_PASSWD: "test-store-password",
           SSLCOMMERZ_IS_SANDBOX: true,
+          GEMINI_API_KEY: "test-gemini-key",
+          GEMINI_MODEL: "gemini-4-neon",
         },
         auth,
       );
