@@ -9,7 +9,18 @@ import type { Auth } from "./modules/auth/auth.js";
 import { createApiRouter } from "./routes/index.js";
 
 export function createApp(
-  config: Readonly<Pick<Env, "CLIENT_URL" | "NODE_ENV" | "BETTER_AUTH_URL">>,
+  config: Readonly<
+    Pick<
+      Env,
+      | "CLIENT_URL"
+      | "NODE_ENV"
+      | "BETTER_AUTH_URL"
+      | "SERVER_URL"
+      | "SSLCOMMERZ_STORE_ID"
+      | "SSLCOMMERZ_STORE_PASSWD"
+      | "SSLCOMMERZ_IS_SANDBOX"
+    >
+  >,
   auth: Auth,
 ): Express {
   const app = express();

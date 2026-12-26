@@ -1,7 +1,7 @@
 # KrishiHaat — Database Design
 
-> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Revision (v1.1):** paths aligned with repositories `krishihaat-server/` and `krishihaat-client/` and the 8-module backend (no schema, collection, or index changes).
+> **Version:** 1.2 · **Date:** 2026-12-26
+> **Revision (v1.2):** added a unique `{ tranId, status }` payment index so repeated gateway callbacks cannot create duplicate result records; the five-collection constraint is unchanged.
 > **Database:** MongoDB (Atlas in production) · **ODM for application data:** Mongoose 9 (TypeScript)
 > **Hard constraint:** exactly **five application collections** — `users`, `crops`, `batches`, `orders`, `payments`. No additional application collections.
 
@@ -238,13 +238,14 @@ Search (`search=…`) runs server-side as an escaped, case-insensitive regex ove
 | Index | Purpose |
 |---|---|
 | `{ tranId: 1 }` **unique, partial** (`partialFilterExpression: { status: "VALID" }`) | Atomic idempotency claim — at most one VALID payment per `tranId`; duplicate callbacks hit E11000 and never decrement stock twice |
+| `{ tranId: 1, status: 1 }` unique | Prevents duplicate records for the same transaction result while allowing one FAILED/CANCELLED attempt record alongside a later VALID payment |
 | `{ buyerEmail: 1, createdAt: -1 }` | Buyer payment history |
 | `{ operatorEmail: 1, status: 1 }` | Operator revenue (VALID sum) |
 | `{ status: 1, createdAt: -1 }` | Admin transactions filter |
 | `{ orderId: 1 }`, `{ batchId: 1 }` | Lookups / analytics joins |
 | `{ valId: 1 }` | Validation lookup / audit |
 
-One order normally has one payment record; a FAILED/CANCELLED record may exist alongside a later VALID one for the same `tranId` (failed try, then valid), which is why `tranId` is unique **only** for `VALID`.
+One order normally has one payment record; a FAILED/CANCELLED record may exist alongside a later VALID one for the same `tranId` (failed try, then valid). The partial unique index claims VALID payments, and the compound unique index makes repeated callbacks for the same result idempotent.
 
 ---
 

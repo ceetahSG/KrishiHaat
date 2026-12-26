@@ -79,6 +79,10 @@ test(
           CLIENT_URL: authConfig.CLIENT_URL,
           NODE_ENV: authConfig.NODE_ENV,
           BETTER_AUTH_URL: authConfig.BETTER_AUTH_URL,
+          SERVER_URL: authConfig.BETTER_AUTH_URL,
+          SSLCOMMERZ_STORE_ID: "test-store-id",
+          SSLCOMMERZ_STORE_PASSWD: "test-store-password",
+          SSLCOMMERZ_IS_SANDBOX: true,
         },
         auth,
       );

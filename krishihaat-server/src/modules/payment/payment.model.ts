@@ -41,6 +41,7 @@ paymentSchema.index(
   { tranId: 1 },
   { unique: true, partialFilterExpression: { status: "VALID" } },
 );
+paymentSchema.index({ tranId: 1, status: 1 }, { unique: true });
 paymentSchema.index({ buyerEmail: 1, createdAt: -1 });
 paymentSchema.index({ operatorEmail: 1, status: 1 });
 paymentSchema.index({ status: 1, createdAt: -1 });

@@ -10,13 +10,38 @@ import {
   createOperatorBatchRouter,
 } from "../modules/batch/batch.routes.js";
 import { createAdminCropRouter, createCropRouter } from "../modules/crop/crop.routes.js";
+import { createOrderRouter } from "../modules/order/order.routes.js";
+import { createPaymentRouter } from "../modules/payment/payment.routes.js";
+import {
+  createSslCommerzClient,
+  type PaymentGateway,
+} from "../modules/payment/sslcommerz.client.js";
+
+type ApiConfig = Readonly<
+  Pick<
+    Env,
+    | "BETTER_AUTH_URL"
+    | "CLIENT_URL"
+    | "SERVER_URL"
+    | "SSLCOMMERZ_STORE_ID"
+    | "SSLCOMMERZ_STORE_PASSWD"
+    | "SSLCOMMERZ_IS_SANDBOX"
+  >
+>;
+
+export interface ApiRouterDependencies {
+  auth?: AuthMiddlewareDependencies;
+  paymentGateway?: PaymentGateway;
+}
 
 export function createApiRouter(
-  config: Readonly<Pick<Env, "BETTER_AUTH_URL">>,
-  dependencies: AuthMiddlewareDependencies = {},
+  config: ApiConfig,
+  dependencies: ApiRouterDependencies = {},
 ) {
   const router = Router();
-  const auth = createAuthMiddlewares(config, dependencies);
+  const auth = createAuthMiddlewares(config, dependencies.auth);
+  const paymentGateway =
+    dependencies.paymentGateway ?? createSslCommerzClient(config);
 
   router.get("/health", (_req, res) => {
     if (mongoose.connection.readyState !== 1) {
@@ -32,5 +57,10 @@ export function createApiRouter(
   router.use("/batches", createBatchRouter(auth));
   router.use("/operator/batches", createOperatorBatchRouter(auth));
   router.use("/admin/batches", createAdminBatchRouter(auth));
+  router.use("/orders", createOrderRouter(auth, paymentGateway));
+  router.use(
+    "/payments",
+    createPaymentRouter(auth, config, paymentGateway),
+  );
   return router;
 }

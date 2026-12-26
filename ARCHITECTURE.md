@@ -520,7 +520,7 @@ sequenceDiagram
 | Validate | `GET https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php?val_id=…&store_id=…&store_passwd=…&format=json&v=1` |
 | Callbacks (our server, from env) | `${SERVER_URL}/api/payments/success`, `${SERVER_URL}/api/payments/fail`, `${SERVER_URL}/api/payments/cancel` — **must be the deployed server URL** (never localhost in production) |
 
-- `sslcommerz.client.ts` wraps native `fetch` with `AbortSignal.timeout(15000)`, form encoding via `URLSearchParams`, JSON parsing, and typed results. Credentials come only from env (`SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWD`, `SSLCOMMERZ_IS_SANDBOX=true`), never from the client.
+- `sslcommerz.client.ts` wraps native `fetch` with `AbortSignal.timeout(15000)`, form encoding via `URLSearchParams`, JSON parsing, and typed results. Credentials come only from env (`SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWD`, `SSLCOMMERZ_IS_SANDBOX=true`), never from the client. The valid-payment partial unique index claims money movement; a unique `{ tranId, status }` index prevents duplicate callback records for the same result.
 - `customer`: `cus_name = order.buyerName`, `cus_email = buyerEmail` (fallback `buyerPhone@krishihaat.local` if empty), `cus_phone = buyerPhone`, `cus_add1 = deliveryAddress`, `cus_city = deliveryDistrict`, `cus_postcode = "1000"`, `product_name = batchTitle` (truncate to 250), `product_category = category`, `value_a = orderId`.
 - `tranId`: `KH-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString("hex").toUpperCase()}` (≤ 30 chars, unique index, regenerate on rare duplicate).
 

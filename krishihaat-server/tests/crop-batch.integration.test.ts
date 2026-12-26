@@ -140,11 +140,20 @@ test(
       app.use(
         "/api",
         createApiRouter(
-          { BETTER_AUTH_URL: issuer },
           {
-            jwks: createLocalJWKSet({
-              keys: [{ ...jwk, kid: KEY_ID, alg: "EdDSA", use: "sig" }],
-            }),
+            BETTER_AUTH_URL: issuer,
+            CLIENT_URL: "https://client.example.test",
+            SERVER_URL: issuer,
+            SSLCOMMERZ_STORE_ID: "test-store-id",
+            SSLCOMMERZ_STORE_PASSWD: "test-store-password",
+            SSLCOMMERZ_IS_SANDBOX: true,
+          },
+          {
+            auth: {
+              jwks: createLocalJWKSet({
+                keys: [{ ...jwk, kid: KEY_ID, alg: "EdDSA", use: "sig" }],
+              }),
+            },
           },
         ),
       );

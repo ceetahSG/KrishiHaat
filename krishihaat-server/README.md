@@ -2,7 +2,7 @@
 
 Express 5 + TypeScript (ESM) + Mongoose backend for KrishiHaat.
 
-> **Current stage:** backend foundation, Better Auth, and the crop/batch API modules. Order creation, payment processing, dashboards, and AI endpoints remain unimplemented.
+> **Current stage:** backend foundation, Better Auth, crop/batch APIs, buyer orders, and SSLCommerz sandbox payments. Dashboards and AI endpoints remain unimplemented.
 
 ## Requirements
 
@@ -24,6 +24,18 @@ The Mongoose models are `User`, `Crop`, `Batch`, `Order`, and `Payment`. `User` 
 Protected API routes use `createAuthMiddlewares(config)`: apply `verifyToken` first, then `verifyUser`, `verifyOperator`, or `verifyAdmin`. Batch create/update/delete/status routes use `verifyVerifiedOperator`; read-only operator routes require the operator role and scope results to the authenticated email. Role and verification status are loaded from `users` on every authenticated request; token role claims and request-body identity fields are not trusted.
 
 The crop and batch APIs are mounted under `/api`: active public crops at `GET /crops`; admin crop management at `/admin/crops` and `/crops`; public batch listing/details at `/batches`; owner-scoped operator batch management at `/operator/batches` and `/batches`; operator-owned batch order summaries at `/batches/:id/orders`; and admin batch listings at `/admin/batches`. Public batch responses omit operator email, and management queries scope operator data from the authenticated database user.
+
+Buyer orders and payment history are mounted at `/api/orders` and `/api/payments`. Order creation derives buyer identity and all pricing from the authenticated database user and batch, creates a pending/unpaid order, then starts an SSLCommerz sandbox checkout. Pending orders do not reserve inventory. Only a transaction confirmed by the SSLCommerz Validation API can claim a valid payment and atomically deduct stock; duplicate callbacks cannot deduct it twice. Order and payment reads are scoped to the authenticated buyer.
+
+Set `SSLCOMMERZ_STORE_ID` and `SSLCOMMERZ_STORE_PASSWD` only in the server environment; `SSLCOMMERZ_IS_SANDBOX` must be `true`. Configure the SSLCommerz store to post callbacks to:
+
+```text
+${SERVER_URL}/api/payments/success
+${SERVER_URL}/api/payments/fail
+${SERVER_URL}/api/payments/cancel
+```
+
+`SERVER_URL` must be the publicly reachable HTTPS origin in production. The API supplies these callback URLs during checkout; no callback URL or payment credential is accepted from the client. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB replica set to run order/payment integration tests without contacting the real gateway; those tests inject a fake gateway.
 
 Check the server:
 
@@ -68,8 +80,8 @@ src/
 │   ├── user/user.model.ts     # User → users (shared with Better Auth)
 │   ├── crop/                  # Crop model, schemas, controllers, service, and routes
 │   ├── batch/                 # Batch model, schemas, controllers, service, and routes
-│   ├── order/order.model.ts   # Order → orders
-│   └── payment/payment.model.ts # Payment → payments
+│   ├── order/                  # Order model, validation, buyer APIs, checkout creation
+│   └── payment/                # Payment model, SSLCommerz adapter, callbacks, buyer history
 └── routes/
     └── index.ts               # /api router and feature route mounting
 ```
