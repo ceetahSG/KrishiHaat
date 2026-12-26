@@ -1,9 +1,15 @@
 import { Router } from "express";
-import { sendSuccess } from "../lib/api-response.js";
+import mongoose from "mongoose";
+import { sendError, sendSuccess } from "../lib/api-response.js";
 
 export const apiRouter = Router();
 
 apiRouter.get("/health", (_req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    sendError(res, 503, "Service unavailable");
+    return;
+  }
+
   sendSuccess(res, { status: "ok" });
 });
 

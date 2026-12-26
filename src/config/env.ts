@@ -53,35 +53,131 @@ const originUrlSchema = (name: string) =>
       }
     });
 
+const MONGO_DATABASE_NAME = "krishihaat";
+const MONGO_SCHEME_PATTERN = /^(mongodb(?:\+srv)?):\/\/(.*)$/;
+const HOSTNAME_PATTERN =
+  /^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/;
+const IPV6_HOST_PATTERN = /^\[([0-9A-Fa-f]*:[0-9A-Fa-f:.]+)\](?::(\d{1,5}))?$/;
+const HOST_WITH_PORT_PATTERN = /^([^:]+)(?::(\d{1,5}))?$/;
+
+function isValidPort(port: string): boolean {
+  if (!/^\d{1,5}$/.test(port)) {
+    return false;
+  }
+  const value = Number(port);
+  return value >= 1 && value <= 65535;
+}
+
+function isValidHost(host: string, allowPort: boolean): boolean {
+  if (host.length === 0) {
+    return false;
+  }
+
+  if (host.startsWith("[")) {
+    const match = IPV6_HOST_PATTERN.exec(host);
+    if (!match) {
+      return false;
+    }
+    const port = match[2];
+    return port === undefined || (allowPort && isValidPort(port));
+  }
+
+  const match = HOST_WITH_PORT_PATTERN.exec(host);
+  if (!match) {
+    return false;
+  }
+  const hostname = match[1] ?? "";
+  const port = match[2];
+  if (!HOSTNAME_PATTERN.test(hostname)) {
+    return false;
+  }
+  return port === undefined || (allowPort && isValidPort(port));
+}
+
+function containsControlCharacters(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Validate a MongoDB connection string without relying on WHATWG URL parsing,
+ * which rejects valid multi-host replica-set URIs.
+ */
+function validateMongoUri(value: string): string | undefined {
+  if (/\s/.test(value) || containsControlCharacters(value)) {
+    return "MONGODB_URI must not contain whitespace or control characters";
+  }
+
+  const schemeMatch = MONGO_SCHEME_PATTERN.exec(value);
+  if (!schemeMatch) {
+    return "MONGODB_URI must start with mongodb:// or mongodb+srv://";
+  }
+
+  const scheme = schemeMatch[1];
+  const remainder = schemeMatch[2] ?? "";
+
+  if (remainder.includes("#")) {
+    return "MONGODB_URI must not include a fragment";
+  }
+
+  const slashIndex = remainder.indexOf("/");
+  if (slashIndex === -1) {
+    return "MONGODB_URI must include the database name krishihaat";
+  }
+
+  const authority = remainder.slice(0, slashIndex);
+  const pathAndQuery = remainder.slice(slashIndex + 1);
+  const queryIndex = pathAndQuery.indexOf("?");
+  const databaseName = queryIndex === -1 ? pathAndQuery : pathAndQuery.slice(0, queryIndex);
+
+  if (databaseName !== MONGO_DATABASE_NAME) {
+    return "MONGODB_URI must include the database name krishihaat";
+  }
+
+  let hostSection = authority;
+  const atIndex = authority.lastIndexOf("@");
+  if (atIndex !== -1) {
+    const credentials = authority.slice(0, atIndex);
+    hostSection = authority.slice(atIndex + 1);
+    const usernameSeparator = credentials.indexOf(":");
+    const username =
+      usernameSeparator === -1 ? credentials : credentials.slice(0, usernameSeparator);
+    if (username.length === 0) {
+      return "MONGODB_URI must include a valid username";
+    }
+  }
+
+  if (hostSection.length === 0) {
+    return "MONGODB_URI must include at least one host";
+  }
+
+  const hosts = hostSection.split(",");
+  if (scheme === "mongodb+srv") {
+    if (hosts.length !== 1) {
+      return "MONGODB_URI with mongodb+srv:// must specify exactly one host";
+    }
+    if (!isValidHost(hosts[0] ?? "", false)) {
+      return "MONGODB_URI must include a valid host";
+    }
+  } else if (hosts.some((host) => !isValidHost(host, true))) {
+    return "MONGODB_URI must include valid host(s)";
+  }
+
+  return undefined;
+}
+
 const mongoUriSchema = z
   .string({ error: "MONGODB_URI is required" })
   .trim()
   .superRefine((value, ctx) => {
-    let url: URL;
-    try {
-      url = new URL(value);
-    } catch {
-      ctx.addIssue({
-        code: "custom",
-        message: "MONGODB_URI must be a valid MongoDB connection string",
-      });
-      return;
-    }
-
-    if (url.protocol !== "mongodb:" && url.protocol !== "mongodb+srv:") {
-      ctx.addIssue({
-        code: "custom",
-        message: "MONGODB_URI must start with mongodb:// or mongodb+srv://",
-      });
-      return;
-    }
-
-    const databaseName = url.pathname.replace(/^\//, "");
-    if (databaseName !== "krishihaat") {
-      ctx.addIssue({
-        code: "custom",
-        message: "MONGODB_URI must include the database name krishihaat",
-      });
+    const message = validateMongoUri(value);
+    if (message) {
+      ctx.addIssue({ code: "custom", message });
     }
   });
 
@@ -138,45 +234,67 @@ export const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 
+export interface EnvValidationIssue {
+  variable: string;
+  message: string;
+}
+
+export class EnvValidationError extends Error {
+  readonly issues: readonly EnvValidationIssue[];
+
+  constructor(issues: readonly EnvValidationIssue[]) {
+    const details = issues
+      .map((issue) => `  - ${issue.variable}: ${issue.message}`)
+      .join("\n");
+    super(`Invalid environment configuration:\n${details}`);
+    this.name = "EnvValidationError";
+    this.issues = issues;
+  }
+}
+
 const knownEnvKeys = new Set(Object.keys(envSchema.shape));
+
+export interface LoadEnvOptions {
+  /** Read variables from `.env` in the current working directory (default true). */
+  loadDotEnv?: boolean;
+}
 
 /**
  * Load `.env` (if present) into a private object so `process.env` is never
- * mutated and unknown keys in the file are rejected.
+ * mutated, then validate the combined configuration (real process env wins).
+ * Throws `EnvValidationError` with variable names and reasons only — never
+ * variable values.
  */
-function loadDotEnvFile(): Record<string, string> {
+export function loadEnv(
+  source: NodeJS.ProcessEnv = process.env,
+  options: LoadEnvOptions = {},
+): Readonly<Env> {
+  const issues: EnvValidationIssue[] = [];
   const fileEnv: Record<string, string> = {};
-  dotenv.config({ processEnv: fileEnv, quiet: true });
 
-  const unknownKeys = Object.keys(fileEnv).filter((key) => !knownEnvKeys.has(key));
-  if (unknownKeys.length > 0) {
-    const lines = unknownKeys.map((key) => `  - ${key}: unknown environment variable`);
-    process.stderr.write(`Invalid environment configuration:\n${lines.join("\n")}\n`);
-    process.exit(1);
+  if (options.loadDotEnv !== false) {
+    dotenv.config({ processEnv: fileEnv, quiet: true });
+    for (const key of Object.keys(fileEnv)) {
+      if (!knownEnvKeys.has(key)) {
+        issues.push({ variable: key, message: "unknown environment variable" });
+      }
+    }
   }
 
-  return fileEnv;
-}
-
-/**
- * Validate environment variables (real process env overrides `.env`). On
- * failure, print only the names of missing/invalid variables — never their
- * values — and exit.
- */
-export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = envSchema.safeParse({ ...loadDotEnvFile(), ...source });
+  const parsed = envSchema.safeParse({ ...fileEnv, ...source });
 
   if (!parsed.success) {
-    const lines = parsed.error.issues.map((issue) => {
-      const variable = issue.path.map(String).join(".") || "env";
-      return `  - ${variable}: ${issue.message}`;
-    });
-
-    process.stderr.write(`Invalid environment configuration:\n${lines.join("\n")}\n`);
-    process.exit(1);
+    for (const issue of parsed.error.issues) {
+      issues.push({
+        variable: issue.path.map(String).join(".") || "env",
+        message: issue.message,
+      });
+    }
   }
 
-  return parsed.data;
-}
+  if (issues.length > 0 || !parsed.success) {
+    throw new EnvValidationError(issues);
+  }
 
-export const env: Readonly<Env> = Object.freeze(loadEnv());
+  return Object.freeze(parsed.data);
+}
