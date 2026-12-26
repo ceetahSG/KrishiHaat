@@ -5,10 +5,12 @@ import { test } from "node:test";
 import express from "express";
 import {
   createLocalJWKSet,
+  createRemoteJWKSet,
   exportJWK,
   generateKeyPair,
   SignJWT,
 } from "jose";
+import type { JWTVerifyGetKey } from "jose";
 import type { Role } from "../src/lib/constants.js";
 import { createErrorHandler } from "../src/middlewares/error-handler.js";
 import { createAuthMiddlewares } from "../src/middlewares/auth.js";
@@ -31,9 +33,76 @@ async function listen(app: express.Express): Promise<Server> {
 }
 
 async function close(server: Server): Promise<void> {
+  server.closeAllConnections();
   await new Promise<void>((resolve, reject) => {
     server.close((error) => (error ? reject(error) : resolve()));
   });
+}
+
+async function listenServer(server: Server): Promise<Server> {
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return server;
+}
+
+async function getClosedPort(): Promise<number> {
+  const probe = await listenServer(createServer());
+  const address = probe.address();
+  assert.ok(address && typeof address !== "string");
+  const port = address.port;
+  await close(probe);
+  return port;
+}
+
+async function listenProtectedApp(
+  issuer: string,
+  jwks?: JWTVerifyGetKey,
+): Promise<{ server: Server; url: string }> {
+  const middleware = createAuthMiddlewares(
+    { BETTER_AUTH_URL: issuer },
+    {
+      ...(jwks ? { jwks } : {}),
+      findUserByEmail: async (email) =>
+        email === "buyer@example.test"
+          ? {
+              id: "675d9f2c1a2b3c4d5e6f7a8b",
+              email,
+              role: "user",
+              isVerified: false,
+            }
+          : null,
+    },
+  );
+  const app = express();
+  app.get("/protected", middleware.verifyToken, (_req, res) => {
+    res.sendStatus(204);
+  });
+  app.use(createErrorHandler());
+  const server = await listen(app);
+  const address = server.address();
+  assert.ok(address && typeof address !== "string");
+  return { server, url: `http://127.0.0.1:${address.port}` };
+}
+
+async function makeRemoteToken(
+  issuer: string,
+  signingKey: Awaited<ReturnType<typeof generateKeyPair>>["privateKey"],
+  expiration: number | string = "5m",
+): Promise<string> {
+  return new SignJWT({ email: "buyer@example.test" })
+    .setProtectedHeader({ alg: "EdDSA", kid: KEY_ID })
+    .setIssuer(issuer)
+    .setAudience(issuer)
+    .setSubject("675d9f2c1a2b3c4d5e6f7a8b")
+    .setExpirationTime(expiration)
+    .sign(signingKey);
+}
+
+async function assertSafeUnavailable(response: Response, endpoint: string): Promise<void> {
+  assert.equal(response.status, 503);
+  const body = await response.text();
+  assert.doesNotMatch(body, /fetch failed|ECONNREFUSED|stack/i);
+  assert.equal(body.includes(endpoint), false);
 }
 
 test("JWT and role middleware enforce identity and current database permissions", async (t) => {
@@ -81,6 +150,126 @@ test("JWT and role middleware enforce identity and current database permissions"
       email: req.user?.email,
       dbRole: req.dbUser?.role,
       dbEmail: req.dbUser?.email,
+    });
+  });
+
+  test("JWKS network failures return 503 while JWT validation behavior remains unchanged", async (t) => {
+    const { privateKey, publicKey } = await generateKeyPair("EdDSA");
+    const publicJwk = await exportJWK(publicKey);
+    const jwksBody = JSON.stringify({
+      keys: [{ ...publicJwk, kid: KEY_ID, alg: "EdDSA", use: "sig" }],
+    });
+
+    const jwksApp = express();
+    jwksApp.get("/api/auth/jwks", (_req, res) => {
+      res.type("application/json").send(jwksBody);
+    });
+    const jwksServer = await listen(jwksApp);
+    t.after(() => close(jwksServer));
+    const jwksAddress = jwksServer.address();
+    assert.ok(jwksAddress && typeof jwksAddress !== "string");
+    const issuer = `http://127.0.0.1:${jwksAddress.port}`;
+    const protectedApp = await listenProtectedApp(issuer);
+    t.after(() => close(protectedApp.server));
+
+    const validToken = await makeRemoteToken(issuer, privateKey);
+    const expiredToken = await makeRemoteToken(
+      issuer,
+      privateKey,
+      Math.floor(Date.now() / 1000) - 1,
+    );
+    const otherKey = await generateKeyPair("EdDSA");
+    const invalidSignatureToken = await makeRemoteToken(issuer, otherKey.privateKey);
+
+    await t.test("valid JWT verifies against the remote JWKS", async () => {
+      const response = await fetch(`${protectedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${validToken}` },
+      });
+      assert.equal(response.status, 204);
+    });
+
+    await t.test("invalid, expired, and incorrectly signed JWTs remain 401", async () => {
+      const invalidJwtResponse = await fetch(`${protectedApp.url}/protected`, {
+        headers: { authorization: "Bearer not-a-jwt" },
+      });
+      const expiredResponse = await fetch(`${protectedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${expiredToken}` },
+      });
+      const invalidSignatureResponse = await fetch(`${protectedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${invalidSignatureToken}` },
+      });
+
+      assert.equal(invalidJwtResponse.status, 401);
+      assert.equal(expiredResponse.status, 401);
+      assert.equal(invalidSignatureResponse.status, 401);
+    });
+
+    await t.test("an unreachable JWKS endpoint returns a safe 503", async () => {
+      const resetServer = createServer((_req, socket) => socket.destroy());
+      await listenServer(resetServer);
+      t.after(() => close(resetServer));
+      const address = resetServer.address();
+      assert.ok(address && typeof address !== "string");
+      const unreachableIssuer = `http://127.0.0.1:${address.port}`;
+      const unreachableApp = await listenProtectedApp(unreachableIssuer);
+      t.after(() => close(unreachableApp.server));
+      const token = await makeRemoteToken(unreachableIssuer, privateKey);
+      const response = await fetch(`${unreachableApp.url}/protected`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+
+      await assertSafeUnavailable(response, unreachableIssuer);
+    });
+
+    await t.test("connection refused by the JWKS endpoint returns a safe 503", async () => {
+      const closedPort = await getClosedPort();
+      const refusedIssuer = `http://127.0.0.1:${closedPort}`;
+      const refusedApp = await listenProtectedApp(refusedIssuer);
+      t.after(() => close(refusedApp.server));
+      const token = await makeRemoteToken(refusedIssuer, privateKey);
+      const response = await fetch(`${refusedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+
+      await assertSafeUnavailable(response, refusedIssuer);
+    });
+
+    await t.test("JWKS timeout continues to return a safe 503", async () => {
+      const delayedApp = express();
+      delayedApp.get("/api/auth/jwks", (_req, _res) => {});
+      const delayedServer = await listen(delayedApp);
+      t.after(() => close(delayedServer));
+      const address = delayedServer.address();
+      assert.ok(address && typeof address !== "string");
+      const delayedIssuer = `http://127.0.0.1:${address.port}`;
+      const timeoutJwks = createRemoteJWKSet(
+        new URL(`${delayedIssuer}/api/auth/jwks`),
+        { timeoutDuration: 50 },
+      );
+      const delayedProtectedApp = await listenProtectedApp(delayedIssuer, timeoutJwks);
+      t.after(() => close(delayedProtectedApp.server));
+      const token = await makeRemoteToken(delayedIssuer, privateKey);
+      const response = await fetch(`${delayedProtectedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+
+      await assertSafeUnavailable(response, delayedIssuer);
+    });
+
+    await t.test("unrelated TypeErrors are not classified as JWKS network failures", async () => {
+      const unrelatedApp = await listenProtectedApp(
+        issuer,
+        async () => {
+          throw new TypeError("unexpected local programming error");
+        },
+      );
+      t.after(() => close(unrelatedApp.server));
+      const response = await fetch(`${unrelatedApp.url}/protected`, {
+        headers: { authorization: `Bearer ${validToken}` },
+      });
+
+      assert.equal(response.status, 500);
+      assert.doesNotMatch(await response.text(), /programming error|stack/i);
     });
   });
   app.post("/identity", middleware.verifyToken, (req, res) => {

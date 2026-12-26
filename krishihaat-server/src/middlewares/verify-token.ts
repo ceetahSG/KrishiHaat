@@ -28,8 +28,54 @@ export interface AuthMiddlewareDependencies {
 
 export type AuthMiddlewareConfig = Pick<Env, "BETTER_AUTH_URL">;
 
+const JWKS_NETWORK_ERROR_CODES = new Set([
+  "ECONNABORTED",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "EAI_AGAIN",
+  "EADDRNOTAVAIL",
+  "EHOSTUNREACH",
+  "ENETUNREACH",
+  "ENOTFOUND",
+  "EPIPE",
+  "ETIMEDOUT",
+  "UND_ERR_BODY_TIMEOUT",
+  "UND_ERR_CONNECT",
+  "UND_ERR_CONNECT_TIMEOUT",
+  "UND_ERR_HEADERS_TIMEOUT",
+  "UND_ERR_SOCKET",
+]);
+
 function isRole(value: unknown): value is Role {
   return typeof value === "string" && ROLES.some((role) => role === value);
+}
+
+function hasJwksNetworkErrorCode(error: unknown): boolean {
+  let current = error;
+  for (let depth = 0; depth < 4; depth += 1) {
+    if (typeof current !== "object" || current === null) {
+      return false;
+    }
+
+    if (
+      "code" in current &&
+      typeof current.code === "string" &&
+      JWKS_NETWORK_ERROR_CODES.has(current.code)
+    ) {
+      return true;
+    }
+
+    current = "cause" in current ? current.cause : undefined;
+  }
+  return false;
+}
+
+function isJwksNetworkFailure(error: unknown): error is TypeError {
+  return (
+    error instanceof TypeError &&
+    error.message === "fetch failed" &&
+    hasJwksNetworkErrorCode(error.cause)
+  );
 }
 
 function findBearerToken(authorization: string | undefined): string | null {
@@ -94,7 +140,10 @@ export function createVerifyToken(
         algorithms: ["EdDSA"],
       }));
     } catch (error) {
-      if (error instanceof errors.JWKSTimeout) {
+      if (
+        error instanceof errors.JWKSTimeout ||
+        isJwksNetworkFailure(error)
+      ) {
         next(new AppError(503, "Authentication service unavailable"));
         return;
       }
