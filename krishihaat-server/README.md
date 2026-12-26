@@ -2,7 +2,7 @@
 
 Express 5 + TypeScript (ESM) + Mongoose backend for KrishiHaat.
 
-> **Current stage:** backend foundation, the five database models, and Better Auth integration. Dashboard and business API features are not implemented yet.
+> **Current stage:** backend foundation, Better Auth, and the crop/batch API modules. Order creation, payment processing, dashboards, and AI endpoints remain unimplemented.
 
 ## Requirements
 
@@ -21,7 +21,9 @@ The backend mounts Better Auth at `/api/auth/*`. It provides email/password and 
 
 The Mongoose models are `User`, `Crop`, `Batch`, `Order`, and `Payment`. `User` shares the `users` collection with Better Auth; Better Auth's `session`, `account`, `verification`, and `jwks` collections are auth-managed, not application models. The server initializes indexes before accepting traffic.
 
-Protected API routes use `createAuthMiddlewares(config)`: apply `verifyToken` first, then `verifyUser`, `verifyOperator`, or `verifyAdmin`. Batch create/update/delete routes must use `verifyVerifiedOperator`. Role and verification status are loaded from `users` on every authenticated request; token role claims and request-body identity fields are not trusted.
+Protected API routes use `createAuthMiddlewares(config)`: apply `verifyToken` first, then `verifyUser`, `verifyOperator`, or `verifyAdmin`. Batch create/update/delete/status routes use `verifyVerifiedOperator`; read-only operator routes require the operator role and scope results to the authenticated email. Role and verification status are loaded from `users` on every authenticated request; token role claims and request-body identity fields are not trusted.
+
+The crop and batch APIs are mounted under `/api`: active public crops at `GET /crops`; admin crop management at `/admin/crops` and `/crops`; public batch listing/details at `/batches`; owner-scoped operator batch management at `/operator/batches` and `/batches`; operator-owned batch order summaries at `/batches/:id/orders`; and admin batch listings at `/admin/batches`. Public batch responses omit operator email, and management queries scope operator data from the authenticated database user.
 
 Check the server:
 
@@ -39,9 +41,9 @@ curl http://localhost:5000/api/health
 | `npm start` | Run the compiled server (`node dist/server.js`) |
 | `npm run typecheck` | Type-check without emitting files |
 | `npm run lint` | Run ESLint |
-| `npm test` | Run middleware tests and opt-in Better Auth integration tests |
+| `npm test` | Run middleware tests and opt-in MongoDB-backed API/auth integration tests |
 
-The authentication integration tests use a temporary MongoDB database that is dropped after the run. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB URI to enable them; otherwise they are skipped.
+MongoDB-backed tests use temporary databases that are dropped after each run. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB URI to enable the API and Better Auth integration tests; otherwise they are skipped.
 
 ## Foundation layout
 
@@ -64,12 +66,12 @@ src/
 ├── modules/
 │   ├── auth/auth.ts           # Better Auth: MongoDB, additional user fields, Google, JWT
 │   ├── user/user.model.ts     # User → users (shared with Better Auth)
-│   ├── crop/crop.model.ts     # Crop → crops
-│   ├── batch/batch.model.ts   # Batch → batches
+│   ├── crop/                  # Crop model, schemas, controllers, service, and routes
+│   ├── batch/                 # Batch model, schemas, controllers, service, and routes
 │   ├── order/order.model.ts   # Order → orders
 │   └── payment/payment.model.ts # Payment → payments
 └── routes/
-    └── index.ts               # /api router (GET /api/health)
+    └── index.ts               # /api router and feature route mounting
 ```
 
 ## API conventions

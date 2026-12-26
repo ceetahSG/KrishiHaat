@@ -22,3 +22,5 @@ export function createAuthMiddlewares(
     verifyAdmin,
   };
 }
+
+export type AuthMiddlewares = ReturnType<typeof createAuthMiddlewares>;

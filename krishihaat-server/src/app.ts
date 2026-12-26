@@ -6,10 +6,10 @@ import type { Env } from "./config/env.js";
 import { createErrorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { requestLogger } from "./middlewares/request-logger.js";
 import type { Auth } from "./modules/auth/auth.js";
-import { apiRouter } from "./routes/index.js";
+import { createApiRouter } from "./routes/index.js";
 
 export function createApp(
-  config: Readonly<Pick<Env, "CLIENT_URL" | "NODE_ENV">>,
+  config: Readonly<Pick<Env, "CLIENT_URL" | "NODE_ENV" | "BETTER_AUTH_URL">>,
   auth: Auth,
 ): Express {
   const app = express();
@@ -34,7 +34,7 @@ export function createApp(
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
-  app.use("/api", apiRouter);
+  app.use("/api", createApiRouter(config));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler({ isProduction: config.NODE_ENV === "production" }));

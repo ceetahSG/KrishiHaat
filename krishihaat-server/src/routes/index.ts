@@ -1,17 +1,36 @@
 import { Router } from "express";
 import mongoose from "mongoose";
+import type { Env } from "../config/env.js";
 import { sendError, sendSuccess } from "../lib/api-response.js";
+import { createAuthMiddlewares } from "../middlewares/auth.js";
+import type { AuthMiddlewareDependencies } from "../middlewares/verify-token.js";
+import {
+  createAdminBatchRouter,
+  createBatchRouter,
+  createOperatorBatchRouter,
+} from "../modules/batch/batch.routes.js";
+import { createAdminCropRouter, createCropRouter } from "../modules/crop/crop.routes.js";
 
-export const apiRouter = Router();
+export function createApiRouter(
+  config: Readonly<Pick<Env, "BETTER_AUTH_URL">>,
+  dependencies: AuthMiddlewareDependencies = {},
+) {
+  const router = Router();
+  const auth = createAuthMiddlewares(config, dependencies);
 
-apiRouter.get("/health", (_req, res) => {
-  if (mongoose.connection.readyState !== 1) {
-    sendError(res, 503, "Service unavailable");
-    return;
-  }
+  router.get("/health", (_req, res) => {
+    if (mongoose.connection.readyState !== 1) {
+      sendError(res, 503, "Service unavailable");
+      return;
+    }
 
-  sendSuccess(res, { status: "ok" });
-});
+    sendSuccess(res, { status: "ok" });
+  });
 
-// Feature module routers (auth, user, crop, batch, order, payment, ai, dashboard)
-// are mounted here as they are implemented.
+  router.use("/crops", createCropRouter(auth));
+  router.use("/admin/crops", createAdminCropRouter(auth));
+  router.use("/batches", createBatchRouter(auth));
+  router.use("/operator/batches", createOperatorBatchRouter(auth));
+  router.use("/admin/batches", createAdminBatchRouter(auth));
+  return router;
+}

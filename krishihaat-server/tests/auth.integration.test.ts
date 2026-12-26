@@ -75,7 +75,11 @@ test(
       const db = client.db(databaseName);
       const auth = createAuth(authConfig, db, client);
       const app = createApp(
-        { CLIENT_URL: authConfig.CLIENT_URL, NODE_ENV: authConfig.NODE_ENV },
+        {
+          CLIENT_URL: authConfig.CLIENT_URL,
+          NODE_ENV: authConfig.NODE_ENV,
+          BETTER_AUTH_URL: authConfig.BETTER_AUTH_URL,
+        },
         auth,
       );
 
