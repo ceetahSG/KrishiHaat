@@ -1,6 +1,7 @@
 # KrishiHaat — Security & Threat Model
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Revision (v1.1):** auth module path `modules/auth/auth.ts`; D1–D10 recorded as approved (2026-12-26); repository names `krishihaat-client`/`krishihaat-server`.
 > **Status:** Documentation only — controls described here are implemented during development and verified via `TASK_TRACKER.md §11`.
 > **Companions:** [ARCHITECTURE](./ARCHITECTURE.md) (§5 auth, §9 payments, §10 AI) · [API_SPEC](./API_SPEC.md) · [DATABASE](./DATABASE.md) · [ENVIRONMENT](./ENVIRONMENT.md)
 
@@ -46,7 +47,7 @@ Browser (Next.js client)      │  Express API on Render                        
 
 ## 3. Authentication
 
-### 3.1 Better Auth configuration (server-side, `lib/auth.ts`)
+### 3.1 Better Auth configuration (server-side, `modules/auth/auth.ts`)
 
 | Control | Implementation |
 |---|---|
@@ -60,7 +61,7 @@ Browser (Next.js client)      │  Express API on Render                        
 | Rate limiting | Better Auth's built-in limiter retained (enabled in production by default, in-memory storage). Login/sign-up abuse is also limited by the small single-instance Render deployment; see residual risks. |
 | Admin bootstrap | **No API creates or promotes an admin.** `seed.ts` signs up the admin via `auth.api.signUpEmail` (create hook stores `role: "user"`) then `User.updateOne({ email }, { $set: { role: "admin" } })` directly. The admin password is set in the seed script/env and printed only to the operator running the seed; documented as a test credential in README per assignment. |
 
-**Cookie / cross-site note (D1):** Option A (recommended) uses cross-origin cookies with `SameSite=None; Secure` in production. Safari ITP and some privacy modes can block third-party cookies; if that is unacceptable, option B (Vercel `/api/*` rewrite proxy so the browser talks only to the client origin, first-party cookies) is the documented fallback. Both keep Better Auth on Express and `/api/auth/*` paths; only the `BETTER_AUTH_URL`/proxy configuration changes.
+**Cookie / cross-site note (D1):** Option A (**D1-A, approved 2026-12-26**) uses cross-origin cookies with `SameSite=None; Secure` in production. Safari ITP and some privacy modes can block third-party cookies; if that is unacceptable, option B (Vercel `/api/*` rewrite proxy so the browser talks only to the client origin, first-party cookies) is the documented fallback. Both keep Better Auth on Express and `/api/auth/*` paths; only the `BETTER_AUTH_URL`/proxy configuration changes.
 
 ### 3.2 Role & verification escalation defenses
 
@@ -207,7 +208,7 @@ Validation middleware uses Zod with unknown-key stripping and explicit schemas (
 9. **Late success.** A validated payment for `failed/unpaid` or `cancelled/unpaid` still enters the claim + atomic stock + finalise flow → `confirmed/paid` or `cancelled/refund_pending`.
 10. **Pending orders do not reserve stock.** Creating many pending orders cannot lock inventory; only validated payments decrement. No payment-init endpoint exists besides `POST /api/orders` (buyer JWT).
 11. **Refunds.** MVP records `refund_pending` only; actual refunds are manual/out of scope. Revenue includes VALID payments (including refund-pending amounts) per R7.
-12. **Residual crash window (D7).** Crash between VALID claim/stock decrement and order finalisation can leave a VALID payment with an unpaid/pending order. Duplicate callbacks alone don't double decrement; IPN + reconciliation is the documented hardening (open decision D7). Accepted for MVP.
+12. **Residual crash window (D7).** Crash between VALID claim/stock decrement and order finalisation can leave a VALID payment with an unpaid/pending order. Duplicate callbacks alone don't double decrement; IPN + reconciliation is the documented hardening (deferred by **D7-A**, approved 2026-12-26). Accepted for MVP.
 
 ### 6.2 Callback endpoint abuse
 
@@ -227,7 +228,7 @@ Validation middleware uses Zod with unknown-key stripping and explicit schemas (
 - **Output handling:** Plain text only; render in React as text (`white-space: pre-wrap`); never `dangerouslySetInnerHTML`; never render model markdown/HTML; don't auto-execute links. UI shows a reminder that AI can be wrong and final details are on the batch page. Reply length is capped (e.g., `maxOutputTokens` + safe display) to prevent huge payloads/cost.
 - **Model/config:** `GEMINI_MODEL` env (default `gemini-3.5-flash-lite`, D10) isolated in `gemini.client.ts` for easy change. Free-tier quotas are expected; 503 path is part of UX.
 - **No chat persistence:** Conversation history lives only in client state; no extra collection or server log stores messages (exactly-five-collections rule and privacy).
-- **Optional second AI feature (D8):** if approved, `POST /api/ai/batch-description` uses `verifyVerifiedOperator`, same key isolation/timeout/error handling, input keyword caps, output treated as untrusted text prefilled in the form (operator reviews before saving).
+- **Optional second AI feature (D8 — none in MVP; not built unless later approved):** `POST /api/ai/batch-description` uses `verifyVerifiedOperator`, same key isolation/timeout/error handling, input keyword caps, output treated as untrusted text prefilled in the form (operator reviews before saving).
 
 ---
 
@@ -309,7 +310,7 @@ Detailed checkboxes are in `TASK_TRACKER.md §11`. Minimum acceptance tests:
 | A01 Broken Access Control | Server-side JWT/role/verified-operator checks, email-scoped ownership queries, 404 for not-owned, field-level write protection, client guards as UX only, safe redirects, tests above |
 | A02 Cryptographic Failures | HTTPS in prod, Better Auth scrypt hashes, EdDSA JWT verified with `jose` + alg allowlist, secure/httpOnly/SameSite cookies, secrets in env, no secrets in logs/client, independent `BETTER_AUTH_SECRET` |
 | A03 Injection | Zod validation, Mongoose typed queries, escaped regex, sort whitelist, no raw body/query passed to DB, React escaping, no `dangerouslySetInnerHTML`, fixed outbound hosts |
-| A04 Insecure Design | Documented threat model & state machines, server-computed totals, atomic conditional stock updates, idempotency key (unique partial index), fail-closed validation, role escalation hooks, open decisions tracked |
+| A04 Insecure Design | Documented threat model & state machines, server-computed totals, atomic conditional stock updates, idempotency key (unique partial index), fail-closed validation, role escalation hooks, decisions D1–D10 recorded (`ARCHITECTURE.md §14.2`) |
 | A05 Security Misconfiguration | Env validated at boot, helmet, exact CORS/trustedOrigins, no default admin via API, least-privilege Atlas user, `.env.example`, deployment checklist, autoIndex note |
 | A06 Vulnerable Components | Minimal pinned dependencies, lockfiles, official crypto/auth libs, `npm audit`, planned version check at install; no abandoned packages |
 | A07 Auth Failures | Password policy, Better Auth rate limiting, session cookie protections, short-lived JWT, token cache cleared on 401/logout, disable implicit linking, no email enumeration? (register duplicate error required by assignment; login errors generic from Better Auth) |
@@ -319,21 +320,22 @@ Detailed checkboxes are in `TASK_TRACKER.md §11`. Minimum acceptance tests:
 
 ---
 
-## 13. Accepted Risks & Open Security Decisions
+## 13. Accepted Risks & Security Decisions (D1–D10 approved 2026-12-26)
 
-| Risk / decision | Current stance | Owner decision |
+| Risk / decision | Current stance | Status / follow-up |
 |---|---|---|
-| Cross-site cookies blocked by Safari ITP (D1) | Option A `SameSite=None; Secure`; fallback B = Vercel rewrite proxy | User to approve D1 before deploy; test Chrome + Safari |
-| No email verification / password reset (R10, D9) | Accepted for MVP; operators manually verified; `disableImplicitLinking` mitigates account pre-registration takeover | User to approve D9 |
-| JWT valid up to 15 min after logout/role change | Role/isVerified re-read from DB per request; only session-based endpoints (`/api/auth/*`) require cookie, and logout kills cookie | Accepted; shorten TTL if needed |
-| Crash window between VALID claim/stock update and order finalisation (D7) | Accepted for MVP; idempotent claim prevents double decrement; IPN + reconciliation optional | User to approve D7 (A MVP vs B add IPN) |
-| Fake fail/cancel callback marks pending order failed | No money/stock impact; valid late success still finalises | Accepted |
-| In-memory rate limit state per instance | Single Render instance assumption | Documented; move to shared store if scaled |
-| `role` `input: true` at registration (D3) | Mitigated by create hook sanitization, update request hook + DB hook rejection, DB role lookup per request, explicit tests | User to approve D3 (A hooks vs B custom post-signup endpoint) |
+| Cross-site cookies blocked by Safari ITP (D1) | **D1-A approved:** `SameSite=None; Secure` cross-origin cookies; fallback D1-B = Vercel rewrite proxy | Approved 2026-12-26; test Chrome + Safari before submission |
+| No email verification / password reset (R10, D9) | **D9-A approved:** accepted for MVP; operators manually verified; `disableImplicitLinking` mitigates account pre-registration takeover | Approved 2026-12-26 |
+| JWT valid up to 15 min after logout/role change | Role/isVerified re-read from DB per request; only session-based endpoints (`/api/auth/*`) require cookie, and logout kills cookie | Accepted risk; shorten TTL if needed |
+| Crash window between VALID claim/stock update and order finalisation (D7) | **D7-A approved:** accepted for MVP; idempotent claim prevents double decrement; IPN + reconciliation deferred | Approved 2026-12-26; revisit if time allows |
+| Fake fail/cancel callback marks pending order failed | No money/stock impact; valid late success still finalises | Accepted risk |
+| In-memory rate limit state per instance | Single Render instance assumption | Accepted; move to shared store if scaled |
+| `role` `input: true` at registration (D3) | **D3-A approved:** mitigated by create hook sanitization, update request hook + DB hook rejection, DB role lookup per request, explicit tests | Approved 2026-12-26 |
 | Public JS bundle env vars | Only `NEXT_PUBLIC_API_URL` is public; all secrets server env only | Verify at deploy (`grep` built client for secret names/values) |
 | Seed credentials in README | Assignment requires test credentials; accounts are demo-only (`@krishihaat.test`) | Keep for submission; never reuse passwords for real accounts |
-| Optional features (rating/review, invoice, i18n, dark mode, second AI) | Out of MVP; if approved, re-run security review (esp. reviews & new collections rule) | User to decide D8 |
-| SSLCommerz docs inaccessible (403) during planning | Field names based on known v4 integration + live validator probe; must be re-verified in sandbox at implementation | Validate init fields with real sandbox store credentials |
+| Optional features (rating/review, invoice, i18n, dark mode, second AI) (D8) | **D8 approved:** none in MVP; if later approved, re-run security review (esp. reviews & new collections rule) | Approved 2026-12-26 — deferred |
+| SSLCommerz docs inaccessible (403) during planning | Field names based on known v4 integration + live validator probe; must be re-verified in sandbox at implementation | Verify init fields with real sandbox store credentials |
+| Gemini model availability (D10) | **D10-A approved:** default `gemini-3.5-flash-lite`, configurable via `GEMINI_MODEL`; re-verify with the project key | Approved 2026-12-26; isolated in `modules/ai/gemini.client.ts` |
 
 ---
 

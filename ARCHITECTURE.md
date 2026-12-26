@@ -1,8 +1,9 @@
 # KrishiHaat — System Architecture
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Scope:** frontend, backend, database, authentication, payment and AI architecture; verified library APIs; resolved ambiguities and open decisions.
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Scope:** complete frontend structure, complete 8-module backend structure, authentication/JWT flow (Next.js ↔ Better Auth ↔ Express), MongoDB connection strategy, API contract conventions, environment configuration, shared validation & TypeScript conventions, and development/production deployment architecture — with verified library APIs and recorded decisions.
 > **Code status:** documentation only — nothing implemented yet.
+> **Revision (v1.1, 2026-12-26):** two independent repositories `krishihaat-client/` and `krishihaat-server/`; the server is organised into **exactly eight feature modules** — `auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`. The former `operator` and `admin` modules are removed: their endpoints are owned by `dashboard` or the module that owns the data, and every existing `/api/operator/*` and `/api/admin/*` URL is unchanged.
 
 ---
 
@@ -11,35 +12,35 @@
 KrishiHaat is a decoupled two-app system plus managed services:
 
 ```
-┌────────────────────────────┐        HTTPS / JSON        ┌────────────────────────────┐
-│  CLIENT — Vercel           │  Authorization: Bearer JWT │  SERVER — Render           │
-│  Next.js 16 (App Router)   │ ─────────────────────────▶ │  Node 22 · Express 5 · TS  │
-│  React 19 · TypeScript     │ ◀───────────────────────── │  Feature modules            │
-│  Tailwind + shadcn/ui      │   CORS (CLIENT_URL) +      │  Mongoose 9 (5 models)     │
-│  Motion · Recharts · sonner│   credentials (cookies)    │  Better Auth 1.7 + JWT     │
-│                            │                            │  ├─ /api/auth/* (handler)  │
-│  Pages: public, auth,      │                            │  ├─ verifyToken → role     │
-│  buyer / operator / admin  │                            │  └─ modules/{crop,batch,   │
-│  dashboards, profile       │                            │     order,payment,ai,...}  │
-└────────────────────────────┘                            └───────┬────────────┬───────┘
-                                                                  │            │
-                                                   ┌──────────────▼──┐   ┌─────▼─────────────┐
-                                                   │ MongoDB Atlas   │   │ External services │
-                                                   │ 5 app cols +    │   │ SSLCommerz sandbox│
-                                                   │ auth cols       │   │ Google Gemini API │
-                                                   └─────────────────┘   │ Google OAuth      │
-                                                                         └───────────────────┘
+┌──────────────────────────────┐         HTTPS / JSON          ┌───────────────────────────────────┐
+│  krishihaat-client/ (Vercel) │   Authorization: Bearer JWT   │  krishihaat-server/ (Render)      │
+│  Next.js 16 App Router       │ ────────────────────────────▶ │  Node 22 · Express 5 · TS (ESM)   │
+│  React 19 · TypeScript       │ ◀──────────────────────────── │  Feature modules (exactly 8):     │
+│  Tailwind + shadcn/ui        │   CORS (CLIENT_URL) +         │   auth · user · crop · batch      │
+│  Motion · Recharts · sonner  │   credentials for auth calls  │   order · payment · ai · dashboard│
+│                              │                               │                                   │
+│  Pages: public, auth,        │                               │  /api/auth/* → modules/auth       │
+│  buyer / operator / admin    │                               │  /api/* → verifyToken → role      │
+│  dashboards, profile         │                               │         → validate → controller   │
+└──────────────────────────────┘                               └───────┬────────────────┬──────────┘
+                                                                       │                │
+                                                         ┌─────────────▼─────┐  ┌───────▼─────────────┐
+                                                         │ MongoDB Atlas     │  │ External services   │
+                                                         │ 5 app collections │  │ SSLCommerz sandbox  │
+                                                         │ + auth collections│  │ Google Gemini API   │
+                                                         └───────────────────┘  │ Google OAuth        │
+                                                                                └─────────────────────┘
    SSLCommerz redirects the buyer's browser (POST) to https://<server>/api/payments/{success,fail,cancel},
    the server validates with SSLCommerz and responds 303 → https://<client>/payment/{success,fail,cancel}.
 ```
 
 **Principles**
 1. **The API is the only security boundary.** Every rule (pricing, stock, roles, ownership) is enforced in Express services/middlewares; the Next.js UI only reflects it.
-2. **Exactly five application collections**, one Mongoose model per collection, each in its owning feature module.
+2. **Exactly five application collections and five Mongoose models** — `users` (`User`), `crops` (`Crop`), `batches` (`Batch`), `orders` (`Order`), `payments` (`Payment`) — each model owned by one data module (`user`, `crop`, `batch`, `order`, `payment`). The `auth`, `ai` and `dashboard` modules create no collection.
 3. **JWT for our API, Better Auth cookie session for auth operations.** Custom endpoints never read the Better Auth cookie; they verify the JWT (`Authorization: Bearer`) and then load the user fresh from MongoDB.
 4. **Server-side truth for money and stock** — totals recalculated, stock decremented with one atomic conditional update, payment processing idempotent.
 5. **Low dependency count** — no axios (native `fetch`), no Redux, no TanStack Query, no NextAuth, no file-storage SDK.
-6. **Feature-based backend modules** — route → controller → service → model, with thin controllers and business logic in services.
+6. **Feature-based backend modules (exactly 8)** — `modules/{auth,user,crop,batch,order,payment,ai,dashboard}`, following route → controller → service → model where a model exists; thin controllers and business logic in services. `auth` is the documented single-file exception (Better Auth instance only).
 
 ---
 
@@ -48,20 +49,20 @@ KrishiHaat is a decoupled two-app system plus managed services:
 | Layer | Choice | Version at doc time | Notes |
 |---|---|---|---|
 | Frontend framework | Next.js App Router + React + TypeScript | `next@16.5.3`, `react@19.3.1` | Server Components for Home/About/Batch Details; client components for filters & dashboards |
-| Styling / UI | Tailwind CSS + shadcn/ui (Radix primitives) + lucide-react | latest at install | Components copied into `client/src/components/ui` |
+| Styling / UI | Tailwind CSS + shadcn/ui (Radix primitives) + lucide-react | latest at install | Components copied into `krishihaat-client/src/components/ui` |
 | Animation | `motion` (framer-motion successor, import from `motion/react`) | latest at install | Requirement calls it "Motion (framer-motion)" |
 | Chart | `recharts` | latest at install | Admin revenue-by-category chart |
 | Toasts | `sonner` | latest at install | No `alert()`/`confirm()` |
-| Forms | `react-hook-form` + `zod` + `@hookform/resolvers` | latest at install | Mirrors server validation |
+| Forms | `react-hook-form` + `zod` + `@hookform/resolvers` | latest at install | Mirrors server validation (`krishihaat-client/src/lib/validators.ts`) |
 | Auth client | `better-auth` (`better-auth/react`, `better-auth/client/plugins`) | `1.7.32` | `jwtClient()`, `inferAdditionalFields` |
-| Backend runtime | Node.js (ESM, `"type": "module"`) + Express | Node 22 LTS, `express@5.3.0` | Express 5 wildcard syntax for auth handler |
-| Language | TypeScript (strict) on both apps | latest | `tsx` for dev, `tsc` build |
-| ODM / DB driver | `mongoose` + `mongodb` (peer of adapter) | `mongoose@9.13.6`, `mongodb@^6/7` | Same database for auth + app data |
-| Auth server | `better-auth` + `@better-auth/mongo-adapter` | `1.7.32` (both packages) | Separate adapter package |
+| Backend runtime | Node.js (ESM, `"type": "module"`) + Express | Node 22 LTS, `express@5.3.0` | Express 5 wildcard syntax for the auth handler |
+| Language | TypeScript (strict) on both apps | latest at install | `tsx` for dev, `tsc` build (`dist/`), NodeNext ESM on the server |
+| ODM / DB driver | `mongoose` + `mongodb` (explicit peer of the auth adapter) | `mongoose@9.13.6`, `mongodb@^7` | Mongoose depends on `mongodb ~7.9`; declare `mongodb@^7` directly so one driver instance/version is shared with Better Auth |
+| Auth server | `better-auth` + `@better-auth/mongo-adapter` | `1.7.32` (both packages, kept in lockstep) | Separate adapter package; adapter peer requires `@better-auth/core ^1.7.32` and `mongodb ^6 \|\| ^7` |
 | JWT verification | `jose` | `6.3.1` | Remote JWKS + `jwtVerify` |
 | Payments | SSLCommerz sandbox via native `fetch` | sandbox v4 API | Form-encoded init; validator API |
-| AI | `@google/genai` | `3.12.0` | Gemini; server-side only |
-| Validation | `zod` | latest at install | Body/query/params validation |
+| AI | `@google/genai` | `3.12.0` | Gemini; server-side only (`modules/ai/gemini.client.ts`) |
+| Validation | `zod` | latest at install | Body/query/params validation on the server; form validation on the client |
 | HTTP hardening | `cors`, `helmet` | latest at install | CORS locked to `CLIENT_URL` |
 | Dev/ops | `dotenv`, `typescript`, `tsx`, `@types/*` | latest | `npm run seed` script |
 
@@ -69,88 +70,152 @@ KrishiHaat is a decoupled two-app system plus managed services:
 
 ## 3. Repository & Code Layout
 
-Two separate Git repositories inside the workspace (open decision **D2**):
+Two separate Git repositories live inside the workspace (decision **D2-A**, folders fixed as `krishihaat-client/` and `krishihaat-server/`):
 
 ```
-KrishiHaat/
-├── *.md                         # these 8 documents (not part of either app repo)
-├── client/                      # GitHub repo #1 — Next.js app (≥ 20 meaningful commits)
-└── server/                      # GitHub repo #2 — Express API (≥ 12 meaningful commits)
+KrishiHaat/                         # workspace holding these docs; not pushed as an app
+├── *.md                            # these 8 documents
+├── krishihaat-client/              # GitHub repo #1 root — Next.js app (≥ 20 meaningful commits)
+└── krishihaat-server/              # GitHub repo #2 root — Express API (≥ 12 meaningful commits)
 ```
 
-### 3.1 Client structure
+Each folder is a self-contained npm project at its repository root (`package.json`, lockfile, `.env.example`, README); there is no shared workspace package. Vercel and Render import the respective repository root directly — there is no nested `client/` or `server/` folder inside either repo.
+
+### 3.1 Client structure (`krishihaat-client/`)
 
 ```
-client/src/
-├── app/
-│   ├── layout.tsx                     # Root layout: fonts, Toaster, providers
-│   ├── not-found.tsx                  # Custom 404 (farm illustration + Back to Home)
-│   ├── loading.tsx                    # Global loading skeleton
-│   ├── (public)/
-│   │   ├── layout.tsx                 # Navbar + <main> + Footer
-│   │   ├── page.tsx                   # Home (server, revalidate 60)
-│   │   ├── about/page.tsx
-│   │   ├── assistant/page.tsx         # AI Harvest Assistant
-│   │   ├── batches/page.tsx           # client list (Suspense + useSearchParams)
-│   │   ├── batches/[id]/page.tsx      # server detail + <PreOrderPanel/>
-│   │   ├── login/page.tsx
-│   │   ├── register/page.tsx
-│   │   └── payment/{success,fail,cancel}/page.tsx   # RoleGuard user
-│   └── dashboard/
-│       ├── layout.tsx                 # DashboardLayout + AuthGuard (all roles)
-│       ├── page.tsx                   # redirect → role dashboard
-│       ├── profile/page.tsx
-│       ├── user/{page,orders/page,payments/page}.tsx
-│       ├── operator/{page,add-batch/page,my-batches/page,my-batches/[id]/page}.tsx
-│       └── admin/{page,crops/page,users/page,batches/page,transactions/page}.tsx
-├── components/
-│   ├── ui/                            # shadcn primitives
-│   ├── layout/{navbar,footer,dashboard-sidebar,dashboard-topbar,user-menu}.tsx
-│   ├── auth/{auth-guard,role-guard}.tsx
-│   ├── batches/{batch-card,batch-filters,batch-grid,pagination,pre-order-panel,order-form}.tsx
-│   ├── dashboard/{stat-card,status-badge,empty-state,confirm-dialog,data-table}.tsx
-│   └── charts/revenue-by-category-chart.tsx
-├── lib/{api-client,auth-client,constants,districts,validators,format,utils}.ts
-├── hooks/{use-session-user,use-public-fetch,use-batches,use-my-orders,...}.ts
-└── types/index.ts
+krishihaat-client/                    # repo root: package.json, next.config.ts, tsconfig.json, eslint.config.mjs, .env.example, public/
+└── src/
+    ├── app/
+    │   ├── layout.tsx                     # Root layout: fonts, Toaster, providers, metadata
+    │   ├── not-found.tsx                  # Custom 404 (farm illustration + Back to Home)
+    │   ├── loading.tsx                    # Global loading skeleton
+    │   ├── (public)/
+    │   │   ├── layout.tsx                 # Navbar + <main> + Footer
+    │   │   ├── page.tsx                   # Home (server, revalidate 60)
+    │   │   ├── about/page.tsx
+    │   │   ├── assistant/page.tsx         # AI Harvest Assistant
+    │   │   ├── batches/page.tsx           # client list (Suspense + useSearchParams)
+    │   │   ├── batches/[id]/page.tsx      # server detail + <PreOrderPanel/>
+    │   │   ├── login/page.tsx
+    │   │   ├── register/page.tsx
+    │   │   └── payment/{success,fail,cancel}/page.tsx   # RoleGuard allow={['user']}
+    │   └── dashboard/
+    │       ├── layout.tsx                 # DashboardLayout + AuthGuard (all roles)
+    │       ├── page.tsx                   # redirect → role dashboard
+    │       ├── profile/page.tsx
+    │       ├── user/{page,orders/page,payments/page}.tsx
+    │       ├── operator/{page,add-batch/page,my-batches/page,my-batches/[id]/page}.tsx
+    │       └── admin/{page,crops/page,users/page,batches/page,transactions/page}.tsx
+    ├── components/
+    │   ├── ui/                            # shadcn primitives (Button, Card, Dialog, Table, …)
+    │   ├── layout/{navbar,footer,dashboard-sidebar,dashboard-topbar,user-menu}.tsx
+    │   ├── auth/{auth-guard,role-guard}.tsx
+    │   ├── batches/{batch-card,batch-filters,batch-grid,pagination,pre-order-panel,order-form}.tsx
+    │   ├── dashboard/{stat-card,status-badge,empty-state,confirm-dialog,data-table}.tsx
+    │   └── charts/revenue-by-category-chart.tsx
+    ├── lib/
+    │   ├── api-client.ts                  # getAccessToken, apiFetch (Bearer + one 401 retry), publicFetch
+    │   ├── auth-client.ts                 # createAuthClient + jwtClient + inferAdditionalFields
+    │   ├── constants.ts                   # roles, categories, statuses, limits (mirror server lib/constants.ts)
+    │   ├── districts.ts                   # 64 districts, identical list to server lib/districts.ts
+    │   ├── validators.ts                  # shared Zod form schemas (password, phone, batch, order)
+    │   ├── format.ts                      # BDT, kg, Asia/Dhaka dates, safe redirect path
+    │   └── utils.ts                       # cn() and small helpers
+    ├── hooks/
+    │   ├── use-session-user.ts
+    │   ├── use-public-fetch.ts
+    │   ├── use-batches.ts
+    │   ├── use-my-orders.ts
+    │   ├── use-my-payments.ts
+    │   ├── use-operator-batches.ts
+    │   └── use-admin-stats.ts
+    └── types/index.ts                     # API response/view types mirroring API_SPEC.md
 ```
 
-### 3.2 Server structure (feature-based modules)
+**Client data boundaries:** `lib/api-client.ts` is the only place that attaches the Bearer token (`getAccessToken` caches the JWT in memory only; `apiFetch` adds `Authorization` and retries once on `401` after refreshing the token; `publicFetch` sends no credentials). `lib/auth-client.ts` wraps Better Auth (`baseURL: NEXT_PUBLIC_API_URL`, `fetchOptions: { credentials: "include" }`). No component calls `fetch("/api/...")` directly on the server origin, and no secret exists in the client app.
+
+### 3.2 Server structure (`krishihaat-server/`) — exactly 8 modules
 
 ```
-server/src/
-├── server.ts                  # load env → connect Mongo → listen; graceful shutdown
-├── app.ts                     # Express app: middleware order, mount routes, 404, error handler
-├── config/{env.ts,db.ts,mongo-client.ts}   # zod-validated env; Mongoose connect; native MongoClient for Better Auth
-├── lib/
-│   ├── auth.ts                # Better Auth instance (adapter, additionalFields, hooks, jwt plugin, Google)
-│   ├── jwt.ts                 # createRemoteJWKSet + jwtVerify options
-│   ├── errors.ts              # AppError, asyncHandler
-│   └── constants.ts           # roles, categories, statuses, districts
-├── middlewares/
-│   ├── verify-token.ts
-│   ├── verify-role.ts         # verifyUser, verifyOperator, verifyVerifiedOperator, verifyAdmin
-│   ├── validate.ts            # zod body/query/params validators
-│   └── error-handler.ts
-├── modules/
-│   ├── user/      user.model.ts · user.service.ts · user.controller.ts · user.route.ts
-│   ├── crop/      crop.model.ts · crop.service.ts · crop.controller.ts · crop.route.ts · crop.validation.ts
-│   ├── batch/     batch.model.ts · batch.service.ts · batch.controller.ts · batch.route.ts · batch.validation.ts
-│   ├── order/     order.model.ts · order.service.ts · order.controller.ts · order.route.ts · order.validation.ts
-│   ├── payment/   payment.model.ts · payment.service.ts · payment.controller.ts · payment.route.ts · sslcommerz.client.ts
-│   ├── operator/  operator.service.ts · operator.controller.ts · operator.route.ts      (no own collection)
-│   ├── admin/     admin.service.ts · admin.controller.ts · admin.route.ts                (no own collection)
-│   └── ai/        ai.service.ts · ai.controller.ts · ai.route.ts · gemini.client.ts · ai.prompt.ts   (no own collection)
-├── routes/index.ts            # mounts all routers under /api
-├── seed/seed.ts               # idempotent seed (users via Better Auth server API, then app data)
-└── types/express.d.ts         # Request.user, Request.dbUser typing
+krishihaat-server/                    # repo root: package.json ("type":"module"), tsconfig.json, eslint.config.mjs, .env.example
+└── src/
+    ├── server.ts                  # validate env → connect Mongo (Mongoose + native client) → init models → listen; graceful shutdown
+    ├── app.ts                     # Express app: middleware order, Better Auth handler, mount /api routers, 404, error handler
+    ├── config/
+    │   ├── env.ts                 # Zod-validated env at boot (no secret values printed)
+    │   ├── db.ts                  # mongoose.connect(env.MONGODB_URI) for app models
+    │   └── mongo-client.ts        # single shared native MongoClient + client.db() for the Better Auth adapter
+    ├── lib/
+    │   ├── jwt.ts                 # createRemoteJWKSet(`${BETTER_AUTH_URL}/api/auth/jwks`) + jwtVerify options
+    │   ├── errors.ts              # AppError, asyncHandler
+    │   ├── constants.ts           # roles, crop categories, batch/order/payment statuses, limits
+    │   └── districts.ts           # canonical 64-district list (mirrors client lib/districts.ts)
+    ├── middlewares/
+    │   ├── verify-token.ts        # Bearer JWT → req.user { id, email }
+    │   ├── verify-role.ts         # verifyUser, verifyOperator, verifyVerifiedOperator, verifyAdmin
+    │   ├── validate.ts            # validate({ body?, query?, params? }) — Zod-parsed data replaces input
+    │   └── error-handler.ts       # Zod / AppError / Mongoose / duplicate-key 11000 / generic 500
+    ├── modules/
+    │   ├── auth/
+    │   │   └── auth.ts            # Better Auth instance: adapter, user.additionalFields, hooks, Google, jwt plugin
+    │   ├── user/
+    │   │   ├── user.model.ts      # User → users
+    │   │   ├── user.service.ts
+    │   │   ├── user.controller.ts
+    │   │   └── user.route.ts      # GET /api/users/me
+    │   ├── crop/
+    │   │   ├── crop.model.ts      # Crop → crops
+    │   │   ├── crop.service.ts
+    │   │   ├── crop.controller.ts
+    │   │   ├── crop.route.ts      # exports cropRouter (/api/crops) + adminCropRouter (/api/admin/crops)
+    │   │   └── crop.validation.ts
+    │   ├── batch/
+    │   │   ├── batch.model.ts     # Batch → batches
+    │   │   ├── batch.service.ts
+    │   │   ├── batch.controller.ts
+    │   │   ├── batch.route.ts     # /api/batches: public reads; verified-operator writes; /:id/orders
+    │   │   └── batch.validation.ts
+    │   ├── order/
+    │   │   ├── order.model.ts     # Order → orders
+    │   │   ├── order.service.ts
+    │   │   ├── order.controller.ts
+    │   │   ├── order.route.ts     # /api/orders (buyer)
+    │   │   └── order.validation.ts
+    │   ├── payment/
+    │   │   ├── payment.model.ts   # Payment → payments
+    │   │   ├── payment.service.ts
+    │   │   ├── payment.controller.ts
+    │   │   ├── payment.route.ts   # /api/payments: GET /my + POST /success, /fail, /cancel callbacks
+    │   │   ├── payment.validation.ts
+    │   │   └── sslcommerz.client.ts
+    │   ├── ai/
+    │   │   ├── ai.route.ts        # POST /api/ai/harvest-assistant
+    │   │   ├── ai.controller.ts
+    │   │   ├── ai.service.ts
+    │   │   ├── ai.validation.ts
+    │   │   ├── ai.rate-limit.ts
+    │   │   ├── ai.prompt.ts
+    │   │   └── gemini.client.ts
+    │   └── dashboard/
+    │       ├── dashboard.service.ts    # aggregations over User/Crop/Batch/Order/Payment; admin verify
+    │       ├── dashboard.controller.ts
+    │       ├── dashboard.route.ts      # exports operatorRouter (/api/operator/*) + adminRouter (/api/admin/*)
+    │       └── dashboard.validation.ts
+    ├── routes/index.ts            # mounts every module router under /api (static segments before params)
+    ├── seed/seed.ts               # idempotent seed; Better Auth signUpEmail + Mongoose patches; --reset
+    └── types/express.d.ts         # Request.user, Request.dbUser module augmentation
 ```
 
 **Module rules**
-- Each module folder owns `route → controller → service → model` (model only if it owns a collection). No model file is created for `operator`, `admin`, `ai`.
+- **Exactly eight module folders:** `auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`. There is no `modules/operator` or `modules/admin` folder; all former operator/admin endpoints are served by `dashboard` (stats, lists, users/verify) or the owning resource module (`crop` serves `GET /api/admin/crops`), with **all existing URL paths unchanged**.
+- **Data-owning modules** — `user`, `crop`, `batch`, `order`, `payment` — each contain `route → controller → service → model` (+ `*.validation.ts` where the module accepts input). Exactly five Mongoose models exist: `User`, `Crop`, `Batch`, `Order`, `Payment`.
+- **`modules/auth` is the single-file exception** — `auth.ts` holds the Better Auth instance/configuration (adapter, `user.additionalFields`, `hooks`, `databaseHooks`, Google provider, JWT plugin). Better Auth itself owns the `/api/auth/*` endpoints and its auth collections (`session`, `account`, `verification`, `jwks`), so the module needs no route/controller/service/model files. `app.ts` mounts it directly via `app.all("/api/auth/*splat", toNodeHandler(auth))` before body parsers; it is not part of `routes/index.ts`.
+- **`modules/ai` and `modules/dashboard` have no model and own no collection.** `ai` is a stateless Gemini proxy (route/controller/service/validation/rate-limit/prompt/client). `dashboard` is read-only aggregation plus operator verification (`PATCH /api/admin/users/:id/verify` → `User.updateOne`); its service imports the models exported by owning modules.
+- **Cross-module dependencies are one-way and model-level only:** `batch.service` reads `Crop`; `order.service → payment.service` (payment init); `payment.service` reads the `Order` model directly (so `payment` never imports `order.service` — no cycle); `dashboard.service` reads `User`, `Crop`, `Batch`, `Order`, `Payment`. Controllers import only their own service and types.
 - **Controllers** are thin: read validated input (`req.body/query/params`, `req.user`, `req.dbUser`), call one service function, send `{ success: true, ... }`.
-- **Services** hold business rules and all DB access. Cross-module reads use the other module's exported model (e.g., `batch.service` reads `Crop`), one-way service dependency `order.service → payment.service` (payment init). `payment.service` never imports `order.service` (uses the `Order` model directly) → no cycles.
-- Validation schemas live beside the module (`*.validation.ts`) and are applied by a `validate({ body, query, params })` middleware that replaces `req.body/query/params` with parsed (stripped) data.
+- **Services** hold business rules and all DB access. Validation schemas live beside the module (`*.validation.ts`) and are applied by `validate({ body, query, params })`, which replaces `req.body/query/params` with the parsed (stripped) data. Route files wire middleware chains only (`verifyToken → role middleware → validate → controller`).
+- **Routers:** each route file exports its Express `Router`(s); `routes/index.ts` imports and mounts them (`app.use("/api/crops", cropRouter)`, `app.use("/api/admin/crops", adminCropRouter)` **before** `app.use("/api/admin", adminRouter)`, `app.use("/api/operator", operatorRouter)`). Order static paths before `:id` parameters and more-specific prefixes before broader ones.
 
 ---
 
@@ -174,7 +239,7 @@ server/src/
 
 ### 4.2 Auth client & JWT helper (`lib/auth-client.ts`)
 
-- `createAuthClient({ baseURL: NEXT_PUBLIC_API_URL, fetchOptions: { credentials: "include" }, plugins: [jwtClient(), inferAdditionalFields<...>()] })`. The client plugin mirrors the additional fields (`role`, `phone`, `district`, `address`, `farmName`, `isVerified`) so `authClient.useSession()` is fully typed (separate repos — field map declared locally from `ARCHITECTURE §5.2`).
+- `createAuthClient({ baseURL: NEXT_PUBLIC_API_URL, fetchOptions: { credentials: "include" }, plugins: [jwtClient(), inferAdditionalFields<...>()] })`. The client plugin mirrors the additional fields (`role`, `phone`, `district`, `address`, `farmName`, `isVerified`) declared in `modules/auth/auth.ts` (`ARCHITECTURE §5.2`) so `authClient.useSession()` is fully typed (separate repos — the field map is declared locally in `lib/auth-client.ts`).
 - `useSession()` drives the navbar (logged-in state, avatar, name, role badge) and login/register redirects when already logged in.
 - **Token helper** `getAccessToken(force?)`:
   1. Return cached token if present and `exp - 60s > now` (decoded from JWT payload `exp`, memory only — never `localStorage`).
@@ -220,10 +285,10 @@ Because Better Auth's session cookie lives on the API origin (see **D1**), Next.
 
 ### 5.1 Where Better Auth lives
 
-- Better Auth runs **on the Express server**, mounted at `/api/auth/*` using `toNodeHandler(auth)` from `better-auth/node`. With Express 5 the catch-all path is `/api/auth/*splat` (literal `*` is invalid in Express 5). The handler is registered **before** `express.json()` (body parsers would consume the request stream).
+- Better Auth is initialised in **`modules/auth/auth.ts`** (the only file in `modules/auth/`) and runs **on the Express server**, mounted at `/api/auth/*` in `app.ts` using `toNodeHandler(auth)` from `better-auth/node`. With Express 5 the catch-all path is `/api/auth/*splat` (literal `*` is invalid in Express 5). The handler is registered **before** `express.json()` (body parsers would consume the request stream).
 - Server requires **ESM** (`"type": "module"`, TS `module: NodeNext`) per Better Auth's Express integration notes.
 - `baseURL`/`BETTER_AUTH_URL` = public server URL (e.g., `http://localhost:5000`, `https://krishihaat-api.onrender.com`); `trustedOrigins: [CLIENT_URL]`; `secret: BETTER_AUTH_SECRET`.
-- **Adapter:** `mongodbAdapter(db, { client })` from `@better-auth/mongo-adapter` (`db` from a shared `MongoClient`; passing `client` enables transactions on Atlas replica sets).
+- **Adapter:** `mongodbAdapter(authDb, { client: mongoClient })` from `@better-auth/mongo-adapter` (`authDb`/`mongoClient` come from the shared native client in `config/mongo-client.ts`; passing `client` enables transactions on Atlas replica sets).
 - **Collection naming:** `user: { modelName: "users" }` so accounts live in `users`; remaining auth collections are Better Auth defaults `session`, `account`, `verification`, plus `jwks` created by the JWT plugin.
 - **`emailAndPassword`:** `{ enabled: true, minPasswordLength: 6, maxPasswordLength: 128, requireEmailVerification: false }` (Better Auth default min is 8 → set to 6 to match the assignment; uppercase/lowercase rule added via hook).
 - **`socialProviders.google`:** `{ clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET }`; authorized redirect URI in Google Cloud: `${BETTER_AUTH_URL}/api/auth/callback/google`.
@@ -232,9 +297,17 @@ Because Better Auth's session cookie lives on the API origin (see **D1**), Next.
 - **Rate limiting:** Better Auth built-in limiter (default enabled in production, memory storage) is kept on; custom stricter limits for sensitive paths if needed.
 - **Plugins:** `[jwt({ jwt: { definePayload: ({ user }) => ({ id: user.id, email: user.email, name: user.name }) } })]` from `better-auth/plugins`.
 
+**Verified compatibility constraints (checked 2026-12-26 against published npm metadata and `better-auth` 1.7.32 sources):**
+- `better-auth@1.7.32` and `@better-auth/mongo-adapter@1.7.32` are kept on the same version; the adapter peer-requires `@better-auth/core ^1.7.32` and `mongodb ^6 || ^7` (the transitive `@better-auth/core` resolves to the same 1.7.32).
+- `mongoose@9.13.6` depends on `mongodb ~7.9`; add `mongodb@^7` explicitly to the server `package.json` so Mongoose and the adapter share one driver version and the `Db`/`MongoClient` types line up.
+- `mongodbAdapter(db, { client })` takes a `Db` from the shared client. Passing `client` is what enables transaction support (Atlas replica set); on a standalone MongoDB, transaction paths fail — always use Atlas or a single-node replica set (`ENVIRONMENT.md §4.4`).
+- `toNodeHandler(auth)` must run before `express.json()`/`express.urlencoded()` and requires ESM (`"type": "module"`, `module: NodeNext`). Express 5 route syntax is `/api/auth/*splat`.
+- The JWT plugin's endpoints (`GET /api/auth/token`, `GET /api/auth/jwks`) are served by the same Better Auth handler and require a session cookie for `/token`; Express does not call the Better Auth instance to verify tokens — `lib/jwt.ts` fetches the JWKS with `jose` (`createRemoteJWKSet`) and verifies EdDSA tokens (issuer/audience = `BETTER_AUTH_URL`).
+- Client (`better-auth/react`) and server use the same `better-auth` 1.7.32 line so `jwtClient()` and the additional-field types stay in sync.
+
 ### 5.2 User additional fields, hooks & escalation guards
 
-Declared in `user.additionalFields` (types per `DATABASE.md §3.2`): `role` (`defaultValue: "user"`, `input: true`), `phone`, `district`, `address`, `farmName`, `isVerified` (`defaultValue: false`, `input: false`). Client mirrors these with `inferAdditionalFields` for typing only.
+Declared in `user.additionalFields` inside `modules/auth/auth.ts` (types per `DATABASE.md §3.2`): `role` (`defaultValue: "user"`, `input: true`), `phone`, `district`, `address`, `farmName`, `isVerified` (`defaultValue: false`, `input: false`). Client `lib/auth-client.ts` mirrors these with `inferAdditionalFields` for typing only.
 
 **Why the hooks exist (verified in Better Auth 1.7.32 source):** fields with `input: true` are parsed by *both* `/sign-up/email` and `/update-user`; `input: false` fields are rejected on update. Therefore `role` must be accepted at sign-up but blocked everywhere else:
 
@@ -313,33 +386,62 @@ Order of `app.ts` middleware matters:
 - **Status codes:** 400 validation/format; 401 unauthenticated/invalid token; 403 wrong role/unverified; 404 missing or not owned; 409 business conflict (state, stock, crop in use, duplicate name); 429 rate limited; 502 payment gateway init / upstream failure; 503 AI quota/unavailable; 500 unexpected.
 - **Error handler mapping:** `ZodError` → 400 with field errors; `AppError` → its status; Mongoose `ValidationError`/`CastError` → 400; duplicate key `11000` → 409 (or handled locally); unknown → logged with stack, response `500 { message: "Something went wrong" }`. Stack traces/credentials never sent to clients.
 
+### 6.1 Shared validation (Zod, both apps)
+
+- **Server schemas live beside the feature** (`*.validation.ts`) and are the only source of request-shape truth: `validate({ body?, query?, params? })` runs the matching Zod schema and replaces `req.body` / `req.query` / `req.params` with the parsed result (unknown keys stripped). Controllers never read raw input.
+- **Schema conventions:** `z.object({...})` with explicit `z.enum([...])` values imported from `lib/constants.ts`; ObjectIds validated as 24-hex strings; trimmed strings with min/max; whole kg via `z.number().int()`; query params coerced (`z.coerce.number().int()`) with defaults; `harvestDate` accepted as date-only `YYYY-MM-DD` and converted to the Asia/Dhaka end-of-day instant inside the service. Business rules (stock, ownership, state transitions) are **not** Zod's job — they live in services and surface as `AppError(400/403/404/409)`.
+- **Client schemas** in `krishihaat-client/src/lib/validators.ts` mirror server messages for form UX only (`react-hook-form` + `@hookform/resolvers/zod`): password policy, BD phone, 64-district enum, batch and order fields. The server remains authoritative; client drift never relaxes the API.
+- **Shared constants:** `lib/constants.ts` in each app holds the same roles, crop categories, order/batch/payment statuses and limits; the 64-district list lives in `lib/districts.ts` in both apps (identical arrays — see `DATABASE.md §8.3`).
+- **Payload limits:** `express.json({ limit: "100kb" })`, `express.urlencoded({ extended: false, limit: "100kb" })`; AI `message` ≤ 500 chars; image URLs `https://…` ≤ 500 chars.
+- **Error shape:** Zod failures become `400` with `errors: [{ field, message }]` via the central handler; services throw `AppError(status, message)`; nothing else leaks.
+
+### 6.2 TypeScript & code conventions
+
+- **Both apps:** `"strict": true`, no `any` at API/service boundaries (use `unknown` + Zod parse), ESLint + Prettier, path alias `@/*` → `src/*`, named exports preferred, one component/module per file, kebab-case filenames (`batch-card.tsx`, `verify-role.ts`, `*.validation.ts`, `*.service.ts`), `PascalCase` for types/models/components, `SCREAMING_SNAKE_CASE` for constants.
+- **Server (`krishihaat-server`):** ESM (`"type": "module"`), `tsconfig` with `module: NodeNext`, `moduleResolution: NodeNext`, `target: ES2022`, `rootDir: src`, `outDir: dist`, `verbatimModuleSyntax: true`; relative imports include the `.js` extension in source so `tsc` output runs unmodified on Node 22. Dev/seed run through `tsx` (`tsx watch src/server.ts`, `tsx src/seed/seed.ts`); production runs `node dist/server.js` (`npm run build` = `tsc`, `npm start`). Runtime code never depends on `tsx`.
+- **Server typing:** `types/express.d.ts` augments `Express.Request` with `user?: { id: string; email: string }` and `dbUser?: UserDoc`; validation input types are inferred with `z.infer<typeof schema>`; services export plain input/DTO interfaces; Mongoose models use `HydratedDocument`/`InferSchemaType`. Controllers import types only from their own module, `lib/`, and `types/`.
+- **Client (`krishihaat-client`):** Next.js 16 + React 19, `moduleResolution: "bundler"`, `jsx: "preserve"`; Server Components by default, `"use client"` only for interactive islands (filters, forms, dialogs, dashboards); API view types in `src/types/index.ts` mirror `API_SPEC.md` field names; the `authClient` type is augmented via `inferAdditionalFields` to match `modules/auth/auth.ts`.
+- **Environment access:** only `config/env.ts` reads `process.env` on the server (apart from `next.config.ts`/build); the client reads `process.env.NEXT_PUBLIC_API_URL` through a small `lib/api-client.ts`/`lib/auth-client.ts` constant — no other `process.env` access in components, and no `NEXT_PUBLIC_*` secret names exist.
+- **Logging:** no `console.log` of request bodies, tokens, cookies, or credentials. Startup logs only sanitized state; the central error handler logs unexpected errors with stack server-side and returns a generic `500`.
+
 ---
 
 ## 7. Feature Modules (endpoints)
 
-Endpoint details live in `API_SPEC.md`. Module ownership:
+Endpoint details live in `API_SPEC.md`. Module ownership (exactly 8 modules; URL prefixes unchanged):
 
-| Module | Routes | Model | Notes |
+| Module | Routes it owns | Model | Notes |
 |---|---|---|---|
-| auth (`lib/auth.ts`) | `ALL /api/auth/*` | Better Auth (`users` + auth collections) | cookies, Google, JWT `/token`, `/jwks`, `/update-user` |
-| user | `GET /api/users/me` | `User` (users) | fresh profile/role for guards and profile page |
-| crop | `GET /api/crops` (public, active); `POST /api/crops`, `PATCH /api/crops/:id`, `DELETE /api/crops/:id`; `GET /api/admin/crops` | `Crop` | delete guarded by `Batch.exists({ cropId })` |
-| batch | `GET /api/batches` (search/filter/sort/paginate), `GET /api/batches/:id`; `POST /api/batches`, `PATCH /api/batches/:id`, `DELETE /api/batches/:id`, `PATCH /api/batches/:id/status`; `GET /api/batches/:id/orders` | `Batch` | status cascade, race-safe edit & delete guards |
-| order | `POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/my/stats`, `GET /api/orders/:id` | `Order` | creation calls `payment.service.initiatePayment` |
-| payment | `GET /api/payments/my`; `POST /api/payments/success`, `/fail`, `/cancel` (+ optional `/ipn`) | `Payment` | callbacks are unauthenticated but validated/idempotent |
-| operator | `GET /api/operator/stats`, `GET /api/operator/batches` | — | aggregations over Batch/Order/Payment |
-| admin | `GET /api/admin/stats`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments` | — | aggregation dashboards, user verification |
-| ai | `POST /api/ai/harvest-assistant` (+ optional `/batch-description`) | — | loads open in-stock batches, calls Gemini |
+| `auth` (`modules/auth/auth.ts`) | `ALL /api/auth/*` | none app-owned — Better Auth manages `users` + `session`, `account`, `verification`, `jwks` | cookies, Google OAuth, `/api/auth/token`, `/api/auth/jwks`, `/update-user`; mounted in `app.ts` before body parsers (single-file module exception) |
+| `user` | `GET /api/users/me` | `User` (`users`) | fresh profile/role for guards and profile page |
+| `crop` | `GET /api/crops` (public, active); `POST /api/crops`, `PATCH /api/crops/:id`, `DELETE /api/crops/:id` (admin); `GET /api/admin/crops` (admin) | `Crop` (`crops`) | `cropRouter` at `/api/crops`; `adminCropRouter` at `/api/admin/crops`; delete guarded by `Batch.exists({ cropId })` |
+| `batch` | `GET /api/batches` (search/filter/sort/paginate), `GET /api/batches/:id`; `POST /api/batches`, `PATCH /api/batches/:id`, `DELETE /api/batches/:id`, `PATCH /api/batches/:id/status`; `GET /api/batches/:id/orders` | `Batch` (`batches`) | status cascade, race-safe edit & delete guards; public serializer strips `operatorEmail` |
+| `order` | `POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/my/stats`, `GET /api/orders/:id` | `Order` (`orders`) | creation calls `payment.service.initiatePayment` |
+| `payment` | `GET /api/payments/my`; `POST /api/payments/success`, `/fail`, `/cancel` | `Payment` (`payments`) | callbacks are unauthenticated but validated/idempotent; optional `/ipn` not in MVP (D7-A) |
+| `ai` | `POST /api/ai/harvest-assistant` (optional `/batch-description` not in MVP) | none | loads open in-stock batches, calls Gemini server-side, in-memory per-user rate limit |
+| `dashboard` | `GET /api/operator/stats`, `GET /api/operator/batches`; `GET /api/admin/stats`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments` | none | aggregation/read service over `User`/`Crop`/`Batch`/`Order`/`Payment`; admin verify uses `User.updateOne({ _id, role: "operator" }, { $set: { isVerified } })`; exports `operatorRouter` + `adminRouter` |
+
+> **URL compatibility:** every endpoint previously attributed to "operator" or "admin" keeps its exact method and path (`/api/operator/*`, `/api/admin/*`). Only the owning module folder changes: operator/admin dashboard endpoints → `modules/dashboard`; `GET /api/admin/crops` → `modules/crop` (`adminCropRouter`). `GET /api/batches/:id/orders` is owned by `modules/batch`; `GET /api/operator/batches` is owned by `modules/dashboard`.
 
 ---
 
 ## 8. Database Architecture & Data Access
 
-### 8.1 Connections
+### 8.1 Connections, startup & shutdown
 
-- `config/db.ts`: `mongoose.connect(MONGODB_URI)` for all app models.
-- `config/mongo-client.ts`: a single `MongoClient(process.env.MONGODB_URI)` → `client.db()` passed to `mongodbAdapter(db, { client })`. One client instance per process; closed on shutdown. (Two pools are acceptable; the native client is required by Better Auth and enables its transactions.)
-- `config/env.ts` validates all environment variables with Zod at boot and exits with a clear message if any are missing.
+Both stacks use the same MongoDB database (`MONGODB_URI`, database name `krishihaat`, Atlas replica set in production) but separate client objects, one per library:
+
+| Concern | File (`krishihaat-server/src/`) | Configuration |
+|---|---|---|
+| App models | `config/db.ts` | `mongoose.connect(env.MONGODB_URI)`; default Mongoose connection used by all five models/services |
+| Better Auth adapter | `config/mongo-client.ts` | one module-level `new MongoClient(env.MONGODB_URI)`; exports `mongoClient` and `authDb = mongoClient.db()`; `modules/auth/auth.ts` calls `mongodbAdapter(authDb, { client: mongoClient })` |
+| Env validation | `config/env.ts` | Zod-parsed environment, validated once at import/boot; exits with a readable message listing missing/invalid variable **names** (never values) |
+
+- **Startup (`server.ts`):** validate `env` → `await connectMongo()` (Mongoose) → `await mongoClient.connect()` (native client) → `await Promise.all([User.init(), Crop.init(), Batch.init(), Order.init(), Payment.init()])` so unique/partial indexes exist before traffic → `app.listen(env.PORT, "0.0.0.0")`. Better Auth's adapter creates its own indexes for auth collections when the instance initializes. Any failure logs a sanitized reason and exits non-zero.
+- **Shutdown (`SIGTERM`/`SIGINT`):** stop accepting HTTP connections (`server.close`), then close Mongoose (`mongoose.connection.close()`), then the native client (`mongoClient.close()`); with a force-exit timeout (~10 s).
+- **Seed (`seed/seed.ts`):** `npm run seed` performs the same env validation, opens both connections, runs the idempotent seed (accounts through `auth.api.signUpEmail`, then Mongoose patches), calls `init()` on the five models, closes both clients and exits. `npm run seed -- --reset` deletes the documents in the five application collections and the Better Auth collections first (never drops the database).
+- **No transactions required for app data:** stock/payment correctness uses single-document atomic updates and the unique partial index; the native client's session support is used only by Better Auth's internal paths.
+- Both connections are created once per process and reused (module-level singletons); no per-request clients.
 
 ### 8.2 Models
 Five Mongoose models exactly as specified in `DATABASE.md` (`User`, `Crop`, `Batch`, `Order`, `Payment`), one per owning module, with indexes as listed there. `User` is `strict: false, timestamps: false` so it never fights Better Auth's writes.
@@ -364,6 +466,15 @@ Five Mongoose models exactly as specified in `DATABASE.md` (`User`, `Crop`, `Bat
 - **Crop delete:** `Batch.exists({ cropId })` then delete; a rare race (batch created between check and delete) is acceptable because crop create validation happens on batch create and existing batch keeps its snapshot; index on `cropId` keeps it fast.
 - **Aggregations** are read-only; dashboard stat queries run in `Promise.all`.
 - **Index creation:** models call `init()` (via seed and on boot) so unique indexes (`crops.name`, `orders.tranId`, partial unique `payments.tranId` for VALID) exist before traffic.
+
+### 8.5 Environment configuration
+
+All configuration is environment-driven; full descriptions, examples, service setup and the production runbook live in `ENVIRONMENT.md §2–§6`. Summary:
+
+- **Server (`krishihaat-server/.env` local / Render env production):** `NODE_ENV` (`development | production | test`), `PORT`, `MONGODB_URI` (must include database name `krishihaat`), `CLIENT_URL`, `SERVER_URL`, `BETTER_AUTH_URL` (must equal `SERVER_URL`), `BETTER_AUTH_SECRET` (≥ 32 chars), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SSLCOMMERZ_STORE_ID`, `SSLCOMMERZ_STORE_PASSWD`, `SSLCOMMERZ_IS_SANDBOX` (`true`), `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). All URL values are absolute `http(s)://` origins **without trailing slash**; production uses HTTPS.
+- **Client (`krishihaat-client/.env.local` local / Vercel env production):** only `NEXT_PUBLIC_API_URL` (equals the server origin; inlined at build time, so changing it requires a rebuild/redeploy).
+- **Rules:** no secret may be prefixed `NEXT_PUBLIC_` or placed in the client app; `.env`/`.env.local` are gitignored and `.env.example` files hold placeholders only; `config/env.ts` fails fast at boot naming missing/invalid variables; `NODE_ENV=production` drives secure cookies (`SameSite=None; Secure`), Better Auth's rate limiter and minimal error output; `BETTER_AUTH_URL === SERVER_URL` keeps JWT `iss`/`aud`, the JWKS URL, the Google redirect URI and SSLCommerz callback URLs consistent.
+- **Config usage:** `config/env.ts` is the only server module that reads `process.env`; services import the typed `env` object from there. `modules/ai/gemini.client.ts` reads `GEMINI_MODEL` via `env` so a model change is a one-line env edit.
 
 ---
 
@@ -482,12 +593,12 @@ Buyer (/assistant) ──POST /api/ai/harvest-assistant { message }──▶ ver
 
 | Component | Host | Configuration |
 |---|---|---|
-| Client | Vercel (Next.js 16) | Root `client/`; env `NEXT_PUBLIC_API_URL=https://<server-host>`; no secrets in the client; production domain e.g., `https://krishihaat.vercel.app` |
-| Server | Render Web Service (Node 22) | Root `server/`; build `npm ci && npm run build`; start `npm start`; health check `GET /api/health`; env from `ENVIRONMENT.md`; `SERVER_URL`, `BETTER_AUTH_URL`, `CLIENT_URL` absolute HTTPS |
+| Client | Vercel (Next.js 16) | Import GitHub repo `krishihaat-client`; Root Directory = repository root (`.`); env `NEXT_PUBLIC_API_URL=https://<server-host>`; no secrets in the client; production domain e.g., `https://krishihaat.vercel.app` |
+| Server | Render Web Service (Node 22) | Import GitHub repo `krishihaat-server`; Root Directory = repository root (`.`); build `npm ci && npm run build`; start `npm start` (`node dist/server.js`); health check `GET /api/health`; env from `ENVIRONMENT.md §2.1`; `SERVER_URL`, `BETTER_AUTH_URL`, `CLIENT_URL` absolute HTTPS |
 | Database | MongoDB Atlas (M0 replica set) | DB `krishihaat`; least-privilege user (`readWrite` on the DB); Render egress allowed; `npm run seed` once against Atlas |
 | OAuth | Google Cloud Console | Authorized JS origin `CLIENT_URL`; redirect URI `${BETTER_AUTH_URL}/api/auth/callback/google` |
 | Payments | SSLCommerz sandbox | Store credentials in server env; callback URLs `${SERVER_URL}/api/payments/{success,fail,cancel}` |
-| AI | Google AI Studio key | `GEMINI_API_KEY` only in server env |
+| AI | Google AI Studio key | `GEMINI_API_KEY` and `GEMINI_MODEL` only in server env |
 
 **Deployment checklist (see `ENVIRONMENT.md §6`):** CORS origin == `CLIENT_URL`; Better Auth `trustedOrigins` includes `CLIENT_URL`; SSLCommerz URLs point to the deployed server; hard reload works on every route (client guards rely on `/api/auth/get-session` with credentials); server runs with ESM + Express 5 wildcard; indexes initialised; seed executed; Render cold-start handled by client skeletons and optional uptime ping to `/api/health`.
 
@@ -497,7 +608,8 @@ Buyer (/assistant) ──POST /api/ai/harvest-assistant { message }──▶ ver
 
 | Topic | Verified fact | Source |
 |---|---|---|
-| Better Auth MongoDB adapter | Separate package `@better-auth/mongo-adapter`; `mongodbAdapter(db, { client, usePlural?, transaction? })`; pass `client` for transactions (replica set), omit for standalone; `user.modelName: "users"` maps the model to `users`; adapter maps `id` ↔ `_id`; creates indexes for unique fields | better-auth.com/docs/adapters/mongo; package `@better-auth/mongo-adapter@1.7.32` inspected |
+| Better Auth MongoDB adapter | Separate package `@better-auth/mongo-adapter`; `mongodbAdapter(db, { client, usePlural?, transaction? })`; pass `client` for transactions (replica set) — required in this project; `user.modelName: "users"` maps the model to `users`; adapter maps `id` ↔ `_id`; creates indexes for unique fields | better-auth.com/docs/adapters/mongo; package `@better-auth/mongo-adapter@1.7.32` inspected |
+| Version alignment | `@better-auth/mongo-adapter@1.7.32` peers: `mongodb ^6.0.0 \|\| ^7.0.0`, `@better-auth/core ^1.7.32`; `mongoose@9.13.6` depends on `mongodb ~7.9` → install `mongodb@^7` explicitly at the server root | `npm view` on 2026-12-26; package metadata |
 | Additional fields | `user.additionalFields` with `type`, `required`, `defaultValue`, `input`, `returned`, `validator`; `input:false` = server-owned; `input:true` accepted on **create and update** (`update-user` parses additional fields); parser rejects `input:false` fields on update | better-auth.com/docs/concepts/database; `better-auth@1.7.32` source (`parseUserInput`, `update-user`) |
 | Database hooks & request hooks | `databaseHooks.user.create.before` / `update.before` can modify data or throw `APIError("BAD_REQUEST", …)`; `hooks.before` with `createAuthMiddleware`, `ctx.path`, `ctx.body`; `APIError` from `better-auth/api` | better-auth.com/docs/concepts/hooks; options reference |
 | JWT plugin | Server `jwt()` from `better-auth/plugins`; client `jwtClient()` from `better-auth/client/plugins`; `authClient.token()` → `{ data: { token } }`; endpoint `GET /api/auth/token` (cookie-auth); JWKS `GET /api/auth/jwks`; default EdDSA (Ed25519), issuer/audience = `baseURL` (`BETTER_AUTH_URL`), 15-min expiry; `jwt.definePayload({ user })`; adds a `jwks` table | better-auth.com/docs/plugins/jwt; package source `plugins/jwt` |
@@ -553,7 +665,7 @@ Buyer (/assistant) ──POST /api/ai/harvest-assistant { message }──▶ ver
 | R13 | Response envelope & status codes | `{ success: true, ... }` / `{ success: false, message, errors? }`; codes per `API_SPEC §2` |
 | R14 | `tranId` format | `KH-<base36 timestamp>-<6 hex>` (≤ 30 chars), unique index |
 | R15 | Client-side role-mismatch UX | Forbidden screen with link to own dashboard (login redirect for logged-out users) |
-| R16 | AI module "and Mongoose model" vs exactly five collections | Exactly five Mongoose models: `User` (`modules/user`), `Crop` (`modules/crop`), `Batch` (`modules/batch`), `Order` (`modules/order`), `Payment` (`modules/payment`). `modules/ai` has route/controller/service/client/prompt but **no Mongoose model and no collection**; `operator` and `admin` are aggregation/controller modules with no collection. No extra collection is created for logs, chats, reviews or AI |
+| R16 | AI module "and Mongoose model" vs exactly five collections | Exactly five Mongoose models: `User` (`modules/user`), `Crop` (`modules/crop`), `Batch` (`modules/batch`), `Order` (`modules/order`), `Payment` (`modules/payment`). `modules/auth` holds only `auth.ts` (Better Auth instance; no model); `modules/ai` has route/controller/service/validation/rate-limit/client/prompt but **no Mongoose model and no collection**; `modules/dashboard` is an aggregation/controller module with **no model and no collection** (serves `/api/operator/*` and `/api/admin/*` stats/users/batches/payments). No extra collection is created for logs, chats, reviews or AI. Exactly eight module folders — no `modules/operator` or `modules/admin` |
 
 ### 14.2 Decisions — approved 2026-12-26
 
@@ -562,7 +674,7 @@ Buyer (/assistant) ──POST /api/ai/harvest-assistant { message }──▶ ver
 | ID | Decision | Options | Recommendation |
 |---|---|---|---|
 | **D1** | **Better Auth hosting & cookie strategy** | **A.** Better Auth on Express; client calls API cross-origin with `credentials: "include"`; prod cookies `SameSite=None; Secure`; CORS + trustedOrigins include `CLIENT_URL`. **B.** Same server auth, but Vercel rewrites `/api/:path*` → Express so the browser only talks to the client origin (first-party cookies; `BETTER_AUTH_URL` = client origin; Google redirect URI on the Vercel domain; requires `apiUrl` rewrite env) | **A** for assignment fidelity and simplicity (checklist expects CORS + trusted origins on the deployed domain); choose **B** if Safari/third-party-cookie login persistence is a hard requirement |
-| **D2** | **Repository layout** | **A.** Two git repos: `client/` and `server/` (matches "GitHub Repository (Client)/(Server)" and commit minimums). **B.** One monorepo with two folders | **A** |
+| **D2** | **Repository layout** | **A.** Two git repos: `krishihaat-client/` and `krishihaat-server/` (matches "GitHub Repository (Client)/(Server)" and commit minimums). **B.** One monorepo with two folders | **A** |
 | **D3** | **Role selection at registration** | **A.** `role` additional field `input: true` + create-time sanitization hook + `/update-user` block hook + DB update hook (documented §5.2). **B.** `role` stays `input: false`; a custom authenticated endpoint sets `operator` right after sign-up | **A** (single atomic sign-up request; hooks verified against Better Auth source) |
 | **D4** | **Google implicit account linking** | **A.** `disableImplicitLinking: true` — same-email Google sign-in to an existing password account is rejected with a clear toast ("Use email & password to log in"). **B.** Leave implicit linking on (risk: account pre-registration takeover because emails are not verified). **C.** Enable email verification (adds an email provider dependency) | **A** |
 | **D5** | **Batch delete guard** | **A.** Block delete when any order is `pending/confirmed/dispatched/delivered` (prevents orphaned in-flight payments). **B.** Literal rule: block only when a `confirmed` (paid) order exists | **A** |
@@ -572,4 +684,6 @@ Buyer (/assistant) ──POST /api/ai/harvest-assistant { message }──▶ ver
 | **D9** | **Email verification / password reset** | **A.** Excluded (no mail provider; admin verifies operators; Google handles its own email verification). **B.** Add email provider (Resend/SMTP) — extra dependency & secrets | **A** |
 | **D10** | **Gemini model default** | **A.** `GEMINI_MODEL=gemini-3.5-flash-lite` (stable Flash-Lite at doc time, configurable). **B.** Different model available on your API key's free tier | **A**, re-verified at implementation with your key |
 
-> Approved decisions will be recorded at the top of this file (status changed from "Draft") and reflected in `TASK_TRACKER.md` before any code is written.
+> Approved decisions are recorded here (status changed from "Draft") and reflected in `TASK_TRACKER.md`; implementation follows these options.
+>
+> **Layout amendment (2026-12-26, after approval):** the two repositories are fixed as `krishihaat-client` and `krishihaat-server`, and the server uses exactly eight feature modules — `auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`. The former `operator` and `admin` modules are folded into `dashboard` and the owning resource modules (`GET /api/admin/crops` → `crop`). No endpoint path, response contract, collection rule, or other approved decision changes.

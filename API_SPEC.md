@@ -1,6 +1,7 @@
 # KrishiHaat — API Specification
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Revision (v1.1):** module paths aligned with the 8-module server layout (`modules/auth/auth.ts`, `modules/dashboard`, `modules/crop`); all URLs and contracts unchanged.
 > **Status:** Documentation only — no endpoints implemented yet.
 > **Base URLs:** Local `http://localhost:5000` · Production `https://<server-host>` (env `SERVER_URL` / `BETTER_AUTH_URL`)
 > **Client origin:** env `CLIENT_URL` (`http://localhost:3000` locally, `https://krishihaat.vercel.app` in production)
@@ -128,7 +129,22 @@ List endpoints accept `page` (integer, min 1, default 1) and `limit` (integer, m
 | `POST /api/payments/fail` | Public gateway callback | Record failed attempt, 303 |
 | `POST /api/payments/cancel` | Public gateway callback | Record cancelled attempt, 303 |
 
-> **Route ordering:** in Express, declare static segments before parameters (`/api/orders/my` and `/api/orders/my/stats` before `/api/orders/:id`; `/api/batches/:id/orders` alongside `/api/batches/:id`; `/api/admin/*` separate router). All `:id` params are validated as 24-hex ObjectIds (except `GET /api/batches/:id`, which returns 404 for any malformed/unknown id so the client shows the custom Not Found page).
+> **Route ordering:** in Express, declare static segments before parameters (`/api/orders/my` and `/api/orders/my/stats` before `/api/orders/:id`; `/api/batches/:id/orders` alongside `/api/batches/:id`). Routers are composed from the eight modules: `cropRouter` (`/api/crops`) and `adminCropRouter` (`/api/admin/crops`) from `modules/crop`; `operatorRouter` (`/api/operator`) and `adminRouter` (`/api/admin`) from `modules/dashboard`. Mount the more-specific `/api/admin/crops` prefix before `/api/admin`. All `:id` params are validated as 24-hex ObjectIds (except `GET /api/batches/:id`, which returns 404 for any malformed/unknown id so the client shows the custom Not Found page).
+
+### 2.3 Module ownership (exactly 8 backend modules)
+
+| Module folder (`krishihaat-server/src/modules/`) | Endpoints owned | Collections / model |
+|---|---|---|
+| `auth/` — `auth.ts` only | `ALL /api/auth/*` (Better Auth handler mounted in `app.ts` before body parsers) | Better Auth auth collections (`session`, `account`, `verification`, `jwks`) + credential accounts in `users`; no Mongoose model |
+| `user/` | `GET /api/users/me` | `users` — `User` |
+| `crop/` | `GET /api/crops`, `POST /api/crops`, `PATCH /api/crops/:id`, `DELETE /api/crops/:id`, `GET /api/admin/crops` | `crops` — `Crop` |
+| `batch/` | `GET /api/batches`, `GET /api/batches/:id`, `POST /api/batches`, `PATCH /api/batches/:id`, `DELETE /api/batches/:id`, `PATCH /api/batches/:id/status`, `GET /api/batches/:id/orders` | `batches` — `Batch` |
+| `order/` | `POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/my/stats`, `GET /api/orders/:id` | `orders` — `Order` |
+| `payment/` | `GET /api/payments/my`, `POST /api/payments/success`, `POST /api/payments/fail`, `POST /api/payments/cancel` | `payments` — `Payment` |
+| `ai/` | `POST /api/ai/harvest-assistant` | none — Gemini client/prompt/rate-limit only |
+| `dashboard/` | `GET /api/operator/stats`, `GET /api/operator/batches`, `GET /api/admin/stats`, `GET /api/admin/users`, `PATCH /api/admin/users/:id/verify`, `GET /api/admin/batches`, `GET /api/admin/payments` | none — aggregations over existing collections (admin verify writes `users.isVerified` via `User.updateOne`) |
+
+No `modules/operator` or `modules/admin` folder exists; every `/api/operator/*` and `/api/admin/*` URL is unchanged. `GET /api/admin/crops` belongs to `modules/crop` (`adminCropRouter`); the other `/api/admin/*` routes and all `/api/operator/*` routes belong to `modules/dashboard` (`adminRouter`, `operatorRouter`). Cross-module reads: `batch.service` reads `Crop`; `order.service → payment.service` (init); `payment.service` reads the `Order` model directly; `dashboard.service` reads `User`/`Crop`/`Batch`/`Order`/`Payment` models. See `ARCHITECTURE.md §3.2, §7`.
 
 ---
 
@@ -267,7 +283,7 @@ Better Auth is mounted at `/api/auth/*splat` **before** `express.json()`. The fo
 | `GET /api/auth/jwks` | none | Public JWK set used by `jose` `createRemoteJWKSet`. |
 | `POST /api/auth/sign-out` | cookie | Invalidates session; client clears cached JWT and UI state. |
 
-**Hook protections (implemented in `lib/auth.ts`):**
+**Hook protections (implemented in `modules/auth/auth.ts` inside `betterAuth({...})`):**
 
 1. `hooks.before` on `/sign-up/email`: enforce password regex (≥ 6, uppercase, lowercase); trim/normalize email and phone.
 2. `hooks.before` on `/update-user`: reject with `403` if the body has own property `role` or `isVerified`.

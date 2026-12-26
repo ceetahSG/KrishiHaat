@@ -1,6 +1,7 @@
 # KrishiHaat — Project Specification
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Revision (v1.1):** delivery structure fixed — independent repos `krishihaat-client/` and `krishihaat-server/`; server organised into exactly 8 feature modules (`auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`). All product rules and endpoints are unchanged.
 > **Status:** Documentation only — no application code has been written yet.
 > **Source of truth:** `Assignment-10_CAT_0008` (14 pages) + decisions recorded in `ARCHITECTURE.md §14`.
 > **Companion docs:** [ARCHITECTURE](./ARCHITECTURE.md) · [DATABASE](./DATABASE.md) · [API_SPEC](./API_SPEC.md) · [DEVELOPMENT_PLAN](./DEVELOPMENT_PLAN.md) · [SECURITY](./SECURITY.md) · [ENVIRONMENT](./ENVIRONMENT.md) · [TASK_TRACKER](./TASK_TRACKER.md)

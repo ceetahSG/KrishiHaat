@@ -1,6 +1,7 @@
 # KrishiHaat — Environment & Deployment Guide
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Revision (v1.1):** repos `krishihaat-client/` and `krishihaat-server/`; deployment roots are each repo's root; D1–D10 recorded as approved (§10).
 > **Status:** Documentation only — no app code, `.env` files, or deployments exist yet.
 > **Companions:** [ARCHITECTURE](./ARCHITECTURE.md) (§11 deployment) · [SECURITY](./SECURITY.md) · [API_SPEC](./API_SPEC.md) · [TASK_TRACKER](./TASK_TRACKER.md)
 
@@ -8,12 +9,12 @@
 
 ## 1. Overview & Prerequisites
 
-KrishiHaat is two apps in one workspace:
+KrishiHaat is two apps in one workspace, each in its own GitHub repository:
 
 | Folder | App | Local URL | Production host |
 |---|---|---|---|
-| `client/` | Next.js 16 App Router (React 19, TypeScript) | `http://localhost:3000` | Vercel (`https://krishihaat.vercel.app` target) |
-| `server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Render Web Service (`https://krishihaat-api.onrender.com` target) |
+| `krishihaat-client/` | Next.js 16 App Router (React 19, TypeScript) | `http://localhost:3000` | Vercel (`https://krishihaat.vercel.app` target) |
+| `krishihaat-server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Render Web Service (`https://krishihaat-api.onrender.com` target) |
 | docs (`*.md`) | These documents | — | — |
 
 **Install / accounts needed before implementation starts:**
@@ -31,11 +32,11 @@ KrishiHaat is two apps in one workspace:
 
 ## 2. Environment Variables
 
-Server variables live in `server/.env` (local) and Render → Environment (production). Client variables live in `client/.env.local` (local) and Vercel → Project Settings → Environment Variables (production). `.env` and `.env.local` are gitignored; `.env.example` files are committed with placeholder values only.
+Server variables live in `krishihaat-server/.env` (local) and Render → Environment (production). Client variables live in `krishihaat-client/.env.local` (local) and Vercel → Project Settings → Environment Variables (production). `.env` and `.env.local` are gitignored; `.env.example` files are committed with placeholder values only.
 
-`server/src/config/env.ts` validates every variable below with Zod at boot and exits with a clear message listing missing/invalid names. The client validates `NEXT_PUBLIC_API_URL` at startup/build. URL variables must be **absolute, `http(s)://`, and have no trailing slash**.
+`krishihaat-server/src/config/env.ts` validates every variable below with Zod at boot and exits with a clear message listing missing/invalid names. The client validates `NEXT_PUBLIC_API_URL` at startup/build (`krishihaat-client/src/lib/api-client.ts` / `auth-client.ts`). URL variables must be **absolute, `http(s)://`, and have no trailing slash**.
 
-### 2.1 Server (`server/.env` / Render)
+### 2.1 Server (`krishihaat-server/.env` / Render)
 
 | Variable | Required | Local example | Production example | Validation / notes |
 |---|---|---|---|---|
@@ -56,17 +57,17 @@ Server variables live in `server/.env` (local) and Render → Environment (produ
 
 No other server secrets are required. `config/env.ts` should reject unknown/missing required keys and never print secret values. Optional operational variables (e.g. `LOG_LEVEL`) are not needed for MVP.
 
-### 2.2 Client (`client/.env.local` / Vercel)
+### 2.2 Client (`krishihaat-client/.env.local` / Vercel)
 
 | Variable | Required | Local example | Production example | Notes |
 |---|---|---|---|---|
 | `NEXT_PUBLIC_API_URL` | yes | `http://localhost:5000` | `https://krishihaat-api.onrender.com` | Base URL for `authClient` (`baseURL`), `apiFetch`, `publicFetch` and server-side `fetch`. Public by design (visible in browser bundle). No trailing slash. Must equal `SERVER_URL`/`BETTER_AUTH_URL` of the target server. |
 
-**Only `NEXT_PUBLIC_API_URL` belongs in the client app.** Never put `GEMINI_API_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `SSLCOMMERZ_*`, `MONGODB_URI`, or any server-only value in `client/.env.local` or Vercel. Vercel env changes require a redeploy because `NEXT_PUBLIC_*` is inlined at build time.
+**Only `NEXT_PUBLIC_API_URL` belongs in the client app.** Never put `GEMINI_API_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `SSLCOMMERZ_*`, `MONGODB_URI`, or any server-only value in `krishihaat-client/.env.local` or Vercel. Vercel env changes require a redeploy because `NEXT_PUBLIC_*` is inlined at build time.
 
 ### 2.3 `.env.example` templates
 
-**`server/.env.example`**
+**`krishihaat-server/.env.example`**
 
 ```dotenv
 NODE_ENV=development
@@ -85,7 +86,7 @@ GEMINI_API_KEY=replace-with-gemini-api-key
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-**`client/.env.example`**
+**`krishihaat-client/.env.example`**
 
 ```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:5000
@@ -148,7 +149,7 @@ Use a distinct value for local and production. Rotating it invalidates existing 
 1. Create an API key in Google AI Studio → `GEMINI_API_KEY` (server env only).
 2. Confirm the chosen model is available to your key and free-tier quota; default `GEMINI_MODEL=gemini-3.5-flash-lite` (**D10**; at doc time current docs use the Interactions API `ai.interactions.create({ model, input, system_instruction })` and `interaction.output_text` via `@google/genai`, isolated in `modules/ai/gemini.client.ts`).
 3. Free-tier 429/RESOURCE_EXHAUSTED is expected under load: API maps to `503` with friendly copy; the UI shows a friendly error bubble. Do not log the key.
-4. Never create a `NEXT_PUBLIC_GEMINI_*` variable; the Gemini SDK is never imported in `client/`.
+4. Never create a `NEXT_PUBLIC_GEMINI_*` variable; the Gemini SDK is never imported in `krishihaat-client/`.
 
 ---
 
@@ -159,7 +160,7 @@ These commands describe the **planned** setup; they become runnable after implem
 ### 4.1 Server
 
 ```bash
-cd server
+cd krishihaat-server
 npm install
 cp .env.example .env        # fill with real local values (§2.1, §3)
 npm run seed                # seeds 5 collections + auth accounts (idempotent; --reset to wipe)
@@ -173,7 +174,7 @@ Planned scripts: `dev`, `build` (`tsc`), `start` (`node dist/server.js`), `seed`
 ### 4.2 Client
 
 ```bash
-cd client
+cd krishihaat-client
 npm install
 cp .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:5000
 npm run dev                 # Next.js 16 → http://localhost:3000
@@ -234,11 +235,11 @@ Preview deployments are not planned. If Vercel preview URLs are used, each previ
 ### 6.1 Order of provisioning
 
 1. **Atlas:** create production cluster/DB/user/network rule → `MONGODB_URI`.
-2. **Render (server):** create Web Service from `server/` repo.
-   - Runtime: Node 22; Root Directory `server`; Build Command `npm ci && npm run build`; Start Command `npm start`; Health Check Path `/api/health`.
+2. **Render (server):** create Web Service from the `krishihaat-server` GitHub repo (repository root).
+   - Runtime: Node 22; Root Directory = repository root (blank or `.`); Build Command `npm ci && npm run build`; Start Command `npm start`; Health Check Path `/api/health`.
    - Add all server env vars from §2.1 with production values (`CLIENT_URL` = final Vercel URL, `SERVER_URL` = Render URL, `BETTER_AUTH_URL` = same Render URL, `NODE_ENV=production`, `SSLCOMMERZ_IS_SANDBOX=true`).
    - Deploy → confirm `https://<server>/api/health` returns 200 and logs show Mongo + Better Auth connected and indexes initialized.
-3. **Vercel (client):** import `client/` repo; Root Directory `client`; framework Next.js; add `NEXT_PUBLIC_API_URL=https://<server>` for Production; deploy → confirm site loads.
+3. **Vercel (client):** import the `krishihaat-client` GitHub repo (repository root); framework Next.js; add `NEXT_PUBLIC_API_URL=https://<server>` for Production; deploy → confirm site loads.
 4. **Google Cloud:** add production JavaScript origin (`CLIENT_URL`) and redirect URI (`${BETTER_AUTH_URL}/api/auth/callback/google`); add test users if consent screen is in Testing.
 5. **Server env fix-up:** if Vercel assigned a different final domain, update `CLIENT_URL` on Render and redeploy (CORS/trustedOrigins/callbacks read env at boot).
 6. **Seed production Atlas:** run `npm run seed` in Render Shell (or locally with production `MONGODB_URI` and the production server `.env`). Verify collections/indexes in Atlas: 5 application collections + Better Auth collections (`session`, `account`, `verification`, `jwks`, `users`); no extras.
@@ -258,7 +259,7 @@ Preview deployments are not planned. If Vercel preview URLs are used, each previ
 
 ### 6.3 Vercel details
 
-- Root Directory `client`; framework Next.js (App Router); Node 22.x.
+- Root Directory = repository root (`.` or blank — the repo root **is** the Next.js app); framework Next.js (App Router); Node 22.x.
 - Environment variable `NEXT_PUBLIC_API_URL` must be set for Production **before** build; redeploy if changed.
 - No server-only secrets in Vercel env.
 - `next.config.ts`: images remote patterns for stock/demo image hosts used in seed and allowed profile/batch/crop image URLs, or use plain `<img>` with `eslint-disable` as needed; consistent rendering. (No file uploads or image optimization service required; D6.)
@@ -317,7 +318,7 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 ## 9. Secret & Repository Hygiene
 
 - Commit `.env.example` files with placeholders; never commit `.env`, `.env.local`, `.env.production`, or real credentials.
-- Keep client and server in separate Git repos (D2). Do not place the docs folder with server secrets in either app repo.
+- Keep client and server in separate Git repos (`krishihaat-client`, `krishihaat-server` — D2-A). The docs workspace folder is not pushed into either app repo; never commit server secrets or `.env` files.
 - Only `NEXT_PUBLIC_API_URL` is exposed to the browser. Before submission, inspect built client output (`grep` for key names/values) to confirm no server secret leaked.
 - Production and local use different `BETTER_AUTH_SECRET`; use sandbox SSLCommerz only; Gemini key restricted to server env.
 - If a secret is ever committed or pasted into a shared log, rotate it in the provider and redeploy.
@@ -325,12 +326,15 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 
 ---
 
-## 10. Environment-Related Open Decisions
+## 10. Environment-Related Decisions (Approved 2026-12-26)
+
+> All decisions D1–D10 are recorded as approved in `ARCHITECTURE.md §14.2`. This table lists their environment consequences only.
 
 | Decision | Impact on environment |
 |---|---|
-| **D1** Better Auth hosting/cookies (A cross-origin vs B Vercel rewrite proxy) | Option A: current env matrix (`BETTER_AUTH_URL=SERVER_URL`, Google redirect on Render, cross-site `SameSite=None` cookies). Option B: Vercel rewrite `/api/:path*` → Render; `BETTER_AUTH_URL` becomes the client origin, Google redirect URI lives on Vercel domain, cookies are first-party; server CORS/trustedOrigins adjust accordingly. User to approve before deployment. |
-| **D7** IPN & reconciliation | If B, add `POST /api/payments/ipn` URL from `SERVER_URL` and (optionally) SSLCommerz IPN configuration; if A (MVP), no IPN env/callback. |
-| **D10** Gemini model | Confirm model id available to the project's key; only `GEMINI_MODEL` env changes (default `gemini-3.5-flash-lite`). |
-| **D9** Email verification/reset | If B is ever chosen, add mail provider env vars (e.g. Resend/SMTP) — not required for MVP. |
-| **D6** Image uploads | If B (ImgBB) is chosen, add `IMGBB_API_KEY` server env + upload endpoint; MVP only needs URL fields (no extra env). |
+| **D1-A** Better Auth on Express with cross-origin cookies | Current env matrix stands: `BETTER_AUTH_URL=SERVER_URL` (Render), Google redirect on the Render domain, `SameSite=None; Secure` cookies, `trustedOrigins=[CLIENT_URL]`. If Safari ITP blocks cookies and the documented **D1-B** fallback is later adopted, Vercel rewrites `/api/:path*` → Render; `BETTER_AUTH_URL` becomes the client origin, the Google redirect URI moves to the Vercel domain, cookies become first-party; server CORS/trustedOrigins adjust accordingly. |
+| **D2-A** Two repositories | App folders are `krishihaat-client/` and `krishihaat-server/`; Vercel imports the client repo root and Render imports the server repo root; each repo has its own `.env.example` and host env settings. |
+| **D7-A** No IPN/reconciliation in MVP | No IPN URL env var or callback configuration; only `${SERVER_URL}/api/payments/{success,fail,cancel}` are built. Adopting D7-B later would add `POST /api/payments/ipn` (URL derived from `SERVER_URL`) and optional SSLCommerz IPN settings. |
+| **D10-A** Gemini model default | `GEMINI_MODEL=gemini-3.5-flash-lite` in server env; confirm the model is available to the project's key at implementation — only this env value changes. |
+| **D9-A** No email verification/password reset | No mail-provider env vars; add them only if email flows are introduced later. |
+| **D6-A** Image URLs only | No upload-service env vars or SDK (no `IMGBB_API_KEY`); image URLs are stored as `https://…` strings. |

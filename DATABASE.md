@@ -1,6 +1,7 @@
 # KrishiHaat — Database Design
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Revision (v1.1):** paths aligned with repositories `krishihaat-server/` and `krishihaat-client/` and the 8-module backend (no schema, collection, or index changes).
 > **Database:** MongoDB (Atlas in production) · **ODM for application data:** Mongoose 9 (TypeScript)
 > **Hard constraint:** exactly **five application collections** — `users`, `crops`, `batches`, `orders`, `payments`. No additional application collections.
 
@@ -273,7 +274,7 @@ PAYMENT_RESULT   = VALID | FAILED | CANCELLED                (payments.status)
 **Rajshahi (8):** Bogura, Chapainawabganj, Joypurhat, Naogaon, Natore, Pabna, Rajshahi, Sirajganj
 **Rangpur (8):** Dinajpur, Gaibandha, Kurigram, Lalmonirhat, Nilphamari, Panchagarh, Rangpur, Thakurgaon
 **Sylhet (4):** Habiganj, Moulvibazar, Sunamganj, Sylhet
-**Total: 64** — kept as a single constant in `server/src/constants/districts.ts` and `client/src/lib/constants.ts` (identical list).
+**Total: 64** — kept as a single constant in `krishihaat-server/src/lib/districts.ts` and `krishihaat-client/src/lib/districts.ts` (identical list; shared constants such as roles/categories/statuses live separately in each app's `src/lib/constants.ts`).
 
 ---
 
@@ -304,7 +305,7 @@ Orders and payments copy batch/crop/operator/user fields so that history is immu
 
 ---
 
-## 10. Seed Data Plan (`server/src/seed/seed.ts`, `npm run seed`)
+## 10. Seed Data Plan (`krishihaat-server/src/seed/seed.ts`, `npm run seed`)
 
 Idempotent (upsert by natural key: crop name, user email, batch title, order tranId) and re-runnable; `npm run seed -- --reset` clears the five application collections + auth collections first. Accounts are created through Better Auth's server API (`auth.api.signUpEmail`) so password hashing/account records are real, then patched through Mongoose for `role`, `isVerified`, `farmName`, `image`, etc. Seed script prints credentials and is safe to run against the production DB.
 
@@ -322,7 +323,7 @@ Image URLs use stable, license-friendly stock images (e.g., Unsplash) via `image
 
 ## 11. Index & Initialization Strategy
 
-- `server/src/config/db.ts` connects Mongoose; model files define indexes. On boot (or in the seed script) call `Promise.all([Crop.init(), Batch.init(), Order.init(), Payment.init(), User.init()])` so indexes exist before traffic; `autoIndex` can be disabled in production after the first successful deploy.
+- `krishihaat-server/src/config/db.ts` connects Mongoose (`mongoose.connect(MONGODB_URI)`); `krishihaat-server/src/config/mongo-client.ts` owns the shared native `MongoClient` passed to Better Auth (`mongodbAdapter(client.db(), { client })`). Model files define indexes. On boot (after both connections are open) and in the seed script call `Promise.all([Crop.init(), Batch.init(), Order.init(), Payment.init(), User.init()])` so indexes exist before traffic; `autoIndex` can be disabled in production after the first successful deploy. See `ARCHITECTURE.md §8.1`.
 - Better Auth's adapter builds its own indexes (e.g., unique `users.email`) when the auth instance initializes.
 - Unique-violation errors (`code 11000`) are translated centrally: crop name → `409 "Crop name already exists"`; `orders.tranId` → regenerate tranId (retry once); `VALID` payment `tranId` → idempotent duplicate callback path (see `ARCHITECTURE.md §9.4`).
 

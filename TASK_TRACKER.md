@@ -1,7 +1,8 @@
 # KrishiHaat — Task Tracker
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Status:** Documentation complete (draft). **Implementation has not started — awaiting approval of D1–D10 in `ARCHITECTURE.md §14.2`.**
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Status:** Documentation complete (v1.1, 8-module backend / two repos `krishihaat-client` + `krishihaat-server`). **Implementation has not started — awaiting final approval of these docs.** Decisions D1–D10 are approved (2026-12-26, `ARCHITECTURE.md §14.2`).
+> **Revision (v1.1):** module checklist and repo paths aligned with the mandated 8-module server layout (`auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`) and independent repos `krishihaat-client/` / `krishihaat-server/`; all endpoint URLs unchanged.
 > **Legend:** `[x]` done · `[ ]` not started · `[~]` in progress · `[!]` blocked
 > **Companions:** [PROJECT_SPEC](./PROJECT_SPEC.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [DATABASE](./DATABASE.md) · [API_SPEC](./API_SPEC.md) · [DEVELOPMENT_PLAN](./DEVELOPMENT_PLAN.md) · [SECURITY](./SECURITY.md) · [ENVIRONMENT](./ENVIRONMENT.md)
 
@@ -9,18 +10,19 @@
 
 ## 0. Documentation & Approval Gate
 
-- [x] `PROJECT_SPEC.md` created (draft)
-- [x] `ARCHITECTURE.md` created (draft, including decisions R1–R16 and open D1–D10)
-- [x] `DATABASE.md` created (draft)
-- [x] `API_SPEC.md` created (draft)
-- [x] `DEVELOPMENT_PLAN.md` created (draft)
-- [x] `SECURITY.md` created (draft)
-- [x] `ENVIRONMENT.md` created (draft)
-- [x] `TASK_TRACKER.md` created (draft)
-- [x] User reviews docs and **approves or changes D1–D10**; decisions recorded in `ARCHITECTURE.md §14.2` status → Approved (2026-12-26: D1-A, D2-A, D3-A, D4-A, D5-A, D6-A, D7-A, D8 none, D9-A, D10-A)
-- [x] All recommended decisions adopted (no doc divergence)
+- [x] `PROJECT_SPEC.md` created
+- [x] `ARCHITECTURE.md` created (includes decisions R1–R16 and D1–D10)
+- [x] `DATABASE.md` created
+- [x] `API_SPEC.md` created
+- [x] `DEVELOPMENT_PLAN.md` created
+- [x] `SECURITY.md` created
+- [x] `ENVIRONMENT.md` created
+- [x] `TASK_TRACKER.md` created
+- [x] All 8 docs finalized at v1.1 (two repos `krishihaat-client`/`krishihaat-server`, 8 server modules, all URLs unchanged)
+- [x] Decisions D1–D10 recorded as approved (2026-12-26: D1-A, D2-A, D3-A, D4-A, D5-A, D6-A, D7-A, D8 none, D9-A, D10-A) — no doc divergence
+- [ ] User confirms final v1.1 docs → implementation begins (M0)
 - [ ] External accounts/credentials ready: MongoDB Atlas, Google OAuth Web client, SSLCommerz sandbox store, Google AI Studio key, Render + Vercel accounts (`ENVIRONMENT.md §3`)
-- [ ] Two empty GitHub repos created: client and server (`krishihaat-client`, `krishihaat-server`)
+- [ ] Two empty GitHub repos created: `krishihaat-client` and `krishihaat-server`
 - [ ] Pre-install verification: final `npm view` package versions; SSLCommerz v4 init field list verified with actual sandbox store (docs site returned 403 during planning)
 - [ ] Pre-install verification: Gemini model choice (`GEMINI_MODEL`) confirmed available on the project's key
 - [ ] Pre-install verification: Better Auth 1.7.32 source facts re-checked after install (`user: { modelName: "users" }`, `databaseHooks.user.update.before` throwing, Express 5 `/api/auth/*splat`, Next.js 16 async `params`/`searchParams`)
@@ -34,10 +36,12 @@
 - [ ] Frontend uses **Next.js (App Router) + React + TypeScript** (strict)
 - [ ] Frontend libraries: Tailwind CSS + shadcn/ui, Motion (`motion/react`), Recharts, sonner, lucide-react, react-hook-form + zod
 - [ ] Backend uses **Node.js + Express.js + TypeScript**, feature-based modular architecture (Module 57 pattern)
-- [ ] Server modules present: `modules/user`, `modules/crop`, `modules/batch`, `modules/order`, `modules/payment`, `modules/operator`, `modules/admin`, `modules/ai`
+- [ ] Server modules present — **exactly 8**: `modules/auth`, `modules/user`, `modules/crop`, `modules/batch`, `modules/order`, `modules/payment`, `modules/ai`, `modules/dashboard` (no `modules/operator` or `modules/admin` folders)
 - [ ] Data-owning modules (`user`, `crop`, `batch`, `order`, `payment`) each contain route, controller, service and **Mongoose model** inside their module
-- [ ] `modules/operator` / `modules/admin` contain route/controller/service (aggregations over existing collections; no extra collection)
-- [ ] `modules/ai` contains route/controller/service/client/prompt; no Mongoose model/collection (R16)
+- [ ] `modules/dashboard` contains route/controller/service/validation (aggregations over existing collections; admin verify via `User.updateOne`; no model/collection); exports `operatorRouter` (`/api/operator/*`) and `adminRouter` (`/api/admin/*`)
+- [ ] `modules/auth` contains only `auth.ts` (Better Auth instance/config + hooks; owns `/api/auth/*` via `toNodeHandler` mounted in `app.ts` before body parsers; no route/controller/service/model files)
+- [ ] `modules/crop` exports `cropRouter` (`/api/crops`) and `adminCropRouter` (`/api/admin/crops` → `GET` with `verifyAdmin`; crop CRUD stays under `/api/crops`)
+- [ ] `modules/ai` contains route/controller/service/validation/rate-limit/client/prompt; no Mongoose model/collection (R16)
 - [ ] Exactly **five Mongoose models**: `User`, `Crop`, `Batch`, `Order`, `Payment`
 - [ ] No extra framework/deps: native `fetch` (no axios), no Redux, no TanStack Query, no NextAuth, no heavy file-upload SDK; lockfiles committed
 - [ ] Both apps use ESLint + TypeScript strict + build scripts; server ESM (`"type":"module"`, TS `NodeNext`)
@@ -52,14 +56,14 @@
 - [ ] Client history has ≥ 20 meaningful conventional commits, incremental (not one final dump)
 - [ ] Server history has ≥ 12 meaningful conventional commits, incremental
 - [ ] Commit messages descriptive; no "final project"/"wip" filler counting toward minimum
-- [ ] Docs repo not mixed into client/server secrets; client/server READMEs committed in their own repos
+- [ ] Docs workspace not mixed into client/server secrets; `krishihaat-client` and `krishihaat-server` READMEs committed in their own repos
 
 ### 1.3 Secrets & configuration hygiene
 
 - [ ] Server `.env` holds MongoDB, Better Auth secret, Google OAuth, SSLCommerz, Gemini credentials; `.env` gitignored
 - [ ] Client `.env.local` holds only `NEXT_PUBLIC_API_URL`; `.env.local` gitignored
 - [ ] `.env.example` in both repos only placeholders (no real credentials)
-- [ ] Gemini API key exists only on server; never a `NEXT_PUBLIC_*` variable; SDK not imported in `client/`
+- [ ] Gemini API key exists only on server; never a `NEXT_PUBLIC_*` variable; SDK not imported in `krishihaat-client/`
 - [ ] `BETTER_AUTH_SECRET` ≥ 32 random chars, distinct between local and production
 - [ ] Client config keys environment-variable driven (`.env.local` / Vercel env)
 - [ ] Built client bundle inspected for leaked secret names/values before submission
@@ -92,7 +96,7 @@
 - [ ] `User` Mongoose model configured to coexist with Better Auth (`strict: false`, no conflicting timestamps/writes)
 - [ ] Duplicate-key errors translated (crop name 409, order tranId retry, VALID payment duplicate → idempotent path)
 
-### 2.3 Seed script (`server/src/seed/seed.ts`, `npm run seed`)
+### 2.3 Seed script (`krishihaat-server/src/seed/seed.ts`, `npm run seed`)
 
 - [ ] ≥ 8 crops across all 6 categories, each with image/season/description/isActive
 - [ ] 1 admin (`admin@krishihaat.test` or documented), 2 **verified** operators, 1 unverified operator (for banner/verify demo), 3 buyers
@@ -170,7 +174,7 @@
 
 ### 4.1 Cross-cutting server requirements
 
-- [ ] Modular folders each with route/controller/service (+ model for data modules); controllers thin, business logic in services
+- [ ] Modular folders — exactly eight (`auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`), each with route/controller/service (+ model for the five data modules; `auth` = `auth.ts` only); controllers thin, business logic in services; `GET /api/admin/crops` served by `modules/crop` (`adminCropRouter`); operator/admin stats/lists served by `modules/dashboard` (`operatorRouter`/`adminRouter`)
 - [ ] Zod validation middleware for body/query/params; unknown keys stripped; enums/bounds/URLs/IDs validated
 - [ ] Standard success envelope `{success:true,...}` and error envelope `{success:false,message,errors?}`; status codes 200/201/303/400/401/403/404/409/429/500/502/503 per API_SPEC
 - [ ] Central error handler maps Zod/Mongoose/AppError/duplicate key; generic 500; no stack/secrets to client
@@ -277,7 +281,7 @@
 - [ ] Callback responses use 303 to `CLIENT_URL/payment/...` with only `orderId`, `result` enum (`confirmed|refund_pending|processing`), `reason` enum; never open redirect
 - [ ] Fail/cancel direct access/spoof cannot change money/stock; late valid success finalizes
 - [ ] Timeouts (15 s) on gateway/validator calls; credentials only server env; no card numbers stored/logged
-- [ ] Optional IPN/reconciliation (D7) **not implemented unless approved** (tracked in §12 optional)
+- [ ] Optional IPN/reconciliation (D7) **not implemented** (D7-A approved: skipped in MVP; tracked in §12 optional)
 
 ### 6.2 Client payment pages
 
@@ -304,7 +308,7 @@
 - [ ] Output rendered as plain text (`white-space: pre-wrap`), never HTML/`dangerouslySetInnerHTML`; UI includes disclaimer/reminder; reply length bounded
 - [ ] UI `/assistant` reachable from navbar ("AI Assistant"); clean chat interface with suggested prompts, loading/typing indicator while thinking, friendly error bubble with retry; non-buyers see "available for buyer accounts" notice with login/dashboard link
 - [ ] README describes what the AI feature does, data sent, limits/free-tier behavior
-- [ ] Optional second AI feature (operator batch-description writer) / image generation **deferred (D8)** unless approved
+- [ ] Optional second AI feature (operator batch-description writer) / image generation **not in MVP** (D8 approved: none included; deferred)
 
 ---
 
@@ -543,7 +547,7 @@
 
 ## 14. Optional Requirements (Not in MVP — Only If User Approves D8)
 
-> Current stance: **none included** (D8 recommendation). If any are approved, add design/API/checklist items here and re-check the exactly-five-collections constraint before coding.
+> Current stance: **none included** (D8 approved 2026-12-26: no optional features in MVP). If any are later approved, add design/API/checklist items here and re-check the exactly-five-collections constraint before coding.
 
 - [ ] Rating & Review: delivered buyer rates 1–5 stars + short review; farm average rating on batch cards — **would need a storage design that respects the 5-collection rule**; deferred
 - [ ] Second AI feature: operator AI batch description writer (or AI batch banner image generation) — deferred
@@ -563,8 +567,8 @@
 - [ ] Production domain added to Better Auth `trustedOrigins` and Express CORS allowed origins
 - [ ] Google OAuth production JS origin + redirect URI (`${BETTER_AUTH_URL}/api/auth/callback/google`) configured; live Google login verified
 - [ ] Atlas production cluster/DB/user/network configured; production seed executed; collections/indexes verified
-- [ ] Render server deployed (Node 22, build `npm ci && npm run build`, start `npm start`, health `/api/health` 200, ESM, listens on `PORT`/`0.0.0.0`)
-- [ ] Vercel client deployed (root `client`, Next.js 16, env at build time, live URL resolves)
+- [ ] Render server deployed from repo `krishihaat-server` (repository root, Node 22, build `npm ci && npm run build`, start `npm start`, health `/api/health` 200, ESM, listens on `PORT`/`0.0.0.0`)
+- [ ] Vercel client deployed from repo `krishihaat-client` (repository root, Next.js 16, env at build time, live URL resolves)
 - [ ] SSLCommerz production callbacks point to deployed server (`SERVER_URL/api/payments/{success,fail,cancel}`), not localhost; sandbox payment tested live
 - [ ] Live site shows seed data: ≥ 8 crops, 2 verified operators, 10+ batches including open/sold out/dispatched/delivered/cancelled, paid orders, populated admin chart/transactions
 - [ ] Hard reload every route works; logged-in user reloading private route not bounced to login; no CORS/404/504/console errors landing or through flows
@@ -600,18 +604,18 @@
 
 ---
 
-## 16. Open Decisions & Verification Items
+## 16. Recorded Decisions & Verification Items
 
 | ID | Decision | Recommended default | Status |
 |---|---|---|---|
 | D1 | Better Auth hosting/cookies: A cross-origin `SameSite=None` vs B Vercel rewrite proxy | A | **Approved (A)** — 2026-12-26 |
-| D2 | Repo layout: two repos (`client/`, `server/`) vs monorepo | A (two repos) | **Approved (A)** — 2026-12-26 |
+| D2 | Repo layout: two repos (`krishihaat-client/`, `krishihaat-server/`) vs monorepo | A (two repos, fixed folder names) | **Approved (A)** — 2026-12-26 |
 | D3 | Role selection at signup: `role` input + hooks vs two-step endpoint | A (hooks) | **Approved (A)** — 2026-12-26 |
 | D4 | Google implicit linking: disabled vs enabled vs email verification | A (disabled) | **Approved (A)** — 2026-12-26 |
 | D5 | Batch delete guard: block any active order vs literal confirmed-only | A (active orders) | **Approved (A)** — 2026-12-26 |
 | D6 | Images: URL fields vs ImgBB upload | A (URLs only) | **Approved (A)** — 2026-12-26 |
 | D7 | Payment IPN & reconciliation: skip MVP vs add IPN | A (skip MVP) | **Approved (A)** — 2026-12-26 |
-| D8 | Optional enhancements (pick 2–5 to differentiate): none vs selected | None in MVP | **Approved (A)** — 2026-12-26 |
+| D8 | Optional enhancements (pick 2–5 to differentiate): none vs selected | None in MVP | **Approved (none in MVP)** — 2026-12-26 |
 | D9 | Email verification/password reset: excluded vs email provider | A (excluded) | **Approved (A)** — 2026-12-26 |
 | D10 | Gemini model default | A (`gemini-3.5-flash-lite`, re-verify) | **Approved (A)** — 2026-12-26 |
 
@@ -632,8 +636,8 @@
 
 | Area | Status |
 |---|---|
-| Documentation | ☑ 8 docs complete and approved 2026-12-26 |
-| Approval gate | ☑ D1–D10 approved (2026-12-26) |
+| Documentation | ☑ 8 docs finalized at v1.1 (two repos, 8 server modules); awaiting user's final go-ahead before coding |
+| Approval gate | ☑ D1–D10 approved (2026-12-26); ☐ final v1.1 docs confirmation |
 | Server implementation | ☐ Not started |
 | Client implementation | ☐ Not started |
 | Seed / DB | ☐ Not started |

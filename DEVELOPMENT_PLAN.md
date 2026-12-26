@@ -1,7 +1,8 @@
 # KrishiHaat — Development Plan
 
-> **Version:** 1.0 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Status:** Planning only. **No application code is written until the open decisions in `ARCHITECTURE.md §14.2` are approved.**
+> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
+> **Status:** Planning only. Decisions D1–D10 are approved (2026-12-26, `ARCHITECTURE.md §14.2`). **No application code has been written — implementation starts after final approval of this documentation set.**
+> **Revision (v1.1):** repositories fixed as `krishihaat-client/` and `krishihaat-server/`; server modules fixed at exactly eight (`auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard` — the former `operator`/`admin` modules are folded into `dashboard` and `crop`).
 > **Companions:** [PROJECT_SPEC](./PROJECT_SPEC.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [DATABASE](./DATABASE.md) · [API_SPEC](./API_SPEC.md) · [SECURITY](./SECURITY.md) · [ENVIRONMENT](./ENVIRONMENT.md) · [TASK_TRACKER](./TASK_TRACKER.md)
 
 ---
@@ -10,7 +11,7 @@
 
 Build the **server first**, end-to-end, for two reasons: (1) the assignment's challenge marks live in server-side querying, JWT middlewares, pagination and atomic stock control; (2) the client becomes a contract-driven UI once the API is stable. Then build the client in vertical slices (public → auth/order/payment → dashboards → AI/profile → polish) and finish with challenge verification on the deployed pair.
 
-- **Two repos (D2):** `client/` and `server/` (separate Git repositories, both public at submission). This document's repo has no app code.
+- **Two repos (D2-A):** `krishihaat-client/` and `krishihaat-server/` (separate Git repositories, both public at submission). This docs workspace has no app code.
 - **Estimated effort:** ~9–11 focused development days (70–90 hours) for one developer including deployment and verification. Milestones below can be compressed or split after approval.
 - **Commit discipline:** one logical change per commit, conventional prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`), descriptive messages. Minimums required by the assignment: **≥ 20 meaningful commits in the client repo and ≥ 12 in the server repo**. §8 lists 29 client and 20 server planned commits — all substantive milestones, no filler.
 - **Small dependency policy:** only packages in `ARCHITECTURE.md §2`; use native `fetch`, Node scripts and `tsx` instead of extra test/HTTP libraries.
@@ -20,12 +21,12 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 | Milestone | Outcome | Est. effort | Exit gate |
 |---|---|---|---|
-| **M0 — Approval & setup** | Decisions D1–D10 approved; repos/scaffolds created | 0.5 day | User approves open decisions; both repos exist with `.gitignore`, `.env.example`, README stub |
-| **M1 — Server foundation** | Express 5 pipeline, env validation, Mongo, 5 models, constants, errors, validation | 1 day | Server boots, `/api/health` 200, model indexes init, lint/build/typecheck pass |
+| **M0 — Approval & setup** | Docs v1.1 approved; D1–D10 recorded; repos/scaffolds created | 0.5 day | Docs approved; both repos exist with `.gitignore`, `.env.example`, README stub |
+| **M1 — Server foundation** | Express 5 pipeline, env validation, Mongo (Mongoose + native client), 5 models, constants, errors, validation | 1 day | Server boots, `/api/health` 200, model indexes init, lint/build/typecheck pass |
 | **M2 — Auth & JWT** | Better Auth + Mongo adapter, Google, additional fields, hooks, JWT plugin, `verifyToken`/role middlewares, `/api/users/me` | 1.5 days | Auth flow tests + escalation tests pass (§6.6) |
-| **M3 — Crops & batches API** | Crop CRUD, batch public query (C1/C3), owner writes, status state machine + cascades | 1.5 days | Postman/curl checks for public filters/pagination, operator ownership, admin crop guard |
+| **M3 — Crops & batches API** | Crop CRUD (incl. `/api/admin/crops`), batch public query (C1/C3), owner writes, batch orders endpoint, status state machine + cascades | 1.5 days | Postman/curl checks for public filters/pagination, operator ownership, admin crop guard |
 | **M4 — Orders & SSLCommerz** | Order creation, init, validated callbacks, idempotency, atomic stock (C4), buyer order/payment endpoints | 2 days | Sandbox success/fail/cancel works; concurrency script proves no oversell; permission matrix for buyer endpoints passes |
-| **M5 — Operator/Admin APIs, AI, seed** | Stats aggregations, batch orders, admin users/verify/payments/batches stats, AI module, seed data | 1.5 days | Aggregation numbers match seed; AI replies grounded; seed idempotent + reset |
+| **M5 — Dashboard analytics APIs, AI, seed** | `modules/dashboard` operator/admin stats & lists, admin users/verify/payments, AI module, seed data | 1.5 days | Aggregation numbers match seed; AI replies grounded; seed idempotent + reset |
 | **M6 — Client foundation & public pages** | Theme, layouts, Navbar/Footer, shared UI, Home, About, Batches (C1/C3), Batch Details, order form, auth pages, payment result pages | 2.5 days | Public flows work against local API; URL reload keeps filters; mobile/desktop layouts |
 | **M7 — Dashboards & profile** | User/Operator/Admin dashboards, profile, AI page, 404/loading/empty states | 2.5 days | All role flows work; aggregations/chart render; verification banner persists/clears correctly |
 | **M8 — QA, challenges, security** | Full permission matrix, C4 concurrency, UX/responsive/a11y, toasts, seed visual completeness, README | 1 day | All main/challenge items in `TASK_TRACKER.md` checked; zero known blockers |
@@ -49,7 +50,7 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 ### Phase M0 — Approval & repository setup (0.5 day)
 
-1. User reviews the 8 docs and approves/chooses **D1–D10** (see `ARCHITECTURE.md §14.2`). Record decisions at the top of `ARCHITECTURE.md` (status → Approved) and adjust any affected sections.
+1. User reviews the 8 docs (v1.1) and confirms the recorded decisions **D1–D10** (`ARCHITECTURE.md §14.2`) plus the fixed layout: repos `krishihaat-client` / `krishihaat-server` and 8 server modules (`auth`, `user`, `crop`, `batch`, `order`, `payment`, `ai`, `dashboard`). Adjust any affected section before coding if the user requests a change.
 2. Create two GitHub repos: `krishihaat-client` and `krishihaat-server`. Initialize with `.gitignore` for Node/Next, `.env.example`, and a minimal README stub (final README content at M8–M9).
 3. Confirm Node 22, npm, Atlas access, Google OAuth client, SSLCommerz sandbox credentials, Gemini key.
 4. Re-verify library versions with `npm view` and install pinned dependencies. Re-verify SSLCommerz v4 init fields using the sandbox store credentials.
@@ -60,13 +61,13 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 ### Phase M1 — Server foundation (1 day)
 
-- Scaffold `server/`: `package.json` (`"type": "module"`, scripts `dev/build/start/seed/seed:reset/typecheck/lint`), `tsconfig.json` (`module: NodeNext`, strict), ESLint config, `.env.example`.
+- Scaffold `krishihaat-server/`: `package.json` (`"type": "module"`, scripts `dev/build/start/seed/seed:reset/typecheck/lint`, explicit `mongodb@^7` alongside `mongoose@9`), `tsconfig.json` (`module: NodeNext`, strict), ESLint config, `.env.example`.
 - `src/config/env.ts`: Zod-validated env (§2.1 `ENVIRONMENT.md`), exits with readable missing/invalid names.
 - `src/config/db.ts` (Mongoose connect) and `src/config/mongo-client.ts` (shared native `MongoClient` for Better Auth).
 - `src/app.ts` middleware order per `ARCHITECTURE §6`: `trust proxy`, `helmet`, `cors` (exact `CLIENT_URL`, credentials), auth mount placeholder, `express.json`/`urlencoded` 100 kb, `/api/health`, routers, 404, central error handler.
 - `src/server.ts`: env → DB connect → listen on `PORT`/`0.0.0.0` → graceful shutdown (SIGTERM closes HTTP/Mongoose/MongoClient).
-- `src/lib/errors.ts` (`AppError`, `asyncHandler`), `src/lib/constants.ts` (roles, categories, batch/order/payment enums, 64 districts), `src/middlewares/validate.ts` (Zod body/query/params, replace with parsed data), `src/middlewares/error-handler.ts` (Zod, AppError, Mongoose cast/validation/duplicate key 11000, generic 500 logging).
-- `src/modules/*/` folder skeleton for user, crop, batch, order, payment, operator, admin, ai (no extra collections).
+- `src/lib/errors.ts` (`AppError`, `asyncHandler`), `src/lib/constants.ts` (roles, categories, batch/order/payment enums, limits), `src/lib/districts.ts` (the 64 districts, identical to the client list), `src/middlewares/validate.ts` (Zod body/query/params, replace with parsed data), `src/middlewares/error-handler.ts` (Zod, AppError, Mongoose cast/validation/duplicate key 11000, generic 500 logging).
+- `src/modules/` folder skeleton for exactly eight modules: `auth/` (`auth.ts` added in M2), `user/`, `crop/`, `batch/`, `order/`, `payment/`, `ai/`, `dashboard/` (no `operator` or `admin` module folders; no extra collections).
 - Five Mongoose models exactly per `DATABASE.md`: `User` (`modules/user/user.model.ts`), `Crop`, `Batch`, `Order`, `Payment`; indexes per `DATABASE.md`; `Promise.all([...].init())` on boot/seed.
 - `GET /api/health`.
 - `src/routes/index.ts` mounts placeholder routers under `/api` as modules are added.
@@ -78,7 +79,7 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 ### Phase M2 — Better Auth, roles & JWT (1.5 days)
 
-- Install `better-auth`, `@better-auth/mongo-adapter`, `jose`. `src/lib/auth.ts`:
+- Install `better-auth@1.7.32`, `@better-auth/mongo-adapter@1.7.32`, `mongodb@^7` (same driver line as Mongoose 9 / adapter peer), `jose`. `src/modules/auth/auth.ts` (the only file in `modules/auth/`; Better Auth owns `/api/auth/*` and the auth collections, so there are no route/controller/service/model files here):
   - `betterAuth({ baseURL: BETTER_AUTH_URL, secret: BETTER_AUTH_SECRET, database: mongodbAdapter(db, { client }), trustedOrigins: [CLIENT_URL], user: { modelName: "users", additionalFields: {...} }, emailAndPassword: {...minPasswordLength: 6...}, socialProviders: { google: {...} }, account: { accountLinking: { enabled: true, disableImplicitLinking: true } }, advanced: { defaultCookieAttributes: { httpOnly: true, secure: prod, sameSite: prod ? "none" : "lax", path: "/" } }, hooks: { before: createAuthMiddleware(...) }, databaseHooks: { user: { create: { before }, update: { before } } }, plugins: [jwt({ jwt: { definePayload: ({ user }) => ({ id: user.id, email: user.email, name: user.name }) } })] })`.
   - Create hook: sanitize `role` (`operator` kept, everything else → `user`); force `isVerified: false`; operator requires non-empty trimmed `farmName`; non-operator `farmName = null`.
   - Request hook `/sign-up/email`: password policy regex (≥ 6, uppercase, lowercase) → `new APIError("BAD_REQUEST", { message })`.
@@ -106,7 +107,7 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 - **Crop module** (`modules/crop`): model, validation, service, controller, route.
   - Public `GET /api/crops` → active only.
-  - Admin `GET /api/admin/crops` (in admin module or crop route with `verifyAdmin`), `POST/PATCH/DELETE /api/crops` with name uniqueness (case-insensitive; service pre-check + unique collation index), category enum, URL validation, delete guard `Batch.exists({ cropId })`, deactivation.
+  - Admin `GET /api/admin/crops` (exported as `adminCropRouter` from `crop.route.ts` with `verifyAdmin`; owned by the crop module), `POST/PATCH/DELETE /api/crops` with name uniqueness (case-insensitive; service pre-check + unique collation index), category enum, URL validation, delete guard `Batch.exists({ cropId })`, deactivation.
 - **Batch module** (`modules/batch`): model, validation, service, controller, route.
   - `GET /api/batches`: public status `open`; query build (search escaped regex over `title`/`cropName`, `category`, `district`, `inStock`), whitelisted sort map default `harvestDate-asc`, `Promise.all([find/sort/skip/limit, countDocuments])`, response `{ batches, total, page, limit, totalPages }`; public serializer (omit `operatorEmail`, add derived `soldKg/soldOut/orderable/orderClosedReason`).
   - `GET /api/batches/:id`: 404 for malformed or missing; any status; public serializer.
@@ -114,7 +115,7 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
   - `PATCH /api/batches/:id` (`verifyVerifiedOperator`, owner): open only; partial fields; cropId only if provided and active (re-copy names); `totalKg` delta with conditional `$inc` and `availableKg >= -delta` guard; responses.
   - `DELETE /api/batches/:id` (`verifyVerifiedOperator`, owner): D5 active-order guard; else delete.
   - `PATCH /api/batches/:id/status` (`verifyVerifiedOperator`, owner): state machine `open→dispatched`, `open→cancelled`, `dispatched→delivered`; conditional claim first, then `Order.updateMany` cascades (pending/unpaid canceled with batch as well); 409 otherwise.
-  - Operator read endpoints either in operator module (next phase) or here: `GET /api/operator/batches` (owner list, paginated); `GET /api/batches/:id/orders` (operator owner, summary + buyer list) — implement with module helpers in M5 if not here.
+  - Operator read endpoints: `GET /api/batches/:id/orders` lives in `modules/batch` (operator role + owner, summary + buyer list); `GET /api/operator/batches` (owner list, paginated) is served by `modules/dashboard` in M5. Implement `GET /api/batches/:id/orders` here if time, or in M5 with the dashboard work.
 - Test: C1 filter/sort combinations; C3 pagination page/total/totalPages; sold-out/harvest-passed inclusion & `inStock`; admin crop delete guard; unverified operator 403; ownership 404; edit totalKg below sold 409; status transitions & cascades skeleton (orders module arrives M4; can test after M4).
 
 **Exit:** public batch/crop APIs verified against `API_SPEC §4, §8.2–8.5`; writes secure.  
@@ -143,11 +144,13 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 ---
 
-### Phase M5 — Operator/Admin APIs, AI & seed (1.5 days)
+### Phase M5 — Dashboard analytics, AI & seed (1.5 days)
 
-- **Operator module** (`modules/operator`): `GET /api/operator/stats` aggregation (`totalBatches`, `openBatches`, `totalKgSold`, `totalRevenue`), `GET /api/operator/batches` (M3 if not done), `GET /api/batches/:id/orders` service (owner, `totalOrders`, `totalKgSold`, `kgLeft`, `revenue`; buyer list).
-- **Admin module** (`modules/admin`): `GET /api/admin/stats` (user/operator/pending counts, total batches, total revenue, revenue-by-category `$lookup` + zero-filled 6 categories), `GET /api/admin/users` (role filter, pagination, safe fields), `PATCH /api/admin/users/:id/verify` (operator only, direct Mongoose `User.updateOne`, safe user response), `GET /api/admin/batches` (status filter, pagination), `GET /api/admin/payments` (status filter, pagination, unfiltered `totalValidRevenue`), plus `GET /api/admin/crops` if not in crop module.
-- **AI module** (`modules/ai`): `ai.route.ts`, `ai.controller.ts`, `ai.service.ts`, `gemini.client.ts`, `ai.prompt.ts` (no model/collection, R16). `POST /api/ai/harvest-assistant` (`verifyToken`, `verifyUser`): Zod message 1–500; per-user in-memory 10/min limiter; fetch up to 20 open+inStock+upcoming batches sorted harvestDate; no-batch short-circuit; build system instruction + compact catalogue; call `@google/genai` Interactions API (`ai.interactions.create({ model: env.GEMINI_MODEL, input, system_instruction })` → `interaction.output_text`); 25 s timeout; map quota/upstream errors to 503/502; return `{ success:true, reply }`; log without secrets.
+- **Dashboard module** (`modules/dashboard`; no model/collection, R16; exports `operatorRouter` mounted at `/api/operator` and `adminRouter` mounted at `/api/admin`): `dashboard.service.ts` aggregates over the existing `User`/`Crop`/`Batch`/`Order`/`Payment` models:
+  - Operator endpoints: `GET /api/operator/stats` aggregation (`totalBatches`, `openBatches`, `totalKgSold`, `totalRevenue`), `GET /api/operator/batches` (owner list, paginated).
+  - Admin endpoints: `GET /api/admin/stats` (user/operator/pending counts, total batches, total revenue, revenue-by-category `$lookup` + zero-filled 6 categories), `GET /api/admin/users` (role filter, pagination, safe fields), `PATCH /api/admin/users/:id/verify` (operator only, direct Mongoose `User.updateOne`, safe user response), `GET /api/admin/batches` (status filter, pagination), `GET /api/admin/payments` (status filter, pagination, unfiltered `totalValidRevenue`).
+  - `GET /api/admin/crops` stays in `modules/crop` (`adminCropRouter`); `GET /api/batches/:id/orders` stays in `modules/batch`.
+- **AI module** (`modules/ai`): `ai.route.ts`, `ai.controller.ts`, `ai.service.ts`, `ai.validation.ts`, `ai.rate-limit.ts`, `gemini.client.ts`, `ai.prompt.ts` (no model/collection, R16). `POST /api/ai/harvest-assistant` (`verifyToken`, `verifyUser`): Zod message 1–500; per-user in-memory 10/min limiter; fetch up to 20 open+inStock+upcoming batches sorted harvestDate; no-batch short-circuit; build system instruction + compact catalogue; call `@google/genai` Interactions API (`ai.interactions.create({ model: env.GEMINI_MODEL, input, system_instruction })` → `interaction.output_text`); 25 s timeout; map quota/upstream errors to 503/502; return `{ success:true, reply }`; log without secrets.
 - **Seed** (`src/seed/seed.ts`): idempotent, `--reset` flag; create accounts via `auth.api.signUpEmail` then patch roles/verification/farmName/images via Mongoose; ≥ 8 crops across 6 categories; admin + 2 verified operators + 1 unverified operator + 3 buyers; 12 batches (5 open in-stock incl. one near harvest, 2 sold out, 2 dispatched, 2 delivered, 1 cancelled); orders/payments consistent with `availableKg` (`availableKg = totalKg − Σ paid-order kg` for batches without oversell); ~12 VALID payments spread across categories/methods + 1 FAILED + 1 CANCELLED; confirm chart data populated.
 - Test all aggregations against seed data; verify operator isolation; admin verify toggles and fresh `/api/users/me` reflect.
 
@@ -158,7 +161,7 @@ Build the **server first**, end-to-end, for two reasons: (1) the assignment's ch
 
 ### Phase M6 — Client foundation & public pages (2.5 days)
 
-- **Scaffold:** `client/` Next.js 16 App Router + TypeScript strict + Tailwind CSS + shadcn/ui; deps per `ARCHITECTURE §2` (`motion`, `recharts`, `sonner`, `lucide-react`, `react-hook-form`, `zod`, `@hookform/resolvers`, `better-auth`); fonts via `next/font` (Fraunces display + Inter body); theme tokens in `globals.css` (cream/forest/saffron/terracotta/ink).
+- **Scaffold:** `krishihaat-client/` Next.js 16 App Router + TypeScript strict + Tailwind CSS + shadcn/ui; deps per `ARCHITECTURE §2` (`motion`, `recharts`, `sonner`, `lucide-react`, `react-hook-form`, `zod`, `@hookform/resolvers`, `better-auth@1.7.32`); fonts via `next/font` (Fraunces display + Inter body); theme tokens in `globals.css` (cream/forest/saffron/terracotta/ink).
 - **Libs:** `lib/auth-client.ts` (`createAuthClient({ baseURL: NEXT_PUBLIC_API_URL, fetchOptions: { credentials: "include" }, plugins: [jwtClient(), inferAdditionalFields(...)] })`); `lib/api-client.ts` (`getAccessToken`, `apiFetch` with one 401 refresh retry, `publicFetch`); `lib/constants.ts` + `lib/districts.ts`; `lib/validators.ts` (shared Zod schemas mirroring server: password, phone, URLs, batch/order forms); `lib/format.ts` (BDT, kg, Asia/Dhaka date display, safe redirect path).
 - **Root layout:** metadata, fonts, `<Toaster richColors position="top-right">`, providers. Custom `not-found.tsx` (farm-themed illustration, Back to Home) + `loading.tsx` skeleton.
 - **Public layout** `(public)/layout.tsx`: sticky Navbar (logo, Home, Harvest Batches, AI Assistant, About, active highlight, Login/Register logged-out, avatar dropdown logged-in with name, role badge, Dashboard, Profile, Logout; mobile hamburger Sheet) + Footer (logo/tagline, quick links, 6 categories, contact, copyright year, new X logo SVG). Shared UI primitives: Button, Card, Badge, Input, Select, Textarea, Dialog, AlertDialog, Sheet, DropdownMenu, Table, Skeleton, Progress, Tabs, EmptyState, StatusBadge (single colour map for order/payment/batch/sold-out).
@@ -241,14 +244,14 @@ Commit messages can be refined, but each row should be a separate, buildable/log
 | 5 | `feat: configure better auth with mongodb adapter, google and custom user fields` |
 | 6 | `feat: add auth hooks for password policy, role sanitization and escalation guards` |
 | 7 | `feat: add jwt plugin and verifyToken and role middlewares` |
-| 8 | `feat: add user me endpoint and crop module with admin crud and delete guard` |
+| 8 | `feat: add user me endpoint and crop module with admin crops route and delete guard` |
 | 9 | `feat: add batch module with public search, filter, sort and pagination` |
-| 10 | `feat: implement operator batch create, edit, delete and status transitions` |
+| 10 | `feat: implement operator batch writes, status transitions and batch orders endpoint` |
 | 11 | `feat: add order creation and sslcommerz payment initiation` |
 | 12 | `feat: implement validated sslcommerz callbacks with atomic stock and idempotency` |
 | 13 | `feat: add buyer orders, payment history and stats endpoints` |
-| 14 | `feat: add operator stats and batch orders aggregations` |
-| 15 | `feat: add admin stats, user verification, batches and payments endpoints` |
+| 14 | `feat: add dashboard module with operator stats and own-batches endpoints` |
+| 15 | `feat: add dashboard admin stats, user verification, batches and payments endpoints` |
 | 16 | `feat: add gemini harvest assistant module with limits and error handling` |
 | 17 | `feat: add idempotent seed script with demo users, crops, batches, orders and payments` |
 | 18 | `test: add concurrency and permission verification scripts` |
@@ -413,7 +416,7 @@ Use `ENVIRONMENT.md §7` checklist verbatim on the live pair; verify production 
 
 | Risk | Trigger | Contingency |
 |---|---|---|
-| Open decisions delayed | D1–D10 not approved | No coding starts; defaults in `ARCHITECTURE §14.2` are the proposed answers; D1 fallback (Vercel rewrite proxy) documented if Safari cookie issues arise |
+| Final docs approval delayed | v1.1 docs/layout not confirmed | No coding starts; decisions D1–D10 are already recorded in `ARCHITECTURE §14.2`; D1 fallback (Vercel rewrite proxy) documented if Safari cookie issues arise |
 | SSLCommerz init field mismatch | Sandbox rejects init | Re-check portal field list; isolate in `sslcommerz.client.ts`; log sanitized response; adjust one file |
 | Callback/validator flakiness | Validator timeout during testing | Never mark failed on network error; retry manual test; use `result=processing` path; D7 IPN/reconciliation if approved or time allows |
 | Render cold start slows demo | First request > 30 s | Skeleton/fallback; uptime ping; brief warm-up before examiner demo |
@@ -432,17 +435,17 @@ A commit counts when it delivers a coherent, reviewer-understandable change that
 
 ---
 
-## 9. Approval Gate
+## 9. Approval Gate & Recorded Decisions
 
-Before any code is written, the user must confirm D1–D10 in `ARCHITECTURE.md §14.2`. If the user simply replies "approved", the recommended options are adopted:
+Before any code is written, the user confirms this v1.1 documentation set (repositories `krishihaat-client/` and `krishihaat-server/`; exactly 8 server modules). Decisions **D1–D10 are approved (2026-12-26)** and recorded in `ARCHITECTURE.md §14.2`:
 
 - **D1-A** Better Auth on Express with cross-site cookies (`SameSite=None; Secure`) and exact CORS/trusted origin.
-- **D2-A** Two repositories (`client/`, `server/`).
+- **D2-A** Two repositories (`krishihaat-client/`, `krishihaat-server/`).
 - **D3-A** `role` input at registration + create sanitization + update block hooks.
 - **D4-A** `disableImplicitLinking: true`.
 - **D5-A** Batch delete blocked while any order is pending/confirmed/dispatched/delivered.
 - **D6-A** Image URL fields only (no upload service).
 - **D7-A** No IPN/reconciliation in MVP.
-- **D8** No optional enhancements (defer all; choose later if desired).
+- **D8** No optional enhancements (all deferred).
 - **D9-A** No email verification/password reset flow.
-- **D10-A** `GEMINI_MODEL=gemini-3.5-flash-lite` (re-verified with the project key).
+- **D10-A** `GEMINI_MODEL=gemini-3.5-flash-lite` (re-verified with the project key at implementation).
