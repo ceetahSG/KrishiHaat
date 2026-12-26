@@ -21,6 +21,8 @@ The backend mounts Better Auth at `/api/auth/*`. It provides email/password and 
 
 The Mongoose models are `User`, `Crop`, `Batch`, `Order`, and `Payment`. `User` shares the `users` collection with Better Auth; Better Auth's `session`, `account`, `verification`, and `jwks` collections are auth-managed, not application models. The server initializes indexes before accepting traffic.
 
+Protected API routes use `createAuthMiddlewares(config)`: apply `verifyToken` first, then `verifyUser`, `verifyOperator`, or `verifyAdmin`. Batch create/update/delete routes must use `verifyVerifiedOperator`. Role and verification status are loaded from `users` on every authenticated request; token role claims and request-body identity fields are not trusted.
+
 Check the server:
 
 ```bash
@@ -37,6 +39,9 @@ curl http://localhost:5000/api/health
 | `npm start` | Run the compiled server (`node dist/server.js`) |
 | `npm run typecheck` | Type-check without emitting files |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run middleware tests and opt-in Better Auth integration tests |
+
+The authentication integration tests use a temporary MongoDB database that is dropped after the run. Set `AUTH_TEST_MONGODB_URI` to a disposable MongoDB URI to enable them; otherwise they are skipped.
 
 ## Foundation layout
 

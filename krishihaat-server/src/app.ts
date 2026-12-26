@@ -8,7 +8,10 @@ import { requestLogger } from "./middlewares/request-logger.js";
 import type { Auth } from "./modules/auth/auth.js";
 import { apiRouter } from "./routes/index.js";
 
-export function createApp(config: Readonly<Env>, auth: Auth): Express {
+export function createApp(
+  config: Readonly<Pick<Env, "CLIENT_URL" | "NODE_ENV">>,
+  auth: Auth,
+): Express {
   const app = express();
 
   app.disable("x-powered-by");

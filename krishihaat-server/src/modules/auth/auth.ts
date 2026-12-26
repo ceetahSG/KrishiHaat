@@ -14,7 +14,18 @@ import {
 const PASSWORD_POLICY_PATTERN = /^(?=.*[a-z])(?=.*[A-Z]).{6,}$/;
 const PASSWORD_POLICY_MESSAGE =
   "Password must be at least 6 characters and include at least one uppercase and one lowercase letter";
-const PROTECTED_USER_FIELDS_MESSAGE = "role and isVerified cannot be updated";
+const PROTECTED_USER_FIELDS_MESSAGE =
+  "email, role and isVerified cannot be updated";
+
+export type AuthConfig = Pick<
+  Env,
+  | "NODE_ENV"
+  | "BETTER_AUTH_URL"
+  | "BETTER_AUTH_SECRET"
+  | "CLIENT_URL"
+  | "GOOGLE_CLIENT_ID"
+  | "GOOGLE_CLIENT_SECRET"
+>;
 
 const optionalPhoneSchema = z
   .string()
@@ -110,12 +121,14 @@ function hasProtectedUpdateField(body: unknown): boolean {
   return (
     typeof body === "object" &&
     body !== null &&
-    (Object.hasOwn(body, "role") || Object.hasOwn(body, "isVerified"))
+    (Object.hasOwn(body, "email") ||
+      Object.hasOwn(body, "role") ||
+      Object.hasOwn(body, "isVerified"))
   );
 }
 
 export function createAuth(
-  config: Readonly<Env>,
+  config: Readonly<AuthConfig>,
   authDb: Db,
   mongoClient: MongoClient,
 ) {
@@ -172,6 +185,13 @@ export function createAuth(
           const mutableBody = body as Record<string, unknown>;
           if (typeof mutableBody.email === "string") {
             mutableBody.email = mutableBody.email.trim().toLowerCase();
+          }
+          if (
+            Object.hasOwn(mutableBody, "role") &&
+            mutableBody.role !== "user" &&
+            mutableBody.role !== "operator"
+          ) {
+            mutableBody.role = "user";
           }
           normalizeContactFields(mutableBody);
 
@@ -230,6 +250,7 @@ export function createAuth(
         update: {
           before: async (user) => {
             if (
+              Object.hasOwn(user, "email") ||
               Object.hasOwn(user, "role") ||
               Object.hasOwn(user, "isVerified")
             ) {
