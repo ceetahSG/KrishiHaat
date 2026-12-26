@@ -2,7 +2,7 @@
 
 Express 5 + TypeScript (ESM) + Mongoose backend for KrishiHaat.
 
-> **Current stage:** backend foundation only — environment validation, MongoDB connection, middleware pipeline, health check, error handling and graceful shutdown. Business modules and authentication are added in later phases.
+> **Current stage:** backend foundation, the five database models, and Better Auth integration. Dashboard and business API features are not implemented yet.
 
 ## Requirements
 
@@ -16,6 +16,10 @@ npm install
 cp .env.example .env   # fill in real local values
 npm run dev            # http://localhost:5000
 ```
+
+The backend mounts Better Auth at `/api/auth/*`. It provides email/password and Google sign-in, cookie-backed sessions, and JWT/JWKS endpoints. Set `CLIENT_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET` in the backend environment; secrets must not be added to the client. For Google OAuth, configure the callback URL as `${SERVER_URL}/api/auth/callback/google`.
+
+The Mongoose models are `User`, `Crop`, `Batch`, `Order`, and `Payment`. `User` shares the `users` collection with Better Auth; Better Auth's `session`, `account`, `verification`, and `jwks` collections are auth-managed, not application models. The server initializes indexes before accepting traffic.
 
 Check the server:
 
@@ -39,7 +43,7 @@ curl http://localhost:5000/api/health
 ```
 src/
 ├── server.ts                  # env → DB connect → HTTP listen → graceful shutdown
-├── app.ts                     # Express app: trust proxy, logging, helmet, CORS, body parsing, routes, 404, errors
+├── app.ts                     # Express app: trust proxy, logging, helmet, CORS, Better Auth, body parsing, routes, 404, errors
 ├── config/
 │   ├── env.ts                 # Zod-validated environment (fails fast; never prints values)
 │   └── db.ts                  # Mongoose connection
@@ -52,6 +56,13 @@ src/
 │   ├── request-logger.ts      # request id + one structured access log line
 │   ├── validate.ts            # Zod body/query/params validation middleware
 │   └── error-handler.ts       # 404 handler + central error mapper
+├── modules/
+│   ├── auth/auth.ts           # Better Auth: MongoDB, additional user fields, Google, JWT
+│   ├── user/user.model.ts     # User → users (shared with Better Auth)
+│   ├── crop/crop.model.ts     # Crop → crops
+│   ├── batch/batch.model.ts   # Batch → batches
+│   ├── order/order.model.ts   # Order → orders
+│   └── payment/payment.model.ts # Payment → payments
 └── routes/
     └── index.ts               # /api router (GET /api/health)
 ```
@@ -62,4 +73,4 @@ src/
 - Error: `{ "success": false, "message": "...", "errors"?: [{ "field": "...", "message": "..." }] }`
 - Unknown routes answer `404 { "success": false, "message": "Route not found" }`.
 - Allowed origin is `CLIENT_URL` only (`credentials: true`). Allowed headers: `Content-Type`, `Authorization`.
-- Cookies are not parsed by custom middleware: Better Auth will own its session cookie on `/api/auth/*` (added in the auth phase); protected API routes use a Bearer JWT.
+- Cookies are not parsed by custom middleware: Better Auth owns its session cookie on `/api/auth/*`; production cookies are `Secure`, `HttpOnly`, and `SameSite=None`. Protected API routes use a Bearer JWT.

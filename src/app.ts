@@ -1,12 +1,14 @@
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
+import { toNodeHandler } from "better-auth/node";
 import type { Env } from "./config/env.js";
 import { createErrorHandler, notFoundHandler } from "./middlewares/error-handler.js";
 import { requestLogger } from "./middlewares/request-logger.js";
+import type { Auth } from "./modules/auth/auth.js";
 import { apiRouter } from "./routes/index.js";
 
-export function createApp(config: Readonly<Env>): Express {
+export function createApp(config: Readonly<Env>, auth: Auth): Express {
   const app = express();
 
   app.disable("x-powered-by");
@@ -24,8 +26,7 @@ export function createApp(config: Readonly<Env>): Express {
     }),
   );
 
-  // Better Auth mounts here (before body parsers) once auth is initialized
-  // with the already-connected database client.
+  app.all("/api/auth/*splat", toNodeHandler(auth));
 
   app.use(express.json({ limit: "100kb" }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));

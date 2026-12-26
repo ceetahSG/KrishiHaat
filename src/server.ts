@@ -2,7 +2,19 @@ import type { Server } from "node:http";
 import { createApp } from "./app.js";
 import { connectDb, disconnectDb } from "./config/db.js";
 import { EnvValidationError, loadEnv, type Env } from "./config/env.js";
+import {
+  connectMongoClient,
+  disconnectMongoClient,
+  getAuthDb,
+  getMongoClient,
+} from "./config/mongo-client.js";
 import { logger, serializeError } from "./lib/logger.js";
+import { createAuth } from "./modules/auth/auth.js";
+import { Batch } from "./modules/batch/batch.model.js";
+import { Crop } from "./modules/crop/crop.model.js";
+import { Order } from "./modules/order/order.model.js";
+import { Payment } from "./modules/payment/payment.model.js";
+import { User } from "./modules/user/user.model.js";
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 
@@ -39,6 +51,7 @@ async function shutdown(reason: string): Promise<void> {
       httpServer = undefined;
     }
     await disconnectDb();
+    await disconnectMongoClient();
     clearTimeout(forceExit);
     logger.info("Server stopped", { reason, exitCode });
     process.exit(exitCode);
@@ -79,7 +92,18 @@ async function start(): Promise<void> {
 
   try {
     await connectDb(config.MONGODB_URI);
-    const app = createApp(config);
+    await connectMongoClient(config.MONGODB_URI);
+    const auth = createAuth(config, getAuthDb(), getMongoClient());
+
+    await Promise.all([
+      User.init(),
+      Crop.init(),
+      Batch.init(),
+      Order.init(),
+      Payment.init(),
+    ]);
+
+    const app = createApp(config, auth);
 
     const server = app.listen(config.PORT, "0.0.0.0", () => {
       logger.info("Server listening", {
