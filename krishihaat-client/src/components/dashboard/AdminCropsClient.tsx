@@ -145,7 +145,7 @@ export function AdminCropsClient() {
             />
           ) : (
             <TableScroll label="Crop catalog">
-              <table className="dash-table">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>Crop</th>

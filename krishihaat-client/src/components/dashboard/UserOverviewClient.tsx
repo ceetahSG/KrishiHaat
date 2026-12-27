@@ -195,7 +195,7 @@ export function UserOverviewClient() {
             />
           ) : (
             <TableScroll label="Recent pre-orders">
-              <table className="dash-table">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>Batch</th>

@@ -107,7 +107,7 @@ export function UserPaymentsClient() {
           ) : (
             <>
               <TableScroll label="Payment history">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>Transaction ID</th>

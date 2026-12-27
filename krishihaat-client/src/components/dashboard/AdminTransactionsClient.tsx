@@ -198,7 +198,7 @@ export function AdminTransactionsClient() {
           ) : (
             <>
               <TableScroll label="Payment transactions">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>Transaction ID</th>

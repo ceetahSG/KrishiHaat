@@ -163,7 +163,7 @@ export function AdminBatchesClient() {
           ) : (
             <>
               <TableScroll label="All harvest batches">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>Batch &amp; crop</th>

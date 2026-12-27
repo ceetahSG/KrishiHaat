@@ -202,7 +202,7 @@ export function OperatorBatchDetailClient() {
             />
           ) : (
             <TableScroll label="Batch buyer orders">
-              <table className="dash-table">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>Buyer</th>

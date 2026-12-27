@@ -272,7 +272,7 @@ export function OperatorMyBatchesClient() {
           ) : (
             <>
               <TableScroll label="My harvest batches">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>Batch</th>

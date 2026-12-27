@@ -185,7 +185,7 @@ export function UserOrdersClient() {
           ) : (
             <>
               <TableScroll label="My orders">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>Harvest batch</th>

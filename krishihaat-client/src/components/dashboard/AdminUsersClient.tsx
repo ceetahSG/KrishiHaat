@@ -183,7 +183,7 @@ export function AdminUsersClient() {
           ) : (
             <>
               <TableScroll label="Users and operators">
-                <table className="dash-table">
+                <table className="data-table">
                   <thead>
                     <tr>
                       <th>User</th>

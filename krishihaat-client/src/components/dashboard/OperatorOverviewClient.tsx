@@ -220,7 +220,7 @@ export function OperatorOverviewClient() {
             />
           ) : (
             <TableScroll label="Recent harvest batches">
-              <table className="dash-table">
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>Batch</th>
