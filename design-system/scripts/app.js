@@ -417,16 +417,34 @@
 
     // Operator verification state
     const verifyButtons = Array.from(panel.querySelectorAll('[data-verified-toggle] [data-set-verified]'));
+    const verifyGatedControls = Array.from(app.querySelectorAll('.needs-verify'));
+
+    function syncVerifyControls(pending) {
+      verifyGatedControls.forEach((control) => {
+        if (pending) {
+          control.setAttribute('tabindex', '-1');
+          control.setAttribute('aria-disabled', 'true');
+        } else {
+          control.removeAttribute('tabindex');
+          control.removeAttribute('aria-disabled');
+        }
+      });
+    }
+
     verifyButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        app.dataset.verified = btn.dataset.setVerified;
+        const pending = btn.dataset.setVerified === 'false';
+        app.dataset.verified = String(!pending);
         verifyButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        syncVerifyControls(pending);
         const active = doc.activeElement;
-        if (btn.dataset.setVerified === 'false' && active && active.closest && active.closest('.needs-verify')) {
+        if (pending && active && active.closest && active.closest('.needs-verify')) {
           active.blur();
         }
       });
     });
+
+    syncVerifyControls(app.dataset.verified === 'false');
   });
 
   /* ------------------------------------------------------------------------
