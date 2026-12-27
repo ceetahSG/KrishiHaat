@@ -24,6 +24,7 @@
       <symbol id="i-mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#1F4D2E"/><path d="M9 29h22" fill="none" stroke="#E39A2B" stroke-width="2.4" stroke-linecap="round"/><path d="M20 29V16.5" fill="none" stroke="#FAF6EE" stroke-width="2.4" stroke-linecap="round"/><path d="M20 20.5c.2-4.8 3.4-8 8.5-8 0 4.8-3.3 8-8.5 8Z" fill="#FAF6EE"/><path d="M20 24.6c-.2-3.7-2.8-6.2-7-6.2 0 3.7 2.8 6.2 7 6.2Z" fill="#F4B25C"/></symbol>
       <symbol id="i-mark-inverse" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#FAF6EE"/><path d="M9 29h22" fill="none" stroke="#C4552D" stroke-width="2.4" stroke-linecap="round"/><path d="M20 29V16.5" fill="none" stroke="#1F4D2E" stroke-width="2.4" stroke-linecap="round"/><path d="M20 20.5c.2-4.8 3.4-8 8.5-8 0 4.8-3.3 8-8.5 8Z" fill="#1F4D2E"/><path d="M20 24.6c-.2-3.7-2.8-6.2-7-6.2 0 3.7 2.8 6.2 7 6.2Z" fill="#E39A2B"/></symbol>
       <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
       <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
       <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -575,6 +576,349 @@
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <!-- ============================== 01 NAVBAR ============================= -->
+    <section class="spec-chapter" id="public" aria-labelledby="ch01-title">
+      <span id="ch-01" class="sr-only"></span>
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">01<small>NAV</small></div>
+          <div>
+            <p class="eyebrow">Public surfaces</p>
+            <h2 class="chapter-head__title" id="ch01-title">Public navigation</h2>
+          </div>
+          <p class="chapter-head__note">One sticky bar, identically sized on every page. Frosted rice glass over a 1px chaff rule; links stay quiet until current. <strong>Try it:</strong> switch session state, open the account menu, or narrow the window below 768px for the hamburger sheet.</p>
+        </header>
+
+        <div class="specimen-toolbar reveal">
+          <span class="specimen-toolbar__caption"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>Session state</span>
+          <div class="specimen-toolbar__controls">
+            <div class="device-toggle" role="group" aria-label="Navigation session state">
+              <button type="button" data-nav-state="guest" aria-pressed="true">Logged out</button>
+              <button type="button" data-nav-state="user" aria-pressed="false">Logged in</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="specimen specimen--nav reveal">
+          <header class="kh-nav" id="nav-demo" data-auth="guest">
+            <div class="container kh-nav__inner">
+              <a class="brand" href="#public" aria-label="KrishiHaat home">
+                <svg class="brand__mark" aria-hidden="true"><use href="#i-mark"></use></svg>
+                <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+              </a>
+              <nav class="kh-nav__links" aria-label="Primary">
+                <a class="kh-nav__link" href="#public" aria-current="page">Home</a>
+                <a class="kh-nav__link" href="#ch-03">Harvest Batches</a>
+                <a class="kh-nav__link" href="#ch-05">AI Assistant</a>
+                <a class="kh-nav__link" href="#handoff">About</a>
+              </nav>
+              <div class="kh-nav__actions">
+                <div class="nav-auth nav-auth--guest">
+                  <a class="btn btn--ghost" href="#ch-01">Login</a>
+                  <a class="btn btn--primary" href="#ch-01">Register</a>
+                </div>
+                <div class="nav-auth nav-auth--user">
+                  <div class="nav-user">
+                    <button class="nav-account" type="button" aria-expanded="false" aria-controls="nav-user-menu" data-account-toggle>
+                      <span class="avatar" aria-hidden="true">RU</span>
+                      <span class="nav-account__meta"><span class="nav-account__name">Rahim Uddin</span><span class="nav-account__role">User</span></span>
+                      <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                    </button>
+                    <div class="nav-dropdown" id="nav-user-menu">
+                      <div class="nav-dropdown__head">
+                        <span class="avatar" aria-hidden="true">RU</span>
+                        <div><strong>Rahim Uddin</strong><span>rahim@example.com</span></div>
+                      </div>
+                      <a class="nav-dropdown__item" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg>Dashboard</a>
+                      <a class="nav-dropdown__item" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>Profile</a>
+                      <div class="nav-dropdown__sep"></div>
+                      <button class="nav-dropdown__item nav-dropdown__item--danger" type="button" data-demo-toast="Signed out."><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>Log out</button>
+                    </div>
+                  </div>
+                </div>
+                <button class="kh-nav__toggle" type="button" aria-expanded="false" aria-controls="nav-mobile-demo" aria-label="Open menu" data-nav-toggle>
+                  <svg class="icon icon--menu" aria-hidden="true"><use href="#i-menu"></use></svg>
+                  <svg class="icon icon--close" aria-hidden="true"><use href="#i-close"></use></svg>
+                </button>
+              </div>
+            </div>
+            <div class="kh-nav__mobile" id="nav-mobile-demo">
+              <nav class="kh-nav__mobile-links" aria-label="Mobile primary">
+                <a class="kh-nav__mobile-link" href="#public" aria-current="page">Home <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+                <a class="kh-nav__mobile-link" href="#ch-03">Harvest Batches <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+                <a class="kh-nav__mobile-link" href="#ch-05">AI Assistant <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+                <a class="kh-nav__mobile-link" href="#handoff">About <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
+              </nav>
+              <div class="kh-nav__mobile-auth">
+                <div class="kh-mobile-guest">
+                  <a class="btn btn--outline" href="#ch-01">Login</a>
+                  <a class="btn btn--primary" href="#ch-01">Register</a>
+                </div>
+                <div class="kh-mobile-user">
+                  <div class="kh-mobile-user__who">
+                    <span class="avatar" aria-hidden="true">RU</span>
+                    <div><strong>Rahim Uddin</strong><span>User · rahim@example.com</span></div>
+                  </div>
+                  <a class="btn btn--forest" href="#dash-user">Go to dashboard</a>
+                  <a class="btn btn--outline" href="#dash-user">Profile</a>
+                  <button class="btn btn--ghost" type="button" data-demo-toast="Signed out.">Log out</button>
+                </div>
+              </div>
+            </div>
+          </header>
+        </div>
+        <p class="spec-fig"><strong>Fig. 01</strong> Mobile sheet uses 24px serif links and 1px rules; the account menu is a 240px paper dropdown that opens on click, closes on Escape or outside click.</p>
+      </div>
+    </section>
+
+    <!-- =============================== 02 HERO ============================== -->
+    <section class="spec-chapter spec-chapter--flush-top" id="ch-02" aria-labelledby="ch02-title">
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">02<small>HERO</small></div>
+          <div>
+            <p class="eyebrow">Home · Above the fold</p>
+            <h2 class="chapter-head__title" id="ch02-title">Hero</h2>
+          </div>
+          <p class="chapter-head__note">The forest cover carries the exact product promise, while the right column acts as a real harvest docket: a saffron sun, a season seal and dotted leader rows that preview the marketplace's data model.</p>
+        </header>
+
+        <div class="specimen specimen--flush reveal">
+          <section class="kh-hero" aria-labelledby="hero-title">
+            <div class="container kh-hero__grid">
+              <div class="kh-hero__copy">
+                <p class="kh-hero__context">Booking open · Harvest season 2026–27</p>
+                <h1 class="kh-hero__title" id="hero-title">Pre-order This Season's Harvest, <em>Straight From the Farmer</em></h1>
+                <p class="kh-hero__lead">Reserve your share in kilograms before the crop is picked. The grower harvests to demand, packs on picking day and sends it straight to your door — no middlemen, no guesswork.</p>
+                <div class="kh-hero__actions">
+                  <a class="btn btn--primary btn--lg" href="#ch-03">Browse Harvests <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  <a class="btn btn--outline-light btn--lg" href="#dash-operator">Sell Your Harvest</a>
+                </div>
+                <ul class="kh-hero__proof">
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>Harvest-dated batches</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>Farm-gate pricing</li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>SSLCommerz-secured checkout</li>
+                </ul>
+              </div>
+
+              <div class="kh-hero__visual">
+                <span class="kh-hero__sun" aria-hidden="true"></span>
+                <figure class="kh-hero__photo">
+                  <img src="assets/images/hero.webp" alt="Ripe Himsagar mangoes piled in a bowl, ready for the harvest season" width="1120" height="1400">
+                </figure>
+                <span class="kh-seal" aria-hidden="true"><span>Season</span><strong>2026–27</strong><span>Booking open</span></span>
+                <div class="kh-hero__docket">
+                  <div class="docket__head"><span>Harvest docket</span><span>№ 014</span></div>
+                  <h2>Himsagar Mango</h2>
+                  <p>Barind Mango Growers · Rajshahi</p>
+                  <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">10 Jun 2027</span></div>
+                  <div class="leader-row"><span class="leader-row__label">From</span><span class="leader-row__rule"></span><span class="leader-row__value">৳120 / kg</span></div>
+                  <div class="leader-row"><span class="leader-row__label">Available</span><span class="leader-row__rule"></span><span class="leader-row__value">420 of 500 kg</span></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <p class="spec-fig"><strong>Fig. 02</strong> Ruled-paper lines sit at 5.5% cream opacity only on the left of the cover. The docket tilts −1.6°, the seal +8°, and both stay still — no floating or looping animation.</p>
+      </div>
+    </section>
+
+    <!-- =========================== 03 BATCH CARDS =========================== -->
+    <section class="spec-chapter spec-chapter--flush-top" id="ch-03" aria-labelledby="ch03-title">
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">03<small>GRID</small></div>
+          <div>
+            <p class="eyebrow">Home &amp; Harvest Batches</p>
+            <h2 class="chapter-head__title" id="ch03-title">Harvest batch cards</h2>
+          </div>
+          <p class="chapter-head__note">A 3 / 2 / 1 grid of equal-height cards — one component for home and the batches page. The image holds 16:10, metadata sits on dotted leaders, and the footer never loses its price or action. <strong>Try it:</strong> filter by category.</p>
+        </header>
+
+        <div class="specimen specimen--paper reveal">
+          <div class="kh-harvests">
+            <div class="sec-head">
+              <div class="sec-head__main">
+                <p class="eyebrow">Open for booking · Season 2026–27</p>
+                <h3 class="sec-head__title">This season's open harvests</h3>
+              </div>
+              <p class="sec-head__note">Reserve in kilograms, pay securely through SSLCommerz, and receive your share after picking day.</p>
+            </div>
+
+            <div class="filter-row">
+              <div class="chips" role="group" aria-label="Filter harvests by category">
+                <button class="chip" type="button" data-filter="all" aria-pressed="true">All <span class="chip__count">6</span></button>
+                <button class="chip" type="button" data-filter="fruit" aria-pressed="false">Fruit <span class="chip__count">3</span></button>
+                <button class="chip" type="button" data-filter="vegetable" aria-pressed="false">Vegetable <span class="chip__count">1</span></button>
+                <button class="chip" type="button" data-filter="grain" aria-pressed="false">Rice &amp; Grain <span class="chip__count">1</span></button>
+                <button class="chip" type="button" data-filter="honey" aria-pressed="false">Honey &amp; Dairy <span class="chip__count">1</span></button>
+              </div>
+              <span class="filter-row__count" id="batch-count" aria-live="polite">Showing <strong>6</strong> of 6 open harvests</span>
+            </div>
+
+            <div class="batch-grid" id="batch-grid">
+              <!-- Mango -->
+              <article class="batch-card" data-category="fruit">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-mango.webp" alt="Ripe yellow-green mangoes piled in a woven basket" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Fruit</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Rajshahi · Barind Mango Growers</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Himsagar Mango</a></h3>
+                  <p class="batch-card__desc">Fragrant, fibreless Himsagar picked at dawn from old Barind orchards.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">10 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">5 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>420 kg</strong> of 500 kg left</span><span>84%</span></div>
+                    <div class="progress" role="img" aria-label="420 of 500 kilograms still available"><span class="progress__bar" style="--value:84%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>120</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Lychee -->
+              <article class="batch-card" data-category="fruit">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-lychee.webp" alt="Clusters of red and pink lychees hanging among green leaves" loading="lazy" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Fruit</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Dinajpur · Dinajpur Lychee Orchard</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Bombai Lychee</a></h3>
+                  <p class="batch-card__desc">Sweet, juicy Bombai lychees, cut and rushed while the dew is still on them.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">02 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">2 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>180 kg</strong> of 300 kg left</span><span>60%</span></div>
+                    <div class="progress" role="img" aria-label="180 of 300 kilograms still available"><span class="progress__bar" style="--value:60%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>240</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Pineapple -->
+              <article class="batch-card" data-category="fruit">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-pineapple.webp" alt="Growers wheeling baskets of freshly picked pineapples along a village road" loading="lazy" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Fruit</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Moulvibazar · Sylhet Hills Growers</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Sylhet Pineapple</a></h3>
+                  <p class="batch-card__desc">Sun-sweetened hillside pineapples from the tea-garden slopes of Sylhet.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">15 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">2 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span class="low">Only 38 kg left</span><span>15%</span></div>
+                    <div class="progress progress--warn" role="img" aria-label="38 of 260 kilograms still available — low stock"><span class="progress__bar" style="--value:15%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>90</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Potato -->
+              <article class="batch-card" data-category="vegetable">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-potato.webp" alt="Freshly dug, thin-skinned new potatoes" loading="lazy" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Vegetable</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Bogura · North Bengal Growers' Circle</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Bogura New Potato</a></h3>
+                  <p class="batch-card__desc">Thin-skinned, firm new potatoes lifted fresh from sandy loam.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">12 Feb 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">10 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>860 kg</strong> of 1,200 kg left</span><span>72%</span></div>
+                    <div class="progress" role="img" aria-label="860 of 1,200 kilograms still available"><span class="progress__bar" style="--value:72%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>38</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Rice -->
+              <article class="batch-card" data-category="grain">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-rice.webp" alt="A close view of slender, aromatic Chinigura rice grains" loading="lazy" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Rice &amp; Grain</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Rangpur · Teesta Grain Collective</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Chinigura Aromatic Rice</a></h3>
+                  <p class="batch-card__desc">Small-grain, deeply aromatic Chinigura grown on Teesta silt.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">20 May 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">5 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>610 kg</strong> of 800 kg left</span><span>76%</span></div>
+                    <div class="progress" role="img" aria-label="610 of 800 kilograms still available"><span class="progress__bar" style="--value:76%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>95</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Honey -->
+              <article class="batch-card" data-category="honey">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-honey.webp" alt="Golden mustard honey dripping from a wooden dipper into a glass jar" loading="lazy" width="1200" height="750">
+                  <span class="status status--success batch-card__status">Booking open</span>
+                  <span class="batch-card__cat">Honey &amp; Dairy</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Khulna · Sundarbans Honey Cooperative</p>
+                  <h3 class="batch-card__title"><a href="#ch-04">Sundarbans Mustard Honey</a></h3>
+                  <p class="batch-card__desc">Raw mustard-blossom honey, strained cold and never blended.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">18 Jan 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">1 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>124 kg</strong> of 180 kg left</span><span>69%</span></div>
+                    <div class="progress" role="img" aria-label="124 of 180 kilograms still available"><span class="progress__bar" style="--value:69%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>420</span><span class="price__unit">/ kg</span></span>
+                    <a class="btn btn--outline btn--sm" href="#ch-04">View details <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+        <p class="spec-fig"><strong>Fig. 03</strong> Three columns at ≥ 1024px, two from 768–1023px, one below 768px. Low stock switches the meter to terracotta; sold-out and passed-harvest states are shown in the component kit above.</p>
       </div>
     </section>
 
