@@ -1,38 +1,57 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Package } from "lucide-react";
-import { PageHeader } from "@/components/shared/PageHeader";
-import { PlaceholderPanel } from "@/components/shared/PlaceholderPanel";
+import { notFound } from "next/navigation";
+import { BatchDetail } from "@/components/public/BatchDetail";
+import { isApiError, publicFetch } from "@/lib/api-client";
+import type { BatchDetailResponse } from "@/types";
 
-export const metadata: Metadata = { title: "Harvest batch" };
+type Props = PageProps<"/batches/[id]">;
 
-export default function BatchDetailPage() {
+async function loadBatch(id: string) {
+  try {
+    return await publicFetch<BatchDetailResponse>(`/api/batches/${encodeURIComponent(id)}`, {
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (isApiError(error) && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const response = await loadBatch(id);
+  if (!response) return { title: "Harvest not found" };
+  const { batch } = response;
+  return {
+    title: `${batch.title} · ${batch.district}`,
+    description: `${batch.cropName} from ${batch.farmName}, ${batch.district}. Harvest ${new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dhaka" }).format(new Date(batch.harvestDate))}.`,
+  };
+}
+
+function BatchLoading() {
   return (
-    <section className="section">
-      <div className="container">
-        <PageHeader
-          title="Harvest batch"
-          subtitle="Review the crop, grower, harvest date and available kilograms before reserving."
-          actions={
-            <Link className="btn btn--outline" href="/batches">
-              All harvests
-            </Link>
-          }
-        />
-        <div className="mt-6">
-          <PlaceholderPanel
-            label="Harvest batch"
-            icon={<Package className="icon" aria-hidden="true" />}
-            title="Batch details are being prepared."
-            description="The batch gallery, grower rule, harvest facts and pre-order form connect here from the live batch endpoint."
-            action={
-              <Link className="btn btn--outline" href="/batches">
-                Browse harvests
-              </Link>
-            }
-          />
+    <section className="detail-page" aria-label="Loading harvest details">
+      <div className="container detail-grid">
+        <div>
+          <div className="skeleton-block detail-skeleton__image" />
+          <div className="skeleton-line skeleton-line--title mt-6" />
+          <div className="skeleton-line skeleton-line--wide mt-3" />
         </div>
+        <div className="skeleton-block detail-skeleton__panel" />
       </div>
     </section>
+  );
+}
+
+export default async function BatchDetailPage({ params }: Props) {
+  const { id } = await params;
+  const response = await loadBatch(id);
+  if (!response) notFound();
+
+  return (
+    <Suspense fallback={<BatchLoading />}>
+      <BatchDetail batch={response.batch} />
+    </Suspense>
   );
 }
