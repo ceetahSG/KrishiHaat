@@ -53,6 +53,45 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
+  /* Harvest Ledger raw palette aliases for utility classes. */
+  --color-harvest-rice: var(--color-rice);
+  --color-harvest-cotton: var(--color-cotton);
+  --color-harvest-husk: var(--color-husk);
+  --color-harvest-chaff: var(--color-chaff);
+  --color-harvest-chaff-soft: var(--color-chaff-soft);
+  --color-harvest-ink: var(--color-ink);
+  --color-harvest-ink-soft: var(--color-ink-soft);
+  --color-harvest-ink-faint: var(--color-ink-faint);
+  --color-harvest-forest: var(--color-forest);
+  --color-harvest-forest-deep: var(--color-forest-deep);
+  --color-harvest-forest-mid: var(--color-forest-mid);
+  --color-harvest-forest-soft: var(--color-forest-soft);
+  --color-harvest-forest-wash: var(--color-forest-wash);
+  --color-harvest-mango: var(--color-mango);
+  --color-harvest-mango-bright: var(--color-mango-bright);
+  --color-harvest-mango-ink: var(--color-mango-ink);
+  --color-harvest-mango-wash: var(--color-mango-wash);
+  --color-harvest-clay: var(--color-clay);
+  --color-harvest-clay-deep: var(--color-clay-deep);
+  --color-harvest-clay-ink: var(--color-clay-ink);
+  --color-harvest-clay-wash: var(--color-clay-wash);
+  --color-harvest-open: var(--status-open-fg);
+  --color-harvest-open-bg: var(--status-open-bg);
+  --color-harvest-info: var(--status-info-fg);
+  --color-harvest-info-bg: var(--status-info-bg);
+  --color-harvest-warn: var(--status-warn-fg);
+  --color-harvest-warn-bg: var(--status-warn-bg);
+  --color-harvest-refund: var(--status-refund-fg);
+  --color-harvest-refund-bg: var(--status-refund-bg);
+  --color-harvest-success: var(--status-success-fg);
+  --color-harvest-success-bg: var(--status-success-bg);
+  --color-harvest-danger: var(--status-danger-fg);
+  --color-harvest-danger-bg: var(--status-danger-bg);
+  --color-harvest-rose: var(--status-rose-fg);
+  --color-harvest-rose-bg: var(--status-rose-bg);
+  --color-harvest-neutral: var(--status-neutral-fg);
+  --color-harvest-neutral-bg: var(--status-neutral-bg);
+
   --radius-xs: 0.375rem;
   --radius-sm: 0.625rem;
   --radius-md: 0.75rem;

@@ -1,75 +1,95 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+import * as React from "react";
+import {
+  CircleAlert,
+  CircleCheck,
+  Info,
+  TriangleAlert,
+  Undo2,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const alertVariants = cva(
-  "group/alert relative grid w-full gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm has-data-[slot=alert-action]:relative has-data-[slot=alert-action]:pr-18 has-[>svg]:grid-cols-[auto_1fr] has-[>svg]:gap-x-2 *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-card text-card-foreground",
-        destructive:
-          "bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[svg]:text-current",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
+export type AlertTone =
+  | "info"
+  | "warn"
+  | "success"
+  | "danger"
+  | "refund"
+  | "neutral";
 
+const toneIcons: Record<
+  AlertTone,
+  React.ComponentType<{ className?: string; "aria-hidden"?: boolean | "true" }>
+> = {
+  info: Info,
+  warn: TriangleAlert,
+  success: CircleCheck,
+  danger: CircleAlert,
+  refund: Undo2,
+  neutral: Info,
+};
+
+export interface AlertProps extends Omit<React.ComponentProps<"div">, "title"> {
+  tone?: AlertTone;
+  title?: React.ReactNode;
+  icon?: React.ReactNode;
+  action?: React.ReactNode;
+  /** Hide the leading tone icon for compact inline use. */
+  hideIcon?: boolean;
+}
+
+/**
+ * Inline alert using the canonical `.alert` tones from components.css.
+ * Defaults to `role="alert"`; pass `role="status"` for persistent banners.
+ */
 function Alert({
+  tone = "info",
+  title,
+  icon,
+  action,
+  hideIcon = false,
   className,
-  variant,
+  children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: AlertProps) {
+  const Icon = toneIcons[tone];
   return (
     <div
-      data-slot="alert"
       role="alert"
-      className={cn(alertVariants({ variant }), className)}
+      data-slot="alert"
+      data-tone={tone}
+      className={cn("alert", tone !== "info" && `alert--${tone}`, className)}
       {...props}
-    />
-  )
-}
-
-function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-title"
-      className={cn(
-        "font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground",
-        className
+    >
+      {hideIcon ? null : (
+        <>
+          {icon ?? <Icon className="icon" aria-hidden="true" />}
+        </>
       )}
-      {...props}
-    />
-  )
+      <div className="alert__body">
+        {title ? <span className="alert__title">{title}</span> : null}
+        {children ? <div className="text-sm leading-relaxed opacity-95">{children}</div> : null}
+        {action ? <div className="mt-2">{action}</div> : null}
+      </div>
+    </div>
+  );
 }
 
-function AlertDescription({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertTitle({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="alert-title" className={cn("alert__title", className)} {...props} />;
+}
+
+function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
-      className={cn(
-        "text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
-        className
-      )}
+      className={cn("text-sm leading-relaxed opacity-95", className)}
       {...props}
     />
-  )
+  );
 }
 
 function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-action"
-      className={cn("absolute top-2 right-2", className)}
-      {...props}
-    />
-  )
+  return <div data-slot="alert-action" className={cn("mt-2", className)} {...props} />;
 }
 
-export { Alert, AlertTitle, AlertDescription, AlertAction }
+export { Alert, AlertAction, AlertDescription, AlertTitle };
