@@ -80,7 +80,7 @@ export function UserPaymentsClient() {
     <>
       <PageHeader
         title="Payment history"
-        subtitle="Every SSLCommerz payment attempt tied to your pre-orders."
+        subtitle="Payment attempts tied to your pre-orders. Demo fixtures are labeled and are not real payments."
       />
 
       <section className="dash-card" aria-label="Payment history">
@@ -133,6 +133,11 @@ export function UserPaymentsClient() {
                           </td>
                           <td>
                             <StatusBadge tone={badge.tone} label={badge.label} />
+                            {payment.isTestFixture ? (
+                              <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                                Demo fixture — not a real payment
+                              </div>
+                            ) : null}
                           </td>
                           <td>{formatDate(payment.createdAt)}</td>
                         </tr>

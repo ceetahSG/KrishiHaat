@@ -8,7 +8,10 @@ const CLIENT_OPTIONS = {
 let mongoClient: MongoClient | undefined;
 let authDb: Db | undefined;
 
-export async function connectMongoClient(uri: string): Promise<void> {
+export async function connectMongoClient(
+  uri: string,
+  databaseName?: string,
+): Promise<void> {
   if (mongoClient) {
     return;
   }
@@ -22,7 +25,7 @@ export async function connectMongoClient(uri: string): Promise<void> {
   }
 
   mongoClient = client;
-  authDb = client.db();
+  authDb = client.db(databaseName);
   logger.info("MongoDB auth client connected", {
     database: authDb.databaseName,
   });

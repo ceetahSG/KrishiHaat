@@ -5,6 +5,10 @@ const CONNECTION_OPTIONS = {
   serverSelectionTimeoutMS: 10_000,
 } as const;
 
+export interface ConnectDbOptions {
+  databaseName?: string;
+}
+
 function onConnectionError(error: Error): void {
   logger.error("MongoDB connection error", { error: serializeError(error) });
 }
@@ -26,9 +30,15 @@ function registerConnectionListeners(): void {
   }
 }
 
-export async function connectDb(uri: string): Promise<void> {
+export async function connectDb(
+  uri: string,
+  options: ConnectDbOptions = {},
+): Promise<void> {
   registerConnectionListeners();
-  await mongoose.connect(uri, CONNECTION_OPTIONS);
+  await mongoose.connect(uri, {
+    ...CONNECTION_OPTIONS,
+    ...(options.databaseName ? { dbName: options.databaseName } : {}),
+  });
   logger.info("MongoDB connected", {
     database: mongoose.connection.name,
     host: mongoose.connection.host,

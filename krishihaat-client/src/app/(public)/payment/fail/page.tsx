@@ -5,7 +5,20 @@ import { PageLoadingState } from "@/components/shared/PageLoadingState";
 
 export const metadata: Metadata = { title: "Payment failed" };
 
-export default function PaymentFailPage() {
+export default async function PaymentFailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reason?: string | string[] }>;
+}) {
+  const { reason } = await searchParams;
+  const hasUnknownOrder = reason === "unknown_order";
+  const heading = hasUnknownOrder
+    ? "We couldn’t find this order."
+    : "The payment gateway reported a failed checkout.";
+  const message = hasUnknownOrder
+    ? "Open My Orders to check whether the order was created. Don’t retry until you confirm its status."
+    : "If your bank or wallet shows a charge, check My Orders before trying again.";
+
   return (
     <RoleGuard
       role="user"
@@ -15,19 +28,14 @@ export default function PaymentFailPage() {
         <div className="container">
           <div className="form-card mx-auto max-w-xl text-center">
             <p className="eyebrow justify-center">Payment result</p>
-            <h1 className="t-display-sm mt-2">
-              Payment failed — you were not charged.
-            </h1>
-            <p className="t-muted mt-3 text-sm leading-relaxed">
-              No money left your account for this attempt. The order summary and
-              a link back to the harvest batch appear on this page.
-            </p>
+            <h1 className="t-display-sm mt-2">{heading}</h1>
+            <p className="t-muted mt-3 text-sm leading-relaxed">{message}</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link className="btn btn--primary" href="/batches">
                 Browse Harvests
               </Link>
-              <Link className="btn btn--outline" href="/dashboard/user">
-                My dashboard
+              <Link className="btn btn--outline" href="/dashboard/user/orders">
+                My Orders
               </Link>
             </div>
           </div>

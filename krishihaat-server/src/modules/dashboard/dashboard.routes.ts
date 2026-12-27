@@ -42,7 +42,13 @@ export function createOperatorDashboardRouter(auth: AuthMiddlewares): Router {
           },
         ]).exec(),
         Order.aggregate<{ totalKgSold: number }>([
-          { $match: { operatorEmail, paymentStatus: "paid" } },
+          {
+            $match: {
+              operatorEmail,
+              paymentStatus: "paid",
+              isTestFixture: { $ne: true },
+            },
+          },
           {
             $group: {
               _id: null,
@@ -51,7 +57,13 @@ export function createOperatorDashboardRouter(auth: AuthMiddlewares): Router {
           },
         ]).exec(),
         Payment.aggregate<{ totalRevenue: number }>([
-          { $match: { operatorEmail, status: "VALID" } },
+          {
+            $match: {
+              operatorEmail,
+              status: "VALID",
+              isTestFixture: { $ne: true },
+            },
+          },
           {
             $group: {
               _id: null,
@@ -113,7 +125,7 @@ export function createAdminDashboardRouter(auth: AuthMiddlewares): Router {
         ]).exec(),
         Batch.countDocuments().exec(),
         Payment.aggregate<{ totalRevenue: number }>([
-          { $match: { status: "VALID" } },
+          { $match: { status: "VALID", isTestFixture: { $ne: true } } },
           {
             $group: {
               _id: null,
@@ -122,7 +134,7 @@ export function createAdminDashboardRouter(auth: AuthMiddlewares): Router {
           },
         ]).exec(),
         Payment.aggregate<{ _id: string; revenue: number }>([
-          { $match: { status: "VALID" } },
+          { $match: { status: "VALID", isTestFixture: { $ne: true } } },
           {
             $lookup: {
               from: "batches",
@@ -183,7 +195,7 @@ export function createAdminDashboardRouter(auth: AuthMiddlewares): Router {
           .exec(),
         Payment.countDocuments(filter).exec(),
         Payment.aggregate<{ totalValidRevenue: number }>([
-          { $match: { status: "VALID" } },
+          { $match: { status: "VALID", isTestFixture: { $ne: true } } },
           {
             $group: {
               _id: null,
@@ -203,6 +215,7 @@ export function createAdminDashboardRouter(auth: AuthMiddlewares): Router {
           amount: payment.amount,
           currency: payment.currency ?? "BDT",
           status: payment.status,
+          isTestFixture: payment.isTestFixture === true,
           cardType: payment.cardType,
           cropName: payment.cropName,
           buyerEmail: payment.buyerEmail,

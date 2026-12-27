@@ -1,10 +1,9 @@
 # KrishiHaat — API Specification
 
-> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Revision (v1.1):** module paths aligned with the 8-module server layout (`modules/auth/auth.ts`, `modules/dashboard`, `modules/crop`); all URLs and contracts unchanged.
-> **Status:** Documentation only — no endpoints implemented yet.
-> **Base URLs:** Local `http://localhost:5000` · Production `https://<server-host>` (env `SERVER_URL` / `BETTER_AUTH_URL`)
-> **Client origin:** env `CLIENT_URL` (`http://localhost:3000` locally, `https://krishihaat.vercel.app` in production)
+> **Version:** 1.2 · **Date:** 2026-12-27
+> **Status:** Implemented; server contracts and MongoDB-backed API/auth/payment tests pass locally. Production deployment is not configured or verified.
+> **Base URLs:** Local `http://localhost:5000` · Production URL not assigned.
+> **Client origin:** Local `http://localhost:3000` · Production origin not assigned (set `CLIENT_URL` when deploying).
 > **Companions:** [PROJECT_SPEC](./PROJECT_SPEC.md) · [ARCHITECTURE](./ARCHITECTURE.md) · [DATABASE](./DATABASE.md) · [SECURITY](./SECURITY.md)
 
 ---
@@ -201,14 +200,15 @@ All batch endpoints return the same base fields. Derived fields are computed at 
 
 ### 3.2 `OrderBuyerView` (buyer endpoints)
 
-`_id, batchId, batchTitle, cropName, image, harvestDate, farmName, buyerName, buyerEmail, buyerPhone, deliveryAddress, deliveryDistrict, quantityKg, pricePerKg, deliveryCharge, totalAmount, status, paymentStatus, tranId, createdAt, updatedAt`. (`operatorEmail` and `valId` are not exposed to buyers.)
+`_id, batchId, batchTitle, cropName, image, harvestDate, farmName, buyerName, buyerEmail, buyerPhone, deliveryAddress, deliveryDistrict, quantityKg, pricePerKg, deliveryCharge, totalAmount, status, paymentStatus, isTestFixture, tranId, createdAt, updatedAt`. (`operatorEmail` and `valId` are not exposed to buyers.) Seeded fixture orders have `isTestFixture: true`; they are not genuine payments, cannot be finalized by a gateway callback, and are excluded from financial aggregates.
 
 `OrderOperatorView` (buyer list for one batch): `_id, batchId, buyerName, buyerPhone, deliveryDistrict, deliveryAddress, quantityKg, pricePerKg, deliveryCharge, totalAmount, status, paymentStatus, tranId, createdAt`. No buyer email, no operator email.
 
 ### 3.3 `PaymentBuyerView` / `PaymentAdminView`
 
-- Buyer (`GET /api/payments/my`): `_id, orderId, batchId, tranId, amount, currency, status, cardType, cropName, createdAt`.
+- Buyer (`GET /api/payments/my`): `_id, orderId, batchId, tranId, amount, currency, status, isTestFixture, cardType, cropName, createdAt`.
 - Admin (`GET /api/admin/payments`): all payment fields — adds `valId, buyerEmail, operatorEmail, updatedAt`.
+- Seeded fixture records have `isTestFixture: true` and are excluded from revenue totals; no gateway transaction is generated for them.
 
 ### 3.4 `UserSafe` (admin lists, verify response, `/api/users/me`)
 
@@ -375,7 +375,7 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 - **Auth:** `verifyToken`, `verifyUser`. Query `{ _id: id, buyerEmail: req.dbUser.email }`; invalid format, missing, or not owned → `404`.
 - Used by `/payment/success`, `/payment/fail`, `/payment/cancel` (they trust only `orderId` and derive state from the DB order, not from `result` query hints).
 - **Response 200:** `{ success: true, order: OrderBuyerView }`.
-- Payment result page mapping: `paymentStatus === "refund_pending"` (and `status === "cancelled"`) → show **sold out / cancelled, refund pending**; `paymentStatus === "paid"` → success summary; otherwise pending/unpaid → "Payment received — confirming" when `result=processing`, or "not confirmed" info.
+- Payment result page loads this buyer-scoped order and uses its stored status as authoritative; query-string `result=confirmed` alone never confirms a payment. A paid real order shows confirmation; `cancelled/refund_pending` explains the sold-out refund; pending/unpaid shows processing only when the callback hint is `processing`, otherwise an unknown/not-confirmed message. Fixture orders are always labelled as seeded examples, not real payments.
 
 ### 6.5 `GET /api/payments/my`
 
@@ -401,7 +401,7 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 - **Aggregations:**
   - Batches: `$match { operatorEmail }` → `$group { totalBatches: $sum 1, openBatches: $sum cond(status==='open') }`
   - Orders: `$match { operatorEmail, paymentStatus: "paid" }` → `$group { totalKgSold: $sum "$quantityKg" }`
-  - Payments: `$match { operatorEmail, status: "VALID" }` → `$group { totalRevenue: $sum "$amount" }`
+  - Payments: `$match { operatorEmail, status: "VALID", isTestFixture: { $ne: true } }` → `$group { totalRevenue: $sum "$amount" }`
 - **Response 200:** `{ success: true, totalBatches, openBatches, totalKgSold, totalRevenue }` (zeros when empty).
 
 ### 7.2 `GET /api/operator/batches`
@@ -528,8 +528,8 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 - **Auth:** `verifyToken`, `verifyAdmin`. Read-only aggregations:
   - Users: `totalUsers`, `totalOperators` (`role === "operator"`), `pendingOperators` (`role === "operator" && isVerified === false`)
   - Batches: `totalBatches` (`countDocuments` / `$count`)
-  - Payments: `$match { status: "VALID" }` → `$group { totalRevenue: $sum "$amount" }`
-  - Chart: `$match { status: "VALID" }` → `$lookup` from `batches` on `batchId` → `$unwind` → `$group { _id: "$batch.category", revenue: $sum "$amount" }`; service merges the six canonical categories in fixed order, zero-filling missing ones.
+  - Payments: `$match { status: "VALID", isTestFixture: { $ne: true } }` → `$group { totalRevenue: $sum "$amount" }`
+  - Chart: `$match { status: "VALID", isTestFixture: { $ne: true } }` → `$lookup` from `batches` on `batchId` → `$unwind` → `$group { _id: "$batch.category", revenue: $sum "$amount" }`; service merges the six canonical categories in fixed order, zero-filling missing ones.
 - **Response 200:**
 
 ```json
@@ -599,7 +599,7 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 
 - **Auth:** `verifyToken`, `verifyAdmin`.
 - **Query:** `status` optional (`VALID|FAILED|CANCELLED`); `page` default 1; `limit` default 20, max 100. Sort `createdAt: -1, _id: -1`.
-- `totalValidRevenue` is **always** the sum of `amount` for all `status: "VALID"` payments (independent of the status filter/page) and is displayed above the table.
+- `totalValidRevenue` is **always** the sum of `amount` for all real `status: "VALID"` payments (`isTestFixture != true`, independent of the status filter/page) and is displayed above the table.
 - **Response 200:**
 
 ```json
@@ -618,7 +618,7 @@ The client redirects with `window.location.assign(gatewayUrl)` and disables doub
 
 ## 9. Payment Callback Endpoints (SSLCommerz → Server)
 
-These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **not** JWT-protected. Security comes from (a) SSLCommerz Validation API check on success, (b) server-side order/amount match, (c) unique partial index idempotency, (d) atomic stock update, (e) state guards for fail/cancel. Body is `application/x-www-form-urlencoded` (parsed by `express.urlencoded`, 100 kb limit).
+These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **not** JWT-protected. Security comes from (a) SSLCommerz Validation API check on success, (b) server-side order/amount match, (c) unique partial index idempotency, (d) MongoDB transaction covering payment insertion, conditional stock deduction, and order finalization, (e) state guards for fail/cancel. Body is `application/x-www-form-urlencoded` (parsed by `express.urlencoded`, 100 kb limit).
 
 ### 9.1 `POST /api/payments/success`
 
@@ -627,11 +627,12 @@ These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **no
 1. `tran_id` missing → `400` JSON `{ success:false, message:"Missing tran_id" }`. Load `Order.findOne({ tranId })`; not found → `303 ${CLIENT_URL}/payment/fail?reason=unknown_order`. Order already `paymentStatus === "paid"` → `303 …/payment/success?orderId=<order._id>&result=confirmed` (idempotent fast path).
 2. `val_id` missing → `303 …/payment/fail?orderId=<order._id>&reason=missing_parameters`.
 3. Call `GET https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php?val_id=…&store_id=…&store_passwd=…&format=json&v=1` with timeout.
-   - Accept only `status ∈ {"VALID","VALIDATED"}` **and** `String(tran_id) === order.tranId` **and** `String(val_id) === val_id` **and** `currency === "BDT"` **and** `abs(Number(amount) − order.totalAmount) < 0.01`. Any mismatch → order untouched, `303 …/payment/fail?orderId=<order._id>&reason=verification_failed`.
-   - Validator network/timeout → order untouched (stays `pending`), `303 …/payment/fail?orderId=<order._id>&reason=verification_unavailable`.
-4. **Claim:** insert `Payment { orderId, batchId, tranId, valId, amount: order.totalAmount, currency: "BDT", status: "VALID", cardType: result.card_type || result.card_brand || "N/A", buyerEmail: order.buyerEmail, operatorEmail: order.operatorEmail, cropName: order.cropName }`. The unique partial index `{ tranId: 1 }` where `status: "VALID"` decides the winner.
-   - Duplicate key (`11000`) → another callback already claimed; **never decrement stock again**. Re-read order: `paid` → `result=confirmed`; `cancelled`+`refund_pending` → `result=refund_pending`; still unpaid → `result=processing`. Redirect to `/payment/success?orderId=<id>&result=<…>`.
-5. **Atomic stock update** (exact required pattern):
+   - Accept only `status ∈ {"VALID","VALIDATED"}` **and** `String(tran_id) === order.tranId` **and** validation id match **and** `currency === "BDT"` **and** `abs(Number(amount) − order.totalAmount) < 0.01`. Any mismatch → order untouched, `303 …/payment/success?orderId=<order._id>&result=unknown`.
+   - Validator network/timeout → order untouched (stays `pending`), `303 …/payment/success?orderId=<order._id>&result=processing`.
+   - Fixture order → no payment or stock mutation; result remains unknown.
+4. In a MongoDB transaction, re-read the order to handle races, then insert a `Payment { orderId, batchId, tranId, valId, amount: order.totalAmount, currency: "BDT", status: "VALID", isTestFixture: false, cardType: result.card_type || result.card_brand || "N/A", buyerEmail: order.buyerEmail, operatorEmail: order.operatorEmail, cropName: order.cropName }`. The unique partial index `{ tranId: 1 }` where `status: "VALID"` decides the winner.
+   - Duplicate key (`11000`) → another callback already claimed; **never decrement stock again**. Re-read the order; redirect using its persisted status.
+5. Conditionally decrement stock in the same transaction:
    ```js
    const updated = await Batch.findOneAndUpdate(
      { _id: order.batchId, status: 'open', availableKg: { $gte: order.quantityKg } },
@@ -639,9 +640,7 @@ These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **no
      { new: true }
    );
    ```
-6. **Finalise order (conditional, only if not already paid):**
-   - `updated != null` → `Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, { $set: { status: "confirmed", paymentStatus: "paid" } })` → `303 ${CLIENT_URL}/payment/success?orderId=<id>&result=confirmed`.
-   - `updated === null` → `Order.updateOne({ _id: order._id, paymentStatus: { $ne: "paid" } }, { $set: { status: "cancelled", paymentStatus: "refund_pending" } })`; the `VALID` payment record is **kept** for refund → `303 ${CLIENT_URL}/payment/success?orderId=<id>&result=refund_pending&message=<server-generated sold-out/refund-pending message>`.
+6. Finalize the order in the same transaction: a stock match → `confirmed/paid`; no match → `cancelled/refund_pending`. In the latter case the `VALID` payment record is **kept** for refund. A failed finalization aborts the transaction so the payment cannot remain recorded without the corresponding stock/order outcome.
    - Late valid payment for an order already marked `failed` or `cancelled/unpaid` still runs steps 4–6 (can become `confirmed/paid` or `cancelled/refund_pending`). A batch `cancelled` status makes the batch filter fail, so the payment resolves to `refund_pending`.
 7. No JSON body on the normal path; `303` with `Location` header to the client origin only (built from `CLIENT_URL`, never from request input — no open redirect).
 
@@ -653,9 +652,8 @@ These are unauthenticated browser redirects/POSTs from SSLCommerz; they are **no
 | Valid payment, stock not acquired / batch not open | `${CLIENT_URL}/payment/success?orderId=<id>&result=refund_pending` |
 | Duplicate valid callback, order still unpaid | `${CLIENT_URL}/payment/success?orderId=<id>&result=processing` |
 | Unknown `tran_id` | `${CLIENT_URL}/payment/fail?reason=unknown_order` |
-| Missing `val_id` | `${CLIENT_URL}/payment/fail?orderId=<id>&reason=missing_parameters` |
-| Validation mismatch | `${CLIENT_URL}/payment/fail?orderId=<id>&reason=verification_failed` |
-| Validator network error | `${CLIENT_URL}/payment/fail?orderId=<id>&reason=verification_unavailable` |
+| Missing `val_id` or validation mismatch | `${CLIENT_URL}/payment/success?orderId=<id>&result=unknown` |
+| Validator network error | `${CLIENT_URL}/payment/success?orderId=<id>&result=processing` |
 
 ### 9.2 `POST /api/payments/fail` and `POST /api/payments/cancel`
 

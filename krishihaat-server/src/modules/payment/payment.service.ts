@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { CURRENCY, type PaymentResult } from "../../lib/constants.js";
 import { logger } from "../../lib/logger.js";
 import { Batch } from "../batch/batch.model.js";
@@ -90,6 +90,7 @@ type OrderState = {
   _id: Types.ObjectId;
   status: string;
   paymentStatus: string;
+  isTestFixture?: boolean;
 };
 
 function orderSuccessUrl(origin: string, order: OrderState): string {
@@ -127,6 +128,12 @@ export async function processSuccessfulCallback(
   if (!order) {
     return clientUrl(clientOrigin, "fail", { reason: "unknown_order" });
   }
+  if (order.isTestFixture === true) {
+    return clientUrl(clientOrigin, "success", {
+      orderId: order._id.toString(),
+      result: "unknown",
+    });
+  }
   if (order.paymentStatus === "paid") {
     return clientUrl(clientOrigin, "success", {
       orderId: order._id.toString(),
@@ -137,9 +144,9 @@ export async function processSuccessfulCallback(
     logger.warn("SSLCommerz success callback omitted validation ID", {
       orderId: order._id.toString(),
     });
-    return clientUrl(clientOrigin, "fail", {
+    return clientUrl(clientOrigin, "success", {
       orderId: order._id.toString(),
-      reason: "verification_failed",
+      result: "unknown",
     });
   }
 
@@ -153,9 +160,9 @@ export async function processSuccessfulCallback(
     logger.warn("SSLCommerz transaction validation is unavailable", {
       orderId: order._id.toString(),
     });
-    return clientUrl(clientOrigin, "fail", {
+    return clientUrl(clientOrigin, "success", {
       orderId: order._id.toString(),
-      reason: "verification_unavailable",
+      result: "processing",
     });
   }
 
@@ -164,81 +171,104 @@ export async function processSuccessfulCallback(
     logger.warn("SSLCommerz transaction validation did not match order", {
       orderId: order._id.toString(),
     });
-    return clientUrl(clientOrigin, "fail", {
+    return clientUrl(clientOrigin, "success", {
       orderId: order._id.toString(),
-      reason: "verification_failed",
+      result: "unknown",
     });
   }
 
+  const session = await mongoose.startSession();
+  let finalOrder: OrderState | null = null;
   try {
-    await Payment.create({
-      orderId: order._id,
-      batchId: order.batchId,
-      tranId: order.tranId,
-      valId: validated.val_id,
-      amount: order.totalAmount,
-      currency: CURRENCY,
-      status: "VALID",
-      cardType: validated.cardType,
-      buyerEmail: order.buyerEmail,
-      operatorEmail: order.operatorEmail,
-      cropName: order.cropName,
+    await session.withTransaction(async () => {
+      const currentOrder = await Order.findOne({ tranId })
+        .select("_id status paymentStatus isTestFixture")
+        .session(session)
+        .lean()
+        .exec();
+      if (!currentOrder) {
+        finalOrder = null;
+        return;
+      }
+      if (
+        currentOrder.isTestFixture === true ||
+        currentOrder.paymentStatus === "paid" ||
+        currentOrder.paymentStatus === "refund_pending"
+      ) {
+        finalOrder = currentOrder;
+        return;
+      }
+
+      await Payment.create(
+        [
+          {
+            orderId: order._id,
+            batchId: order.batchId,
+            tranId: order.tranId,
+            valId: validated.val_id,
+            amount: order.totalAmount,
+            currency: CURRENCY,
+            status: "VALID",
+            isTestFixture: false,
+            cardType: validated.cardType,
+            buyerEmail: order.buyerEmail,
+            operatorEmail: order.operatorEmail,
+            cropName: order.cropName,
+          },
+        ],
+        { session },
+      );
+
+      const updatedBatch = await Batch.findOneAndUpdate(
+        {
+          _id: order.batchId,
+          status: "open",
+          availableKg: { $gte: order.quantityKg },
+        },
+        { $inc: { availableKg: -order.quantityKg } },
+        { returnDocument: "after", session },
+      )
+        .select("_id")
+        .lean()
+        .exec();
+
+      const finalized = await Order.findOneAndUpdate(
+        {
+          _id: order._id,
+          paymentStatus: { $nin: ["paid", "refund_pending"] },
+          isTestFixture: { $ne: true },
+        },
+        {
+          $set: updatedBatch
+            ? { status: "confirmed", paymentStatus: "paid" }
+            : { status: "cancelled", paymentStatus: "refund_pending" },
+        },
+        { returnDocument: "after", session },
+      )
+        .select("_id status paymentStatus")
+        .lean()
+        .exec();
+
+      if (!finalized) {
+        throw new Error("Order changed during payment finalization");
+      }
+      finalOrder = finalized;
     });
   } catch (error) {
     if (!isDuplicateKeyError(error)) {
       throw error;
     }
-    const currentOrder = await Order.findById(order._id)
-      .select("_id status paymentStatus")
+    finalOrder = await Order.findById(order._id)
+      .select("_id status paymentStatus isTestFixture")
       .lean()
       .exec();
-    return currentOrder
-      ? orderSuccessUrl(clientOrigin, currentOrder)
-      : clientUrl(clientOrigin, "fail", { reason: "unknown_order" });
+  } finally {
+    await session.endSession();
   }
 
-  const updatedBatch = await Batch.findOneAndUpdate(
-    {
-      _id: order.batchId,
-      status: "open",
-      availableKg: { $gte: order.quantityKg },
-    },
-    { $inc: { availableKg: -order.quantityKg } },
-    { returnDocument: "after" },
-  )
-    .select("_id")
-    .lean()
-    .exec();
-
-  const finalized = await Order.updateOne(
-    { _id: order._id, paymentStatus: { $ne: "paid" } },
-    {
-      $set: updatedBatch
-        ? { status: "confirmed", paymentStatus: "paid" }
-        : { status: "cancelled", paymentStatus: "refund_pending" },
-    },
-  ).exec();
-
-  if (finalized.matchedCount === 0) {
-    const currentOrder = await Order.findById(order._id)
-      .select("_id status paymentStatus")
-      .lean()
-      .exec();
-    return currentOrder
-      ? orderSuccessUrl(clientOrigin, currentOrder)
-      : clientUrl(clientOrigin, "fail", { reason: "unknown_order" });
-  }
-
-  return updatedBatch
-    ? clientUrl(clientOrigin, "success", {
-        orderId: order._id.toString(),
-        result: "confirmed",
-      })
-    : orderSuccessUrl(clientOrigin, {
-        _id: order._id,
-        status: "cancelled",
-        paymentStatus: "refund_pending",
-      });
+  return finalOrder
+    ? orderSuccessUrl(clientOrigin, finalOrder)
+    : clientUrl(clientOrigin, "fail", { reason: "unknown_order" });
 }
 
 export async function processUnsuccessfulCallback(
@@ -250,6 +280,12 @@ export async function processUnsuccessfulCallback(
   const order = await Order.findOne({ tranId }).lean().exec();
   if (!order) {
     return clientUrl(clientOrigin, "fail", { reason: "unknown_order" });
+  }
+  if (order.isTestFixture === true) {
+    return clientUrl(clientOrigin, "success", {
+      orderId: order._id.toString(),
+      result: "unknown",
+    });
   }
 
   if (
@@ -320,7 +356,7 @@ export async function listBuyerPayments(
   const [payments, total] = await Promise.all([
     Payment.find(filter)
       .select(
-        "_id orderId batchId tranId amount currency status cardType cropName createdAt",
+      "_id orderId batchId tranId amount currency status isTestFixture cardType cropName createdAt",
       )
       .sort({ createdAt: -1, _id: -1 })
       .skip((query.page - 1) * query.limit)
@@ -339,6 +375,7 @@ export async function listBuyerPayments(
       amount: payment.amount,
       currency: payment.currency,
       status: payment.status,
+      isTestFixture: payment.isTestFixture === true,
       cardType: payment.cardType,
       cropName: payment.cropName,
       createdAt: payment.createdAt.toISOString(),

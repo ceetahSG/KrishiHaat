@@ -22,12 +22,18 @@ Verified on 2026-12-27.
 - The 12-batch API test verifies the default nine-item first page, the remaining three items on page two, metadata, and a requested custom limit/page.
 - Browser verification confirmed pagination/filter state is URL-backed and restored after reload. Search/sort updates reset the page parameter.
 
-## Challenge 4 — No overselling: PASS
+## Challenge 4 — No overselling: NOT TESTED end-to-end
+
+The inventory/payment behavior passes its automated API assertions, but the
+full challenge also requires verified buyer-facing messaging. That UI was
+changed after the earlier mocked-browser check to trust the authenticated
+order record, and a passing authenticated browser test has not yet been
+obtained for the new implementation.
 
 - Payment finalization uses a conditional MongoDB update requiring an open batch and `availableKg >= quantityKg`, then decrements with `$inc`.
 - The payment integration test synchronizes two valid concurrent purchases competing for insufficient stock. It verifies one order is confirmed, the other is `cancelled/refund_pending`, inventory remains non-negative, and both VALID payment records are retained.
 - Duplicate success callbacks are tested; the VALID payment is unique and stock is deducted only once.
-- The refund-pending callback includes a buyer-facing message. Browser verification with a mocked buyer session/API response at `/payment/success?result=refund_pending` displayed that the order was cancelled and the refund is pending.
+- The client now fetches the buyer-scoped order and renders paid, refund-pending, processing, unknown, and demo-fixture states from persisted order data. Build and type checks pass; buyer-facing rendering still needs authenticated browser verification.
 
 ## Executed checks
 
@@ -35,7 +41,7 @@ Verified on 2026-12-27.
 - `npm --prefix krishihaat-server run typecheck` — passed.
 - `npm --prefix krishihaat-server run lint` — passed.
 - `npm --prefix krishihaat-client run typecheck` — passed.
-- `npm --prefix krishihaat-client run lint -- 'src/app/(public)/payment/success/page.tsx'` — passed.
+- `npm --prefix krishihaat-client run lint` — passed.
 - `npm --prefix krishihaat-client run build` — passed.
 - Live read-only API smoke checks: health 200; filtered batch listing and page-two request 200; invalid sort 400; missing/invalid JWT 401.
 

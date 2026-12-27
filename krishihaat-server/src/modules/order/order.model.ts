@@ -72,6 +72,7 @@ const orderSchema = new Schema(
     },
     status: { type: String, enum: ORDER_STATUS, default: "pending" },
     paymentStatus: { type: String, enum: PAYMENT_STATUS, default: "unpaid" },
+    isTestFixture: { type: Boolean, default: false },
     tranId: {
       type: String,
       required: true,

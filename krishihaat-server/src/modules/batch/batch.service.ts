@@ -1,4 +1,4 @@
-import { Types, type UpdateQuery } from "mongoose";
+import mongoose, { Types, type UpdateQuery } from "mongoose";
 import type { Filter } from "mongodb";
 import { AppError } from "../../lib/errors.js";
 import type { CropCategory } from "../../lib/constants.js";
@@ -223,18 +223,31 @@ export async function getOperatorBatchOrders(
   const [orders, totalOrders, paidQuantity, validRevenue] = await Promise.all([
     Order.find(orderFilter)
       .select(
-        "_id batchId buyerName buyerPhone deliveryDistrict deliveryAddress quantityKg pricePerKg deliveryCharge totalAmount status paymentStatus tranId createdAt",
+        "_id batchId buyerName buyerPhone deliveryDistrict deliveryAddress quantityKg pricePerKg deliveryCharge totalAmount status paymentStatus isTestFixture tranId createdAt",
       )
       .sort({ createdAt: -1, _id: -1 })
       .lean()
       .exec(),
     Order.countDocuments(orderFilter).exec(),
     Order.aggregate<{ _id: null; totalKgSold: number }>([
-      { $match: { ...orderFilter, paymentStatus: "paid" } },
+      {
+        $match: {
+          ...orderFilter,
+          paymentStatus: "paid",
+          isTestFixture: { $ne: true },
+        },
+      },
       { $group: { _id: null, totalKgSold: { $sum: "$quantityKg" } } },
     ]).exec(),
     Payment.aggregate<{ _id: null; revenue: number }>([
-      { $match: { batchId: objectId, operatorEmail, status: "VALID" } },
+      {
+        $match: {
+          batchId: objectId,
+          operatorEmail,
+          status: "VALID",
+          isTestFixture: { $ne: true },
+        },
+      },
       { $group: { _id: null, revenue: { $sum: "$amount" } } },
     ]).exec(),
   ]);
@@ -270,6 +283,7 @@ export async function getOperatorBatchOrders(
       totalAmount: order.totalAmount,
       status: order.status,
       paymentStatus: order.paymentStatus,
+      isTestFixture: order.isTestFixture === true,
       tranId: order.tranId,
       createdAt: order.createdAt.toISOString(),
     })),
@@ -457,63 +471,85 @@ export async function updateBatchStatus(
     throw new AppError(404, "Batch not found");
   }
   const objectId = new Types.ObjectId(id);
-  const current = await requireOwnedBatch(objectId, operatorEmail);
-  const validTransition =
-    (current.status === "open" &&
-      (input.status === "dispatched" || input.status === "cancelled")) ||
-    (current.status === "dispatched" && input.status === "delivered");
-  if (!validTransition) {
-    const allowed = allowedNextStatuses(current.status);
-    const message = allowed.length
-      ? `Invalid batch status transition. Allowed next status: ${allowed.join(", ")}`
-      : "Batch status is final and cannot be changed";
-    throw new AppError(409, message);
-  }
+  const session = await mongoose.startSession();
+  let outcome: { batch: BatchView; ordersUpdated: number } | undefined;
+  try {
+    await session.withTransaction(async () => {
+      const current = await Batch.findOne(
+        ownedBatchFilter(objectId, operatorEmail),
+      )
+        .session(session)
+        .lean()
+        .exec();
+      if (!current) {
+        throw new AppError(404, "Batch not found");
+      }
 
-  const batch = await Batch.findOneAndUpdate(
-    { ...ownedBatchFilter(objectId, operatorEmail), status: current.status },
-    { $set: { status: input.status } },
-    { returnDocument: "after", runValidators: true },
-  )
-    .lean()
-    .exec();
-  if (!batch) {
-    const stillOwned = await Batch.exists(ownedBatchFilter(objectId, operatorEmail)).exec();
-    if (!stillOwned) {
-      throw new AppError(404, "Batch not found");
+      const validTransition =
+        (current.status === "open" &&
+          (input.status === "dispatched" || input.status === "cancelled")) ||
+        (current.status === "dispatched" && input.status === "delivered");
+      if (!validTransition) {
+        const allowed = allowedNextStatuses(current.status);
+        const message = allowed.length
+          ? `Invalid batch status transition. Allowed next status: ${allowed.join(", ")}`
+          : "Batch status is final and cannot be changed";
+        throw new AppError(409, message);
+      }
+
+      const batch = await Batch.findOneAndUpdate(
+        { ...ownedBatchFilter(objectId, operatorEmail), status: current.status },
+        { $set: { status: input.status } },
+        { returnDocument: "after", runValidators: true, session },
+      )
+        .lean()
+        .exec();
+      if (!batch) {
+        throw new AppError(409, "Batch status changed; refresh and try again");
+      }
+
+      let ordersUpdated = 0;
+      if (input.status === "dispatched") {
+        const result = await Order.updateMany(
+          { batchId: objectId, operatorEmail, status: "confirmed" },
+          { $set: { status: "dispatched" } },
+          { session },
+        ).exec();
+        ordersUpdated += result.modifiedCount;
+      } else if (input.status === "delivered") {
+        const result = await Order.updateMany(
+          { batchId: objectId, operatorEmail, status: "dispatched" },
+          { $set: { status: "delivered" } },
+          { session },
+        ).exec();
+        ordersUpdated += result.modifiedCount;
+      } else {
+        const confirmed = await Order.updateMany(
+          { batchId: objectId, operatorEmail, status: "confirmed" },
+          { $set: { status: "cancelled", paymentStatus: "refund_pending" } },
+          { session },
+        ).exec();
+        const pending = await Order.updateMany(
+          {
+            batchId: objectId,
+            operatorEmail,
+            status: "pending",
+            paymentStatus: "unpaid",
+          },
+          { $set: { status: "cancelled" } },
+          { session },
+        ).exec();
+        ordersUpdated += confirmed.modifiedCount + pending.modifiedCount;
+      }
+
+      outcome = { batch: toBatchView(batch, true), ordersUpdated };
+    });
+
+    if (!outcome) {
+      throw new AppError(500, "Batch status transition did not complete");
     }
-    throw new AppError(409, "Batch status changed; refresh and try again");
+    return outcome;
+  } finally {
+    await session.endSession();
   }
-
-  let ordersUpdated = 0;
-  if (input.status === "dispatched") {
-    const result = await Order.updateMany(
-      { batchId: objectId, operatorEmail, status: "confirmed" },
-      { $set: { status: "dispatched" } },
-    ).exec();
-    ordersUpdated += result.modifiedCount;
-  } else if (input.status === "delivered") {
-    const result = await Order.updateMany(
-      { batchId: objectId, operatorEmail, status: "dispatched" },
-      { $set: { status: "delivered" } },
-    ).exec();
-    ordersUpdated += result.modifiedCount;
-  } else {
-    const confirmed = await Order.updateMany(
-      { batchId: objectId, operatorEmail, status: "confirmed" },
-      { $set: { status: "cancelled", paymentStatus: "refund_pending" } },
-    ).exec();
-    const pending = await Order.updateMany(
-      {
-        batchId: objectId,
-        operatorEmail,
-        status: "pending",
-        paymentStatus: "unpaid",
-      },
-      { $set: { status: "cancelled" } },
-    ).exec();
-    ordersUpdated += confirmed.modifiedCount + pending.modifiedCount;
-  }
-
-  return { batch: toBatchView(batch, true), ordersUpdated };
 }

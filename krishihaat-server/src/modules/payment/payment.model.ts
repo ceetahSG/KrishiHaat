@@ -29,6 +29,7 @@ const paymentSchema = new Schema(
     },
     currency: { type: String, default: "BDT" },
     status: { type: String, required: true, enum: PAYMENT_RESULT },
+    isTestFixture: { type: Boolean, default: false },
     cardType: { type: String, required: true },
     buyerEmail: { type: String, required: true, lowercase: true, trim: true },
     operatorEmail: { type: String, required: true, lowercase: true, trim: true },

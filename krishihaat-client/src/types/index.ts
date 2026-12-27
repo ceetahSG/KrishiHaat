@@ -227,6 +227,7 @@ export interface OrderBuyerView {
   totalAmount: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  isTestFixture: boolean;
   tranId: string;
   createdAt: string;
   updatedAt: string;
@@ -245,6 +246,7 @@ export interface OrderOperatorView {
   totalAmount: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
+  isTestFixture: boolean;
   tranId: string;
   createdAt: string;
 }
@@ -285,6 +287,7 @@ export interface PaymentBuyerView {
   amount: number;
   currency: string;
   status: PaymentResult;
+  isTestFixture: boolean;
   cardType: string;
   cropName: string;
   createdAt: string;

@@ -16,18 +16,18 @@ export default function PaymentCancelPage() {
           <div className="form-card mx-auto max-w-xl text-center">
             <p className="eyebrow justify-center">Payment result</p>
             <h1 className="t-display-sm mt-2">
-              Payment cancelled — you were not charged.
+              Checkout cancelled.
             </h1>
             <p className="t-muted mt-3 text-sm leading-relaxed">
-              Your checkout was cancelled before any charge was made. The order
-              summary and a link back to the harvest batch appear on this page.
+              The gateway reported that checkout was cancelled. If your bank or
+              wallet shows a charge, check My Orders before trying again.
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link className="btn btn--primary" href="/batches">
                 Browse Harvests
               </Link>
-              <Link className="btn btn--outline" href="/dashboard/user">
-                My dashboard
+              <Link className="btn btn--outline" href="/dashboard/user/orders">
+                My Orders
               </Link>
             </div>
           </div>

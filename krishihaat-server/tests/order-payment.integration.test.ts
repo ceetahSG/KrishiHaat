@@ -44,6 +44,7 @@ interface CreatedOrder {
 
 class FakePaymentGateway implements PaymentGateway {
   readonly initiationRequests: GatewayOrder[] = [];
+  readonly validationRequests: string[] = [];
   readonly validations = new Map<string, unknown>();
   initializationUnavailable = false;
   private validationBarrier:
@@ -89,6 +90,7 @@ class FakePaymentGateway implements PaymentGateway {
   }
 
   async validatePayment(valId: string): Promise<unknown> {
+    this.validationRequests.push(valId);
     const barrier = this.validationBarrier;
     if (barrier?.valIds.has(valId)) {
       barrier.arrivals += 1;
@@ -150,7 +152,7 @@ test(
       connected = true;
       await Promise.all([User.init(), Batch.init(), Order.init(), Payment.init()]);
 
-      const [buyerARecord, buyerBRecord, operatorRecord] = await Promise.all([
+      const [buyerARecord, buyerBRecord, operatorRecord, adminRecord] = await Promise.all([
         User.create({
           name: "Buyer A",
           email: "buyer-a-orders@example.test",
@@ -168,6 +170,11 @@ test(
           isVerified: true,
           farmName: "Test Farm",
         }),
+        User.create({
+          name: "Test Admin",
+          email: "admin-orders@example.test",
+          role: "admin",
+        }),
       ]);
 
       const buyerA: TestIdentity = {
@@ -184,6 +191,11 @@ test(
         id: operatorRecord._id.toString(),
         email: operatorRecord.email,
         role: "operator",
+      };
+      const admin: TestIdentity = {
+        id: adminRecord._id.toString(),
+        email: adminRecord.email,
+        role: "admin",
       };
 
       async function createBatch(
@@ -488,7 +500,8 @@ test(
       const wrongTranRedirect = await locationFor(
         await callback("success", wrongTransactionOrder.tranId, wrongTranValId),
       );
-      assert.equal(wrongTranRedirect.searchParams.get("reason"), "verification_failed");
+      assert.equal(wrongTranRedirect.pathname, "/payment/success");
+      assert.equal(wrongTranRedirect.searchParams.get("result"), "unknown");
 
       const wrongAmountOrderResult = await startOrder(
         buyerA,
@@ -504,10 +517,8 @@ test(
       const wrongAmountRedirect = await locationFor(
         await callback("success", wrongAmountOrder.tranId, wrongAmountValId),
       );
-      assert.equal(
-        wrongAmountRedirect.searchParams.get("reason"),
-        "verification_failed",
-      );
+      assert.equal(wrongAmountRedirect.pathname, "/payment/success");
+      assert.equal(wrongAmountRedirect.searchParams.get("result"), "unknown");
 
       const wrongCurrencyOrderResult = await startOrder(
         buyerA,
@@ -525,10 +536,8 @@ test(
       const wrongCurrencyRedirect = await locationFor(
         await callback("success", wrongCurrencyOrder.tranId, wrongCurrencyValId),
       );
-      assert.equal(
-        wrongCurrencyRedirect.searchParams.get("reason"),
-        "verification_failed",
-      );
+      assert.equal(wrongCurrencyRedirect.pathname, "/payment/success");
+      assert.equal(wrongCurrencyRedirect.searchParams.get("result"), "unknown");
       assert.equal(
         (await Order.findById(wrongAmountOrder.orderId).lean().exec())?.paymentStatus,
         "unpaid",
@@ -547,6 +556,25 @@ test(
       );
       assert.equal((await Batch.findById(pricedBatch._id).lean().exec())?.availableKg, 10);
 
+      const missingValidationIdOrderResult = await startOrder(
+        buyerA,
+        pricedBatch._id.toString(),
+        2,
+      );
+      const missingValidationIdOrder = createdOrder(
+        missingValidationIdOrderResult.payload,
+      );
+      const missingValidationIdRedirect = await locationFor(
+        await callback("success", missingValidationIdOrder.tranId),
+      );
+      assert.equal(missingValidationIdRedirect.pathname, "/payment/success");
+      assert.equal(missingValidationIdRedirect.searchParams.get("result"), "unknown");
+      assert.equal(
+        (await Order.findById(missingValidationIdOrder.orderId).lean().exec())
+          ?.paymentStatus,
+        "unpaid",
+      );
+
       const unavailableOrderResult = await startOrder(
         buyerA,
         pricedBatch._id.toString(),
@@ -561,10 +589,8 @@ test(
       const unavailableRedirect = await locationFor(
         await callback("success", unavailableOrder.tranId, unavailableValId),
       );
-      assert.equal(
-        unavailableRedirect.searchParams.get("reason"),
-        "verification_unavailable",
-      );
+      assert.equal(unavailableRedirect.pathname, "/payment/success");
+      assert.equal(unavailableRedirect.searchParams.get("result"), "processing");
       assert.equal(
         (await Order.findById(unavailableOrder.orderId).lean().exec())?.status,
         "pending",
@@ -669,7 +695,7 @@ test(
       assert.equal(buyerPaymentsPayload.total, 3);
       assert.equal(buyerPaymentsPayload.payments[0].valId, undefined);
       const buyerOrderList = await request("/orders/my", { identity: buyerA });
-      assert.equal((await buyerOrderList.json()).total, 8);
+      assert.equal((await buyerOrderList.json()).total, 9);
 
       const limitedOrderAResult = await startOrder(
         buyerA,
@@ -745,6 +771,117 @@ test(
 
       const buyerBPaymentHistory = await request("/payments/my", { identity: buyerB });
       assert.equal((await buyerBPaymentHistory.json()).total, 1);
+
+      const buyerStatsBeforeFixture = await request("/orders/my/stats", {
+        identity: buyerA,
+      });
+      const statsBeforeFixture = await buyerStatsBeforeFixture.json();
+      const adminPaymentsBeforeFixture = await request("/admin/payments", {
+        identity: admin,
+      });
+      const revenueBeforeFixture = (
+        (await adminPaymentsBeforeFixture.json()) as {
+          totalValidRevenue: number;
+        }
+      ).totalValidRevenue;
+
+      const fixtureStarted = await startOrder(
+        buyerA,
+        pricedBatch._id.toString(),
+        2,
+      );
+      const fixtureOrder = createdOrder(fixtureStarted.payload);
+      await Order.updateOne(
+        { _id: fixtureOrder.orderId },
+        {
+          $set: {
+            status: "confirmed",
+            paymentStatus: "paid",
+            isTestFixture: true,
+          },
+        },
+      ).exec();
+      const storedFixtureOrder = await Order.findById(fixtureOrder.orderId)
+        .lean()
+        .exec();
+      assert.ok(storedFixtureOrder);
+      await Payment.create({
+        orderId: storedFixtureOrder._id,
+        batchId: storedFixtureOrder.batchId,
+        tranId: storedFixtureOrder.tranId,
+        valId: "SEED-FIXTURE-TEST",
+        amount: storedFixtureOrder.totalAmount,
+        currency: "BDT",
+        status: "VALID",
+        isTestFixture: true,
+        cardType: "Demo fixture",
+        buyerEmail: storedFixtureOrder.buyerEmail,
+        operatorEmail: storedFixtureOrder.operatorEmail,
+        cropName: storedFixtureOrder.cropName,
+      });
+
+      const validationCountBeforeFixtureCallback =
+        gateway.validationRequests.length;
+      const fixtureCallback = await locationFor(
+        await callback("success", fixtureOrder.tranId, "SEED-FIXTURE-TEST"),
+      );
+      assert.equal(fixtureCallback.searchParams.get("result"), "unknown");
+      assert.equal(
+        gateway.validationRequests.length,
+        validationCountBeforeFixtureCallback,
+      );
+
+      const fixtureBuyerOrders = await request("/orders/my", { identity: buyerA });
+      const buyerFixtureOrder = (
+        (await fixtureBuyerOrders.json()) as {
+          orders: Array<{ tranId: string; isTestFixture: boolean }>;
+        }
+      ).orders.find((candidate) => candidate.tranId === fixtureOrder.tranId);
+      assert.equal(buyerFixtureOrder?.isTestFixture, true);
+
+      const fixtureBuyerPayments = await request("/payments/my", {
+        identity: buyerA,
+      });
+      const buyerFixturePayment = (
+        (await fixtureBuyerPayments.json()) as {
+          payments: Array<{ tranId: string; isTestFixture: boolean }>;
+        }
+      ).payments.find((candidate) => candidate.tranId === fixtureOrder.tranId);
+      assert.equal(buyerFixturePayment?.isTestFixture, true);
+
+      const fixtureAdminPayments = await request("/admin/payments", {
+        identity: admin,
+      });
+      const fixtureAdminPayload = (await fixtureAdminPayments.json()) as {
+        payments: Array<{ tranId: string; isTestFixture: boolean }>;
+        totalValidRevenue: number;
+      };
+      assert.equal(
+        fixtureAdminPayload.payments.find(
+          (candidate) => candidate.tranId === fixtureOrder.tranId,
+        )?.isTestFixture,
+        true,
+      );
+      assert.equal(fixtureAdminPayload.totalValidRevenue, revenueBeforeFixture);
+
+      const buyerStatsAfterFixture = await request("/orders/my/stats", {
+        identity: buyerA,
+      });
+      const statsAfterFixture = (await buyerStatsAfterFixture.json()) as {
+        totalKgPurchased: number;
+        totalSpent: number;
+      };
+      assert.deepEqual(
+        {
+          totalKgPurchased: statsAfterFixture.totalKgPurchased,
+          totalSpent: statsAfterFixture.totalSpent,
+        },
+        {
+          totalKgPurchased: (statsBeforeFixture as { totalKgPurchased: number })
+            .totalKgPurchased,
+          totalSpent: (statsBeforeFixture as { totalSpent: number }).totalSpent,
+        },
+      );
     } finally {
       if (server) {
         await close(server);

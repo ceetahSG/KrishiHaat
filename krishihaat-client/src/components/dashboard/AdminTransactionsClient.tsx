@@ -117,7 +117,7 @@ export function AdminTransactionsClient() {
     <>
       <PageHeader
         title="Transactions"
-        subtitle="All SSLCommerz payment records and validated platform revenue."
+        subtitle="SSLCommerz records and platform revenue. Seed fixtures are labeled and excluded from revenue."
       />
 
       <div className="stat-grid">
@@ -135,7 +135,7 @@ export function AdminTransactionsClient() {
           }
           icon={<Wallet className="icon" />}
           tone="clay"
-          meta="Sum of all VALID payments across the platform"
+          meta="Sum of genuine VALID payments; seed fixtures are excluded"
         />
       </div>
 
@@ -233,6 +233,11 @@ export function AdminTransactionsClient() {
                           </td>
                           <td>
                             <StatusBadge tone={badge.tone} label={badge.label} />
+                            {payment.isTestFixture ? (
+                              <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                                Demo fixture — not a real payment
+                              </div>
+                            ) : null}
                           </td>
                           <td>{formatDate(payment.createdAt)}</td>
                         </tr>

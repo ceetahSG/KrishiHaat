@@ -40,6 +40,7 @@ export interface OrderBuyerView {
   totalAmount: number;
   status: OrderData["status"];
   paymentStatus: OrderData["paymentStatus"];
+  isTestFixture: boolean;
   tranId: string;
   createdAt: string;
   updatedAt: string;
@@ -65,6 +66,7 @@ function toOrderBuyerView(order: OrderRecord): OrderBuyerView {
     totalAmount: order.totalAmount,
     status: order.status,
     paymentStatus: order.paymentStatus,
+    isTestFixture: order.isTestFixture === true,
     tranId: order.tranId,
     createdAt: order.createdAt.toISOString(),
     updatedAt: order.updatedAt.toISOString(),
@@ -164,6 +166,7 @@ export async function createPreOrder(
     totalAmount,
     status: "pending",
     paymentStatus: "unpaid",
+    isTestFixture: false,
   });
 
   let gatewayUrl: string;
@@ -253,12 +256,30 @@ export async function getBuyerOrderStats(buyerEmail: string) {
         },
         totalKgPurchased: {
           $sum: {
-            $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$quantityKg", 0],
+            $cond: [
+              {
+                $and: [
+                  { $eq: ["$paymentStatus", "paid"] },
+                  { $ne: ["$isTestFixture", true] },
+                ],
+              },
+              "$quantityKg",
+              0,
+            ],
           },
         },
         totalSpent: {
           $sum: {
-            $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$totalAmount", 0],
+            $cond: [
+              {
+                $and: [
+                  { $eq: ["$paymentStatus", "paid"] },
+                  { $ne: ["$isTestFixture", true] },
+                ],
+              },
+              "$totalAmount",
+              0,
+            ],
           },
         },
       },

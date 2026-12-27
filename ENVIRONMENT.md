@@ -1,32 +1,32 @@
 # KrishiHaat — Environment & Deployment Guide
 
-> **Version:** 1.1 (Approved 2026-12-26) · **Date:** 2026-12-26
-> **Revision (v1.1):** repos `krishihaat-client/` and `krishihaat-server/`; deployment roots are each repo's root; D1–D10 recorded as approved (§10).
-> **Status:** Documentation only — no app code, `.env` files, or deployments exist yet.
+> **Version:** 1.2 · **Date:** 2026-12-27
+> **Status:** App code, seed tooling, and local integration tests exist. No cloud deployment, production domain, production Atlas database, or public test accounts have been configured or verified.
+> **Repository:** `krishihaat-client/` and `krishihaat-server/` are subdirectories of the single GitHub project [ceetahSG/KrishiHaat](https://github.com/ceetahSG/KrishiHaat), not separate repositories.
 > **Companions:** [ARCHITECTURE](./ARCHITECTURE.md) (§11 deployment) · [SECURITY](./SECURITY.md) · [API_SPEC](./API_SPEC.md) · [TASK_TRACKER](./TASK_TRACKER.md)
 
 ---
 
 ## 1. Overview & Prerequisites
 
-KrishiHaat is two apps in one workspace, each in its own GitHub repository:
+KrishiHaat is two apps in one GitHub project:
 
 | Folder | App | Local URL | Production host |
 |---|---|---|---|
-| `krishihaat-client/` | Next.js 16 App Router (React 19, TypeScript) | `http://localhost:3000` | Vercel (`https://krishihaat.vercel.app` target) |
-| `krishihaat-server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Render Web Service (`https://krishihaat-api.onrender.com` target) |
+| `krishihaat-client/` | Next.js 16 App Router (React 19, TypeScript) | `http://localhost:3000` | Vercel recommended; URL not assigned |
+| `krishihaat-server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Render recommended; URL not assigned |
 | docs (`*.md`) | These documents | — | — |
 
 **Install / accounts needed before implementation starts:**
 
-- Node.js **22 LTS** and npm 10+ (environment at planning: Node `v22.23.4`, npm `10.9.9`); Git; two empty GitHub repositories (`krishihaat-client`, `krishihaat-server` — D2).
+- Node.js **22 LTS** and npm 10+; Git.
 - **MongoDB Atlas** account (free M0 replica set is enough) for both development and production. Local `mongod` is optional; if used, run it as a single-node replica set (see §4.4) because the Better Auth adapter is configured with `client` to support transactions.
 - **Google Cloud** project with OAuth 2.0 Web client (for Google login).
 - **SSLCommerz sandbox** merchant account (`store_id` + `store_passwd`); project stays in sandbox mode.
 - **Google AI Studio** API key for Gemini (server-side only).
 - Accounts on **Render** (API) and **Vercel** (client) for deployment.
 
-> Package versions are pinned in lockfiles at implementation time after a final `npm view` check. Planning versions: `better-auth@1.7.32`, `@better-auth/mongo-adapter@1.7.32`, `express@5.3.0`, `mongoose@9.13.6`, `jose@6.3.1`, `@google/genai@3.12.0`, `next@16.5.3`, `react@19.3.1`.
+Package versions are recorded in each app's `package.json` and lockfile. The client and server package manifests and lockfiles are in their respective folders.
 
 ---
 
@@ -43,9 +43,9 @@ Server variables live in `krishihaat-server/.env` (local) and Render → Environ
 | `NODE_ENV` | yes | `development` | `production` | enum `development \| production \| test`; drives secure cookies, Better Auth limiter, error verbosity |
 | `PORT` | yes | `5000` | Render-provided (fallback `10000`) | integer 1–65535; server listens on `0.0.0.0` |
 | `MONGODB_URI` | yes | `mongodb+srv://krishihaat_app:…@cluster0.xxxxx.mongodb.net/krishihaat?retryWrites=true&w=majority` | Atlas SRV URI for production DB | Must include database name `krishihaat`; Atlas replica set (transactions). Never commit. |
-| `CLIENT_URL` | yes | `http://localhost:3000` | `https://krishihaat.vercel.app` | Exact client origin. Used in CORS allowlist, Better Auth `trustedOrigins`, payment callback redirects, Google callback target. No trailing slash. |
-| `SERVER_URL` | yes | `http://localhost:5000` | `https://krishihaat-api.onrender.com` | Public API origin; used to build SSLCommerz `success_url`/`fail_url`/`cancel_url`. No trailing slash. |
-| `BETTER_AUTH_URL` | yes | `http://localhost:5000` | `https://krishihaat-api.onrender.com` | Must **equal** `SERVER_URL`; Better Auth `baseURL`, JWT `iss`/`aud`, JWKS/token/Google callback base. |
+| `CLIENT_URL` | yes | `http://localhost:3000` | Final HTTPS frontend origin (not assigned) | Exact client origin. Used in CORS allowlist, Better Auth `trustedOrigins`, payment callback redirects, Google callback target. No trailing slash. |
+| `SERVER_URL` | yes | `http://localhost:5000` | Final HTTPS API origin (not assigned) | Public API origin; used to build SSLCommerz `success_url`/`fail_url`/`cancel_url`. No trailing slash. |
+| `BETTER_AUTH_URL` | yes | `http://localhost:5000` | Same as `SERVER_URL` | Must **equal** `SERVER_URL`; Better Auth `baseURL`, JWT `iss`/`aud`, JWKS/token/Google callback base. |
 | `BETTER_AUTH_SECRET` | yes | 32+ random chars | different 32+ random chars | min 32 chars; generate with `openssl rand -base64 32`; signs/encrypts Better Auth internals; never reuse across envs |
 | `GOOGLE_CLIENT_ID` | yes | `xxxxx.apps.googleusercontent.com` | production OAuth client id | from Google Cloud OAuth Web client |
 | `GOOGLE_CLIENT_SECRET` | yes | `GOCSPX-…` | production secret | server-only |
@@ -61,7 +61,7 @@ No other server secrets are required. `config/env.ts` should reject unknown/miss
 
 | Variable | Required | Local example | Production example | Notes |
 |---|---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | yes | `http://localhost:5000` | `https://krishihaat-api.onrender.com` | Base URL for `authClient` (`baseURL`), `apiFetch`, `publicFetch` and server-side `fetch`. Public by design (visible in browser bundle). No trailing slash. Must equal `SERVER_URL`/`BETTER_AUTH_URL` of the target server. |
+| `NEXT_PUBLIC_API_URL` | yes | `http://localhost:5000` | Final HTTPS API origin (not assigned) | Base URL for `authClient`, `apiFetch`, `publicFetch`, and server-side fetch. Public by design. No trailing slash. Must equal `SERVER_URL`/`BETTER_AUTH_URL`. |
 
 **Only `NEXT_PUBLIC_API_URL` belongs in the client app.** Never put `GEMINI_API_KEY`, `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, `SSLCOMMERZ_*`, `MONGODB_URI`, or any server-only value in `krishihaat-client/.env.local` or Vercel. Vercel env changes require a redeploy because `NEXT_PUBLIC_*` is inlined at build time.
 
@@ -104,7 +104,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 2. Database Access → add a dedicated user with **Read and write to any database** restricted to the `krishihaat` database (or `readWrite` on `krishihaat`); use a strong random password.
 3. Network Access → allow Render egress. Render free instances do not guarantee a static outbound IP, so `0.0.0.0/0` is often necessary; document this trade-off and rely on strong credentials + Atlas alerts (use Render static outbound IPs if available). For local dev, add your current IP.
 4. Copy the SRV connection string, include database name `/krishihaat` before `?`, set as `MONGODB_URI`.
-5. Collections (5 application + auth-managed) and indexes are created by the seed script / first boot (`Model.init()` + Better Auth). Verify with `npm run seed` against Atlas.
+5. Collections and indexes are created during API startup (`Model.init()` + Better Auth). Demo records are optional and created only when the seed script is explicitly run.
 
 ### 3.2 Better Auth secret
 
@@ -120,10 +120,10 @@ Use a distinct value for local and production. Rotating it invalidates existing 
 2. **Credentials → Create credentials → OAuth client ID → Web application**.
 3. **Authorized JavaScript origins**
    - `http://localhost:3000`
-   - `https://krishihaat.vercel.app` (or final client origin)
+   - Add the final deployed HTTPS frontend origin after it is assigned.
 4. **Authorized redirect URIs**
    - `http://localhost:5000/api/auth/callback/google`
-   - `https://krishihaat-api.onrender.com/api/auth/callback/google`
+   - Add the deployed API callback only after its HTTPS origin is assigned.
    - General rule: `${BETTER_AUTH_URL}/api/auth/callback/google`
 5. Copy Client ID → `GOOGLE_CLIENT_ID`, Client Secret → `GOOGLE_CLIENT_SECRET` (server env only).
 6. Google sign-in always creates a `user` (buyer) account; operators register with email/password (R9).
@@ -138,7 +138,7 @@ Use a distinct value for local and production. Rotating it invalidates existing 
    - `${SERVER_URL}/api/payments/success`
    - `${SERVER_URL}/api/payments/fail`
    - `${SERVER_URL}/api/payments/cancel`
-   In production `SERVER_URL` must be `https://krishihaat-api.onrender.com` (never `localhost`, per assignment deployment guideline).
+   In production `SERVER_URL` must be the final deployed HTTPS API origin (never `localhost`).
 4. Local testing: with `SERVER_URL=http://localhost:5000`, SSLCommerz posts the browser back to `http://localhost:5000/api/payments/*`; the buyer's browser must be able to reach localhost (normal local checkout in the same browser). If a tunnel is needed for callback testing, set `SERVER_URL` to the public tunnel URL for that session (and update `BETTER_AUTH_URL`/Google redirect if testing auth through it).
 5. Use the sandbox test cards / mobile-banking test numbers provided in the SSLCommerz sandbox portal for bKash, Nagad, cards etc. Never use real card data.
 6. The official SSLCommerz documentation site returned `403` to scripted fetches during planning; the live sandbox validator was probed successfully. **Re-verify the exact init field list against the sandbox portal at implementation time** before finalizing `sslcommerz.client.ts`.
@@ -155,36 +155,35 @@ Use a distinct value for local and production. Rotating it invalidates existing 
 
 ## 4. Local Development Setup
 
-These commands describe the **planned** setup; they become runnable after implementation (Phase 1–2 of `DEVELOPMENT_PLAN.md`).
+These commands apply to the current app implementation.
 
 ### 4.1 Server
 
 ```bash
 cd krishihaat-server
-npm install
+npm ci
 cp .env.example .env        # fill with real local values (§2.1, §3)
-npm run seed                # seeds 5 collections + auth accounts (idempotent; --reset to wipe)
 npm run dev                 # tsx watch src/server.ts → http://localhost:5000
 curl http://localhost:5000/api/health
 # → {"success":true,"status":"ok"}
 ```
 
-Planned scripts: `dev`, `build` (`tsc`), `start` (`node dist/server.js`), `seed` (`tsx src/seed/seed.ts`), `seed:reset` (`tsx src/seed/seed.ts -- --reset`), `typecheck`, `lint`. Server uses ESM (`"type": "module"`, TS `module: NodeNext`) — required by Better Auth's Express integration.
+The server uses ESM and provides `dev`, `build`, `start`, `seed`, `typecheck`, `lint`, and `test` scripts. Set all four distinct seed account emails/passwords in the process environment before running `npm run seed`; see the server README. The seed is idempotent and does not provide a destructive reset option.
 
 ### 4.2 Client
 
 ```bash
 cd krishihaat-client
-npm install
+npm ci
 cp .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:5000
 npm run dev                 # Next.js 16 → http://localhost:3000
 ```
 
-Planned scripts: `dev`, `build`, `start`, `lint`, `typecheck`. `better-auth` client uses `baseURL = NEXT_PUBLIC_API_URL`; `fetchOptions.credentials = "include"` so the session cookie flows on auth calls. On localhost, `http://localhost:3000` and `http://localhost:5000` are same-site (ports don't change site), so dev `SameSite=Lax` cookies work; CORS still applies because origins differ by port.
+The client provides `dev`, `build`, `start`, `lint`, and `typecheck` scripts. `better-auth` uses `NEXT_PUBLIC_API_URL` and sends the session cookie on auth calls. The two localhost ports are different origins, so CORS still applies.
 
 ### 4.3 Seed & test accounts
 
-`npm run seed` creates the demo dataset documented in `DATABASE.md §10` (8 crops, 2 verified operators, 1 unverified operator, 3 buyers, 1 admin, 12 batches across open/sold-out/dispatched/delivered/cancelled, paid/failed/cancelled orders & payments). Credentials are printed by the seed and copied to README (assignment requires admin/operator/user test credentials). Seed uses `auth.api.signUpEmail` for real password hashing, then patches roles/verification through Mongoose. `-- --reset` clears the five application collections and Better Auth collections before reseeding. Use only demo `@krishihaat.test` emails and sandbox payments.
+`npm run seed` creates 8 crops, 11 batches, 2 verified operators, 1 admin, 1 buyer, and 6 order/payment fixture pairs. Provide account credentials through `SEED_ADMIN_*`, `SEED_OPERATOR_A_*`, `SEED_OPERATOR_B_*`, and `SEED_BUYER_*` process variables. Passwords are never embedded in the script or printed. Fixtures cover paid, failed, cancelled, and refund-pending histories, but are not real SSLCommerz payments and are excluded from revenue. The seed updates stable records idempotently; it does not wipe collections.
 
 ### 4.4 Local MongoDB without Atlas
 
@@ -198,14 +197,9 @@ rs.initiate()
 
 `MONGODB_URI=mongodb://127.0.0.1:27017/krishihaat?replicaSet=rs0`. A standalone `mongod` will break adapter operations that use transactions because the code passes `client` to `mongodbAdapter(db, { client })` (see ARCHITECTURE §12). Do not silently remove `client` in production.
 
-### 4.5 Local smoke checks (after implementation)
+### 4.5 Verification scope
 
-- `GET /api/health` → 200.
-- Register a buyer and an operator (farm name required); operator dashboard shows the exact verification banner; Add Batch blocked until Admin verifies.
-- Login as seeded admin → verify operator → operator can create an open batch from an active crop.
-- On `/batches`, search/filter/sort/pagination update the URL, survive reload, and reset to page 1 on filter change.
-- Place an order with a sandbox card/mobile-banking test credential → success callback finalises order + decrements `availableKg`; check `payments` has `VALID`; fail/cancel paths record `FAILED`/`CANCELLED`.
-- Test Google login, buyer dashboard, operator dashboard, admin dashboard/chart, profile update (navbar refreshes without logout), AI assistant, custom 404, toasts and empty states.
+The local server integration suite passed 36 tests with a disposable MongoDB replica set, covering auth/JWT roles, CORS, crop/batch APIs, database search/filter/sort/pagination, payment callbacks, and inventory concurrency. Tests inject a fake gateway; no genuine SSLCommerz transaction is made. Real Google/Gemini provider calls, full browser role journeys, and deployed-route reloads still need verification.
 
 ---
 
@@ -213,20 +207,20 @@ rs.initiate()
 
 | Setting | Local | Production |
 |---|---|---|
-| Client origin (`CLIENT_URL`) | `http://localhost:3000` | `https://krishihaat.vercel.app` |
-| Server origin (`SERVER_URL` = `BETTER_AUTH_URL`) | `http://localhost:5000` | `https://krishihaat-api.onrender.com` |
-| Client env | `NEXT_PUBLIC_API_URL=http://localhost:5000` | `NEXT_PUBLIC_API_URL=https://krishihaat-api.onrender.com` |
+| Client origin (`CLIENT_URL`) | `http://localhost:3000` | Final HTTPS origin (not assigned) |
+| Server origin (`SERVER_URL` = `BETTER_AUTH_URL`) | `http://localhost:5000` | Final HTTPS API origin (not assigned) |
+| Client env | `NEXT_PUBLIC_API_URL=http://localhost:5000` | `NEXT_PUBLIC_API_URL=<API origin>` |
 | `NODE_ENV` | `development` | `production` |
 | Cookie attributes (Better Auth defaults + `advanced.defaultCookieAttributes`) | `httpOnly: true`, `secure: false`, `sameSite: "lax"`, `path: "/"` | `httpOnly: true`, `secure: true`, `sameSite: "none"`, `path: "/"` |
-| CORS allowed origin / `trustedOrigins` | `http://localhost:3000` | `https://krishihaat.vercel.app` only |
-| Google OAuth redirect URI | `http://localhost:5000/api/auth/callback/google` | `https://krishihaat-api.onrender.com/api/auth/callback/google` |
-| SSLCommerz callbacks | `http://localhost:5000/api/payments/*` (from `SERVER_URL`) | `https://krishihaat-api.onrender.com/api/payments/*` (from `SERVER_URL`) |
+| CORS allowed origin / `trustedOrigins` | `http://localhost:3000` | Exact deployed frontend origin only |
+| Google OAuth redirect URI | `http://localhost:5000/api/auth/callback/google` | `${BETTER_AUTH_URL}/api/auth/callback/google` after assigning the API origin |
+| SSLCommerz callbacks | `http://localhost:5000/api/payments/{success,fail,cancel}` | `${SERVER_URL}/api/payments/{success,fail,cancel}` after assigning the API origin |
 | MongoDB | local replica set or dev Atlas cluster | production Atlas cluster (`krishihaat` DB, least-privilege user) |
 | Seed | run locally after setup | run once against production Atlas before submission |
 | API host | local Node process | Render Web Service (Node 22) |
 | Client host | local Next dev | Vercel (Next.js 16) |
 
-Preview deployments are not planned. If Vercel preview URLs are used, each preview origin would need explicit CORS/`trustedOrigins`/Google configuration; wildcard origins are not allowed. Use production or local for testing.
+There is no production deployment configured. Preview deployments require explicit CORS and Better Auth trusted-origin configuration; wildcard origins are not allowed.
 
 ---
 
@@ -235,22 +229,18 @@ Preview deployments are not planned. If Vercel preview URLs are used, each previ
 ### 6.1 Order of provisioning
 
 1. **Atlas:** create production cluster/DB/user/network rule → `MONGODB_URI`.
-2. **Render (server):** create Web Service from the `krishihaat-server` GitHub repo (repository root).
-   - Runtime: Node 22; Root Directory = repository root (blank or `.`); Build Command `npm ci && npm run build`; Start Command `npm start`; Health Check Path `/api/health`.
-   - Add all server env vars from §2.1 with production values (`CLIENT_URL` = final Vercel URL, `SERVER_URL` = Render URL, `BETTER_AUTH_URL` = same Render URL, `NODE_ENV=production`, `SSLCOMMERZ_IS_SANDBOX=true`).
-   - Deploy → confirm `https://<server>/api/health` returns 200 and logs show Mongo + Better Auth connected and indexes initialized.
-3. **Vercel (client):** import the `krishihaat-client` GitHub repo (repository root); framework Next.js; add `NEXT_PUBLIC_API_URL=https://<server>` for Production; deploy → confirm site loads.
+2. **Render (server):** create a Web Service from the `ceetahSG/KrishiHaat` GitHub project; set Root Directory to `krishihaat-server`. The root `render.yaml` provides a blueprint with the build/start commands, health check, and secret placeholders. Add all required values from §2.1 before deployment; `CLIENT_URL`, `SERVER_URL`, and `BETTER_AUTH_URL` must use the final HTTPS origins and the latter two must match.
+3. **Vercel (client):** import the same GitHub project; set Root Directory to `krishihaat-client`; framework Next.js; add `NEXT_PUBLIC_API_URL` with the deployed API origin before build.
 4. **Google Cloud:** add production JavaScript origin (`CLIENT_URL`) and redirect URI (`${BETTER_AUTH_URL}/api/auth/callback/google`); add test users if consent screen is in Testing.
 5. **Server env fix-up:** if Vercel assigned a different final domain, update `CLIENT_URL` on Render and redeploy (CORS/trustedOrigins/callbacks read env at boot).
-6. **Seed production Atlas:** run `npm run seed` in Render Shell (or locally with production `MONGODB_URI` and the production server `.env`). Verify collections/indexes in Atlas: 5 application collections + Better Auth collections (`session`, `account`, `verification`, `jwks`, `users`); no extras.
-   - If using Render Shell, confirm it loads the service's env (`NODE_ENV=production`, all vars) so the seed uses the same secret and DB.
+6. **Production seed:** do not seed production by default. Only after explicit authorization, provide unique test-only credentials through secure process environment variables, set `SEED_CONFIRMATION=SEED_DEMO_DATA`, run the seed against the intended database, and verify fixture markers and account access. Never copy those passwords into docs or source.
 7. **SSLCommerz sandbox test on production:** place a test order; verify callback hits `https://<server>/api/payments/success`, redirects to `https://<client>/payment/success?orderId=…&result=…`, order/payment/stock update; repeat fail and cancel; test sold-out and concurrency path (see `DEVELOPMENT_PLAN.md §6`).
 8. **Hard reload / deep-link test:** login and reload every route (`/dashboard/user/orders`, `/batches/[id]`, filtered `/batches?...`, `/payment/success?...`, etc.) — no bounce to login on private reload; unknown route shows custom 404.
-9. **README finalize:** live URL, repo URLs, admin/operator/user credentials, features, AI feature description, packages, setup, payment test note.
+9. **Documentation finalize:** record verified production URLs and securely distribute approved demo credentials; do not place passwords in the repository.
 
 ### 6.2 Render details
 
-- Environment: Node 22; `npm ci` uses committed `package-lock.json`.
+- Environment: Node 22; `npm ci` uses the committed lockfile in `krishihaat-server/`.
 - Port: server must listen on `process.env.PORT || 5000` and `0.0.0.0`.
 - `app.set("trust proxy", 1)` is required for correct secure cookies and client IP behind Render's proxy.
 - Free tier spins down after inactivity; first request can be slow. Client skeletons + SSR timeouts/fallbacks handle it; optional uptime ping to `/api/health` keeps it warm (ops choice).
@@ -259,7 +249,7 @@ Preview deployments are not planned. If Vercel preview URLs are used, each previ
 
 ### 6.3 Vercel details
 
-- Root Directory = repository root (`.` or blank — the repo root **is** the Next.js app); framework Next.js (App Router); Node 22.x.
+- Root Directory = `krishihaat-client`; framework Next.js (App Router); Node 22.x.
 - Environment variable `NEXT_PUBLIC_API_URL` must be set for Production **before** build; redeploy if changed.
 - No server-only secrets in Vercel env.
 - `next.config.ts`: images remote patterns for stock/demo image hosts used in seed and allowed profile/batch/crop image URLs, or use plain `<img>` with `eslint-disable` as needed; consistent rendering. (No file uploads or image optimization service required; D6.)
@@ -272,6 +262,8 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 ---
 
 ## 7. Post-Deployment Verification Checklist
+
+**Not run:** no production deployment or production domains are available. Each item must be verified after authorized deployment; do not treat this list as evidence of completion.
 
 - [ ] `GET https://<server>/api/health` → 200 `{success:true,status:"ok"}`.
 - [ ] Home loads with 6 open in-stock batches, crops section, images, no console/CORS errors.
@@ -311,18 +303,18 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 | Render cold start slow / SSR empty section | Free instance spin-up + SSR fetch timeout | Skeleton/fallback expected; optional uptime ping; paid/always-on instance if needed |
 | Vercel still calls old API | `NEXT_PUBLIC_API_URL` changed without redeploy | Redeploy client (build-time inlined) |
 | Protected build fails env validation | Missing env var in Render/local `.env` | Add variable per §2.1; config exits listing missing names (never prints values) |
-| Seed fails halfway | Existing unique emails/crops or reset flag missing | Re-run idempotent seed; use `npm run seed -- --reset` on disposable DB only |
+| Seed fails | Missing/invalid `SEED_*` environment values, account email collision, or database connectivity | Correct the validation error and re-run the idempotent seed; it does not wipe collections |
 
 ---
 
 ## 9. Secret & Repository Hygiene
 
 - Commit `.env.example` files with placeholders; never commit `.env`, `.env.local`, `.env.production`, or real credentials.
-- Keep client and server in separate Git repos (`krishihaat-client`, `krishihaat-server` — D2-A). The docs workspace folder is not pushed into either app repo; never commit server secrets or `.env` files.
+- The client and server are folders in the same Git project. Keep `.env` files and all real credentials untracked; never commit server secrets.
 - Only `NEXT_PUBLIC_API_URL` is exposed to the browser. Before submission, inspect built client output (`grep` for key names/values) to confirm no server secret leaked.
 - Production and local use different `BETTER_AUTH_SECRET`; use sandbox SSLCommerz only; Gemini key restricted to server env.
 - If a secret is ever committed or pasted into a shared log, rotate it in the provider and redeploy.
-- README test credentials are demo-only (`@krishihaat.test`) and required by the assignment; never reuse those passwords for real accounts.
+- Demo credentials are injected through `SEED_*` environment variables and are not published in the repository. Never reuse them for real accounts.
 
 ---
 
@@ -332,8 +324,8 @@ Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy s
 
 | Decision | Impact on environment |
 |---|---|
-| **D1-A** Better Auth on Express with cross-origin cookies | Current env matrix stands: `BETTER_AUTH_URL=SERVER_URL` (Render), Google redirect on the Render domain, `SameSite=None; Secure` cookies, `trustedOrigins=[CLIENT_URL]`. If Safari ITP blocks cookies and the documented **D1-B** fallback is later adopted, Vercel rewrites `/api/:path*` → Render; `BETTER_AUTH_URL` becomes the client origin, the Google redirect URI moves to the Vercel domain, cookies become first-party; server CORS/trustedOrigins adjust accordingly. |
-| **D2-A** Two repositories | App folders are `krishihaat-client/` and `krishihaat-server/`; Vercel imports the client repo root and Render imports the server repo root; each repo has its own `.env.example` and host env settings. |
+| Better Auth on Express with cross-origin cookies | Production requires `BETTER_AUTH_URL=SERVER_URL`, HTTPS origins, `SameSite=None; Secure` cookies, and `trustedOrigins=[CLIENT_URL]`. Browser behavior still needs verification on the final production domains. |
+| **Repository layout** One monorepo | App folders are `krishihaat-client/` and `krishihaat-server/`; Vercel and Render connect to the same GitHub project and set the appropriate folder as the root directory. |
 | **D7-A** No IPN/reconciliation in MVP | No IPN URL env var or callback configuration; only `${SERVER_URL}/api/payments/{success,fail,cancel}` are built. Adopting D7-B later would add `POST /api/payments/ipn` (URL derived from `SERVER_URL`) and optional SSLCommerz IPN settings. |
 | **D10-A** Gemini model default | `GEMINI_MODEL=gemini-4-neon`; override with another supported model in server environment when needed. |
 | **D9-A** No email verification/password reset | No mail-provider env vars; add them only if email flows are introduced later. |

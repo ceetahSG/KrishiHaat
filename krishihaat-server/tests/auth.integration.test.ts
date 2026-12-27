@@ -97,6 +97,35 @@ test(
       await once(server, "listening");
 
       const origin = authConfig.CLIENT_URL;
+      const preflight = await fetch(`${baseUrl}/api/users/me`, {
+        method: "OPTIONS",
+        headers: {
+          origin,
+          "access-control-request-method": "GET",
+          "access-control-request-headers": "authorization",
+        },
+      });
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
+      assert.equal(preflight.headers.get("access-control-allow-credentials"), "true");
+      assert.match(
+        preflight.headers.get("access-control-allow-headers") ?? "",
+        /authorization/i,
+      );
+
+      const untrustedPreflight = await fetch(`${baseUrl}/api/users/me`, {
+        method: "OPTIONS",
+        headers: {
+          origin: "https://untrusted.example.test",
+          "access-control-request-method": "GET",
+          "access-control-request-headers": "authorization",
+        },
+      });
+      assert.equal(
+        untrustedPreflight.headers.get("access-control-allow-origin"),
+        null,
+      );
+
       const request = async (
         path: string,
         options: {
