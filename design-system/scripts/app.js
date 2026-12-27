@@ -326,6 +326,36 @@
   });
 
   /* ------------------------------------------------------------------------
+     Scrollable tables: keyboard access + named region only when they overflow
+     ------------------------------------------------------------------------ */
+  const syncScrollRegions = () => {
+    doc.querySelectorAll('.table-wrap').forEach((wrap) => {
+      const heading = wrap.closest('.dash-card, .handoff-card, .kit-card');
+      const title = heading ? heading.querySelector('.dash-card__title, .handoff-card__title, .kit-card__title') : null;
+      if (!wrap.hasAttribute('role')) wrap.setAttribute('role', 'region');
+      if (!wrap.hasAttribute('aria-label')) {
+        wrap.setAttribute('aria-label', (title ? title.textContent.trim() : 'Data table') + ' — scroll horizontally to see every column');
+      }
+      if (wrap.scrollWidth > wrap.clientWidth + 2) wrap.setAttribute('tabindex', '0');
+      else wrap.removeAttribute('tabindex');
+    });
+  };
+
+  syncScrollRegions();
+  window.addEventListener('resize', syncScrollRegions);
+  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(syncScrollRegions).catch(() => {});
+
+  /* ------------------------------------------------------------------------
+     Dashboard side links: tooltip + accessible name when the rail collapses
+     ------------------------------------------------------------------------ */
+  doc.querySelectorAll('.kh-app .side-link').forEach((link) => {
+    if (link.title || link.getAttribute('aria-label')) return;
+    const label = link.querySelector('.side-link__label');
+    const text = (label ? label.textContent : link.textContent).replace(/\s+/g, ' ').trim();
+    if (text) link.title = text;
+  });
+
+  /* ------------------------------------------------------------------------
      Dashboards: device preview, sidebar collapse, off-canvas menu, verification
      ------------------------------------------------------------------------ */
   function syncDashboardMenu(app) {
@@ -346,6 +376,7 @@
         deviceButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         app.classList.remove('is-menu-open');
         syncDashboardMenu(app);
+        syncScrollRegions();
       });
     });
 
@@ -359,6 +390,7 @@
         btn.title = label;
         app.classList.remove('is-menu-open');
         syncDashboardMenu(app);
+        syncScrollRegions();
       });
     });
 
@@ -467,6 +499,23 @@
       else showToast(message);
     }
   });
+
+  /* ------------------------------------------------------------------------
+     Guide-bar overflow hint (mobile horizontal scroll)
+     ------------------------------------------------------------------------ */
+  const barNav = doc.querySelector('.spec-bar__nav');
+  if (barNav) {
+    const syncBarNav = () => {
+      const hasOverflow = barNav.scrollWidth > barNav.clientWidth + 1;
+      const atEnd = !hasOverflow || barNav.scrollLeft + barNav.clientWidth >= barNav.scrollWidth - 2;
+      barNav.classList.toggle('has-overflow', hasOverflow);
+      barNav.classList.toggle('is-end', atEnd);
+    };
+    barNav.addEventListener('scroll', syncBarNav, { passive: true });
+    window.addEventListener('resize', syncBarNav);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(syncBarNav).catch(() => {});
+    syncBarNav();
+  }
 
   /* ------------------------------------------------------------------------
      Guide-bar scrollspy

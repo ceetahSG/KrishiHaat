@@ -139,10 +139,12 @@
 /* Text link with arrow */
 .text-link {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 0.35rem;
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--color-forest);
   border-bottom: 1px solid transparent;
   transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
@@ -202,7 +204,8 @@
 }
 .status--plain::before { display: none; }
 .status--lg { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
-.status--success, .status--open { --st-fg: var(--status-success-fg); --st-bg: var(--status-success-bg); --st-dot: var(--status-success-dot); }
+.status--success { --st-fg: var(--status-success-fg); --st-bg: var(--status-success-bg); --st-dot: var(--status-success-dot); }
+.status--open { --st-fg: var(--status-open-fg); --st-bg: var(--status-open-bg); --st-dot: var(--status-open-dot); }
 .status--info { --st-fg: var(--status-info-fg); --st-bg: var(--status-info-bg); --st-dot: var(--status-info-dot); }
 .status--warn { --st-fg: var(--status-warn-fg); --st-bg: var(--status-warn-bg); --st-dot: var(--status-warn-dot); }
 .status--refund { --st-fg: var(--status-refund-fg); --st-bg: var(--status-refund-bg); --st-dot: var(--status-refund-dot); }

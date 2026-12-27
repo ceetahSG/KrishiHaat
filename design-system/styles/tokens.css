@@ -34,6 +34,7 @@
   --color-mango-wash: #fbead1;    /* soft orange fill */
 
   --color-clay: #c4552d;          /* documented terracotta — fills, rules, large text */
+  --color-clay-deep: #b84c26;     /* clay fill under small light text (4.75:1 with rice) */
   --color-clay-ink: #8c3a1f;      /* terracotta text (7.1:1 on rice) */
   --color-clay-wash: #f6e2d8;     /* soft clay fill */
 

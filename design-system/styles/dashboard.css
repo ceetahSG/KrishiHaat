@@ -44,7 +44,7 @@
   text-overflow: ellipsis;
 }
 .browser__url .icon { width: 0.72rem; height: 0.72rem; flex: none; color: var(--status-success-fg); }
-.browser__tag { flex: none; color: var(--text-tertiary); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+.browser__tag { flex: none; color: var(--text-secondary); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
 .browser__stage { background: var(--color-husk); }
 .dash-viewport {
   container-type: inline-size;
@@ -200,10 +200,10 @@ button.side-link { width: 100%; text-align: left; }
 .kh-app.is-collapsed .kh-side__collapse .icon { transform: rotate(180deg); }
 .kh-app.is-collapsed .kh-side__brand .brand__text,
 .kh-app.is-collapsed .kh-side__context,
-.kh-app.is-collapsed .side-link__label,
 .kh-app.is-collapsed .side-link__badge,
 .kh-app.is-collapsed .side-note,
 .kh-app.is-collapsed .side-user__meta { display: none; }
+.kh-app.is-collapsed .side-link__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .kh-app.is-collapsed .side-link { justify-content: center; padding-inline: 0.5rem; }
 .kh-app.is-collapsed .side-link.is-active::after { display: none; }
 .kh-app.is-collapsed .side-user { justify-content: center; }
@@ -314,6 +314,7 @@ button.side-link { width: 100%; text-align: left; }
 .dash-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.85fr); gap: 0.9rem; align-items: start; }
 .dash-card { min-width: 0; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: 1rem; background: var(--color-cotton); }
 .dash-card__head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.95rem 1.05rem 0.65rem; }
+.dash-card__head > div { min-width: 0; }
 .dash-card__head--bordered { padding-bottom: 0.85rem; border-bottom: 1px solid var(--border-subtle); }
 .dash-card__title { font-family: var(--font-display); font-size: 1.2rem; font-weight: 570; line-height: 1.2; letter-spacing: -0.015em; color: var(--color-forest-deep); }
 .dash-card__sub { margin-top: 0.15rem; color: var(--text-tertiary); font-size: 0.7rem; line-height: 1.4; }
