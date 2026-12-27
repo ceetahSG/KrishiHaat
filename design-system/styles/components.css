@@ -434,6 +434,8 @@
   overflow: hidden;
 }
 .qty:focus-within { border-color: var(--color-forest); box-shadow: var(--focus-halo); }
+.qty.is-invalid { border-color: var(--status-danger-fg); }
+.qty.is-invalid:focus-within { border-color: var(--status-danger-fg); box-shadow: 0 0 0 4px rgba(155, 44, 37, 0.14); }
 .qty__btn {
   display: grid;
   place-items: center;
@@ -444,6 +446,8 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 .qty__btn:hover { background: var(--color-husk); }
+.qty__btn:disabled { opacity: 0.32; cursor: not-allowed; }
+.qty__btn:disabled:hover { background: transparent; }
 .qty__input {
   width: 3.25rem;
   height: 100%;
@@ -1207,7 +1211,9 @@
 .order-panel__price .price__amount { font-size: 2.45rem; }
 .order-panel__price .price__unit { font-size: 0.85rem; }
 .order-panel__min { margin-top: 0.3rem; color: var(--text-secondary); font-size: 0.78rem; }
-.order-panel__save { flex: none; }
+.order-panel__save { flex: none; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out); }
+.order-panel__save[aria-pressed="true"] { border-color: var(--color-clay); background: var(--color-clay-wash); color: var(--color-clay-ink); }
+.order-panel__save[aria-pressed="true"] .icon { fill: currentColor; }
 .order-panel__stock { margin-top: 1rem; padding: 0.85rem 0.9rem; border-radius: var(--radius-md); background: var(--color-husk); }
 .order-panel__stock .stock-line { margin-bottom: 0.45rem; }
 .order-panel__rows { display: grid; gap: 0.45rem; padding-block: 1rem; margin-top: 0.35rem; }

@@ -636,7 +636,7 @@
                       <a class="nav-dropdown__item" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg>Dashboard</a>
                       <a class="nav-dropdown__item" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>Profile</a>
                       <div class="nav-dropdown__sep"></div>
-                      <button class="nav-dropdown__item nav-dropdown__item--danger" type="button" data-demo-toast="Signed out."><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>Log out</button>
+                      <button class="nav-dropdown__item nav-dropdown__item--danger" type="button" data-logout-nav><svg class="icon" aria-hidden="true"><use href="#i-log-out"></use></svg>Log out</button>
                     </div>
                   </div>
                 </div>
@@ -1923,7 +1923,7 @@
                           <p class="page-head__sub">Every listing, operator and payment across KrishiHaat · Season 2026–27</p>
                         </div>
                         <div class="page-head__actions">
-                          <button class="btn btn--primary" type="button" data-demo-toast="Sylhet Hills Growers is the only pending operator application."><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Review queue <span class="side-link__badge" style="margin-left:.1rem">1</span></button>
+                          <button class="btn btn--primary" type="button" data-demo-toast="Sylhet Hills Growers is the only pending operator application."><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Review queue <span class="btn__count">1</span></button>
                           <button class="btn btn--outline" type="button" data-demo-toast="Reports export as CSV in the full product.">Export report</button>
                         </div>
                       </div>
@@ -2099,7 +2099,7 @@
                               </div>
                             </div>
                             <div class="dash-card__body">
-                              <div style="display:grid;gap:.5rem">
+                              <div class="ledger-list">
                                 <div class="leader-row"><span class="leader-row__label">Pending operator reviews</span><span class="leader-row__rule"></span><span class="leader-row__value">1</span></div>
                                 <div class="leader-row"><span class="leader-row__label">Open harvest batches</span><span class="leader-row__rule"></span><span class="leader-row__value">3</span></div>
                                 <div class="leader-row"><span class="leader-row__label">Orders awaiting dispatch</span><span class="leader-row__rule"></span><span class="leader-row__value">4</span></div>
@@ -2119,6 +2119,128 @@
           </div>
           <p class="spec-fig"><strong>Fig. 09</strong> Revenue bars are scaled to the highest category (Fruit = 100%, not 49.7%) so relative shape stays readable; exact values and shares sit in tabular figures on the right. On narrow frames the bar list, queue and ledger stack in a single column.</p>
         </article>
+      </div>
+    </section>
+
+    <!-- ============================== HANDOFF =============================== -->
+    <section class="spec-section spec-section--handoff" id="handoff" aria-labelledby="handoff-title">
+      <div class="container">
+        <header class="spec-intro reveal">
+          <div>
+            <p class="eyebrow">Handoff</p>
+            <h2 class="t-display-sm spec-intro__title" id="handoff-title">Build it once,<br><em class="em-italic">keep it honest.</em></h2>
+          </div>
+          <p class="spec-intro__lead">Everything here is plain HTML, CSS custom properties and a little vanilla JavaScript — no framework, no build step. Copy the token, base and component files into the client repo, map every badge through one <strong>StatusBadge</strong>, and follow the breakpoint table below. The full written specification lives in <strong>DESIGN_SYSTEM.md</strong>.</p>
+        </header>
+
+        <div class="handoff-grid">
+          <article class="handoff-card handoff-card--breakpoints reveal">
+            <div class="handoff-card__head">
+              <h3 class="handoff-card__title">Responsive breakpoints</h3>
+              <span class="handoff-card__tag">Mobile-first · 5 ranges</span>
+            </div>
+            <p class="handoff-card__lead">Public pages respond to the viewport; dashboards respond to their own container, so the same shell works full-page, in a split pane or in a preview frame. These are the ranges used across the stylesheets.</p>
+            <div class="table-wrap">
+              <table class="data-table bp-table">
+                <thead>
+                  <tr><th scope="col">Width</th><th scope="col">Range</th><th scope="col">Public pages</th><th scope="col">Dashboard shell</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Base</td><td>&lt; 520px</td>
+                    <td>1-column cards, 20px gutter, stacked checkout, hero visual under copy, footer single column at ≤520px.</td>
+                    <td>Off-canvas sidebar at ≤620px container; 2-up stat cards.</td>
+                  </tr>
+                  <tr>
+                    <td>Small</td><td>520–767px</td>
+                    <td>Navbar collapses to hamburger at ≤767px; batch cards remain 1-up; footer 2 columns from 521px.</td>
+                    <td>Off-canvas sheet; forms inside cards become single column at ≤540px; 1-up stat cards under 360px container.</td>
+                  </tr>
+                  <tr>
+                    <td>Medium</td><td>768–1023px</td>
+                    <td>Batch grid 2-up; hero and batch detail stack at ≤1023px; checkout stacks at ≤900px.</td>
+                    <td>Sidebar becomes a 70px icon rail at ≤960px container; dashboard content grid becomes one column.</td>
+                  </tr>
+                  <tr>
+                    <td>Large</td><td>1024–1279px</td>
+                    <td>Batch grid 3-up; detail page gains sticky order panel; checkout returns to 2 columns.</td>
+                    <td>Expanded 244px sidebar; 2-column dashboard grid; stat cards 4-up.</td>
+                  </tr>
+                  <tr>
+                    <td>Wide</td><td>≥ 1280px</td>
+                    <td>1248px container, 32px gutter, 24px card gap; display type reaches its 78px ceiling.</td>
+                    <td>Same shell at full width; optional collapsed rail persists per user.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="handoff-card__foot">Named dashboard breakpoints: container <code>dash</code> at 960px, 620px and 360px. Public breakpoints: 1120px, 1023px, 900px, 767px, 560px, 540px, 520px.</p>
+          </article>
+
+          <article class="handoff-card handoff-card--notes reveal">
+            <div class="handoff-card__head">
+              <h3 class="handoff-card__title">Implementation notes</h3>
+              <span class="handoff-card__tag">Non-negotiables</span>
+            </div>
+            <p class="handoff-card__lead">Six rules keep the product coherent once real data arrives.</p>
+            <ul class="handoff-note-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Colour only through tokens.</strong> Components never hard-code brand hexes; they consume <code>var(--color-*)</code> and status variables.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>One <code>StatusBadge</code>.</strong> Order, payment, batch and derived states map to the seven <code>.status--*</code> tones, always with a dot and label.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Reserve stock only after payment validation.</strong> Totals are recomputed server-side: <code>whole kg × price/kg + delivery</code>.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Money and weights are honest.</strong> Fraunces tabular figures for ৳, Inter tabular figures for kg; never round away a taka.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Imagery is 16:10 and local.</strong> Batch photos compress to WebP; hero portrait 4:5. Always ship descriptive <code>alt</code> text.</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span><strong>Motion is optional.</strong> One reveal and one 4px hover lift; <code>prefers-reduced-motion</code> removes both.</span></li>
+            </ul>
+          </article>
+
+          <article class="handoff-card reveal">
+            <div class="handoff-card__head">
+              <h3 class="handoff-card__title">Do &amp; don't</h3>
+              <span class="handoff-card__tag">Taste guardrails</span>
+            </div>
+            <div class="do-dont">
+              <div class="do-dont__col do-dont__col--do">
+                <h4><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>Do</h4>
+                <ul>
+                  <li>Lead every harvest with crop, district, grower and harvest date.</li>
+                  <li>Let cream paper and forest ink carry the page; use saffron once per view for the primary action.</li>
+                  <li>Keep the harvest docket and dotted leader rows as the recurring data motif.</li>
+                  <li>State the full landed total before checkout — produce plus flat delivery.</li>
+                  <li>Pair every status colour with a written label and a dot.</li>
+                </ul>
+              </div>
+              <div class="do-dont__col do-dont__col--dont">
+                <h4><svg class="icon" aria-hidden="true"><use href="#i-x-circle"></use></svg>Don't</h4>
+                <ul>
+                  <li>No burlap, wheat sheaves, tractor clip art or faux rubber stamps.</li>
+                  <li>No purple-blue SaaS gradients, glassmorphism or neon glows.</li>
+                  <li>No pill-shaped cards or everything-rounded bubbles; radius stays 10–28px.</li>
+                  <li>No looping carousels, parallax, bouncing icons or confetti.</li>
+                  <li>No white text on saffron or terracotta small copy — contrast fails AA.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="handoff-card__foot">If a screen starts to feel like a generic admin template, add one ledger element — a dotted leader, a harvest docket, a rule with a season numeral — not another colour.</p>
+          </article>
+
+          <article class="handoff-card reveal">
+            <div class="handoff-card__head">
+              <h3 class="handoff-card__title">Files &amp; asset credits</h3>
+              <span class="handoff-card__tag">Self-contained</span>
+            </div>
+            <ul class="file-map">
+              <li><code>styles/tokens.css</code><span>Colour, type, spacing, radius, shadow, motion and status variables.</span></li>
+              <li><code>styles/base.css</code><span>Local <code>@font-face</code>, reset, typographic scale, leader rows, reveal utilities.</span></li>
+              <li><code>styles/components.css</code><span>Shared public primitives: buttons, fields, badges, navbar, hero, cards, checkout, footer.</span></li>
+              <li><code>styles/dashboard.css</code><span>Browser frame, app shell, role dashboard parts and container-query behaviour.</span></li>
+              <li><code>styles/showcase.css</code><span>Specimen-book layout only — do not ship to the product.</span></li>
+              <li><code>scripts/app.js</code><span>Prototype interactions for this showcase (filters, calculator, toggles, toasts).</span></li>
+              <li><code>tokens.json</code><span>Machine-readable token export for design tools and future theming.</span></li>
+              <li><code>DESIGN_SYSTEM.md</code><span>Written specification at the repository root.</span></li>
+            </ul>
+            <p class="asset-credit"><strong>Typefaces:</strong> Fraunces, Inter and Hind Siliguri are self-hosted under the SIL Open Font License 1.1. <strong>Photography:</strong> licensed open imagery from Unsplash, Wikimedia Commons and Flickr, cropped to 16:10 WebP. Full source links and licences are listed in <code>design-system/README.md</code>; replace with KrishiHaat's own harvest photography before launch.</p>
+          </article>
+        </div>
       </div>
     </section>
   </main>
