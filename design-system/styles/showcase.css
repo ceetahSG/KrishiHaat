@@ -498,3 +498,15 @@ html.js .reveal.is-visible { opacity: 1; transform: none; }
   html.js .reveal { opacity: 1; transform: none; transition: none; }
   .spec-cover__title, .cover-docket, .toast { animation: none !important; }
 }
+
+/* ---------------------------- Dashboard chapters -------------------------- */
+.dash-chapter { margin-top: clamp(2.75rem, 5.5vw, 4.5rem); }
+.dash-chapter .chapter-head { margin-bottom: 1.05rem; }
+.dash-toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 1rem; }
+button.quick-link { width: 100%; text-align: left; cursor: pointer; }
+.dash-chapter .spec-fig { margin-top: 0.85rem; }
+@media (max-width: 560px) {
+  .dash-toolbar-group { width: 100%; justify-content: space-between; }
+  .device-toggle button { padding: 0.42rem 0.55rem; font-size: 0.72rem; }
+  .device-toggle button .icon { display: none; }
+}
