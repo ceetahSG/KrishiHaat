@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { test } from "node:test";
 import { MongoClient } from "mongodb";
+import mongoose from "mongoose";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { createApp } from "../src/app.js";
 import { createAuth, type AuthConfig } from "../src/modules/auth/auth.js";
@@ -58,10 +59,13 @@ test(
     const databaseName = `krishihaat_auth_test_${randomUUID().replaceAll("-", "")}`;
     let server: ReturnType<ReturnType<typeof createApp>["listen"]> | undefined;
     let connected = false;
+    let mongooseConnected = false;
 
     try {
       await client.connect();
       connected = true;
+      await mongoose.connect(mongoUri, { dbName: databaseName });
+      mongooseConnected = true;
       const port = await getAvailablePort();
       const baseUrl = `http://127.0.0.1:${port}`;
       const authConfig: AuthConfig = {
@@ -291,6 +295,28 @@ test(
         const user = await db.collection("users").findOne({ email: buyerEmail });
         assert.ok(user);
         assert.equal(payload.sub, user._id.toString());
+
+        const protectedProfile = await fetch(`${baseUrl}/api/users/me`, {
+          headers: { authorization: `Bearer ${token}` },
+        });
+        assert.equal(protectedProfile.status, 200);
+        const profile = (await protectedProfile.json()) as {
+          user: { _id: string; email: string; role: string };
+        };
+        assert.deepEqual(
+          {
+            id: profile.user._id,
+            email: profile.user.email,
+            role: profile.user.role,
+          },
+          { id: payload.sub, email: buyerEmail, role: "user" },
+        );
+
+        const forbiddenAdminRequest = await fetch(
+          `${baseUrl}/api/admin/batches`,
+          { headers: { authorization: `Bearer ${token}` } },
+        );
+        assert.equal(forbiddenAdminRequest.status, 403);
       });
     } finally {
       if (server?.listening) {
@@ -298,6 +324,9 @@ test(
         await new Promise<void>((resolve, reject) => {
           server?.close((error) => (error ? reject(error) : resolve()));
         });
+      }
+      if (mongooseConnected) {
+        await mongoose.disconnect();
       }
       if (connected) {
         await client.db(databaseName).dropDatabase();

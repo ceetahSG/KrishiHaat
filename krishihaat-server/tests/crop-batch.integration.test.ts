@@ -11,7 +11,7 @@ import {
   generateKeyPair,
   SignJWT,
 } from "jose";
-import type { Role } from "../src/lib/constants.js";
+import type { CropCategory, Role } from "../src/lib/constants.js";
 import { createErrorHandler, notFoundHandler } from "../src/middlewares/error-handler.js";
 import { Batch } from "../src/modules/batch/batch.model.js";
 import { Crop } from "../src/modules/crop/crop.model.js";
@@ -203,13 +203,17 @@ test(
 
       async function createCrop(
         name: string,
-        options: { isActive?: boolean; identity?: TestIdentity } = {},
+        options: {
+          category?: CropCategory;
+          isActive?: boolean;
+          identity?: TestIdentity;
+        } = {},
       ): Promise<{ _id: string; name: string; category: string; isActive: boolean }> {
         const response = await request("/crops", {
           identity: options.identity ?? identities.admin,
           body: {
             name,
-            category: "Fruit",
+            category: options.category ?? "Fruit",
             image: "https://images.example.test/crop.jpg",
             season: "May to July",
             description: "A locally grown seasonal crop.",
@@ -691,6 +695,148 @@ test(
           method: "DELETE",
         });
         assert.equal(unreferencedCropDelete.status, 200);
+      });
+
+      await t.test("public search, filters, sorting, and nine-item pagination use query parameters", async () => {
+        const vegetableCrop = await createCrop("Challenge Bitter Gourd", {
+          category: "Vegetable",
+        });
+        const titles: string[] = [];
+
+        for (let index = 0; index < 12; index += 1) {
+          const title = `Challenge batch lot ${String(index).padStart(2, "0")}`;
+          const response = await request("/batches", {
+            identity: identities.operatorA,
+            body: {
+              ...batchBody,
+              cropId: index === 11 ? vegetableCrop._id : crop._id,
+              title,
+              district: index < 3 ? "Bogura" : "Rajshahi",
+              harvestDate: futureDate(index + 3),
+              totalKg: 5,
+              minOrderKg: 1,
+              pricePerKg: 100 + index,
+            },
+          });
+          assert.equal(response.status, 201);
+          titles.push(
+            ((await response.json()) as { batch: { title: string } }).batch.title,
+          );
+        }
+
+        async function list(query: URLSearchParams) {
+          const response = await request(`/batches?${query}`);
+          assert.equal(response.status, 200);
+          return (await response.json()) as {
+            batches: Array<{ title: string; category: string; district: string }>;
+            total: number;
+            page: number;
+            limit: number;
+            totalPages: number;
+          };
+        }
+
+        const titleSearch = await list(
+          new URLSearchParams({ search: "batch lot 04" }),
+        );
+        assert.deepEqual(titleSearch.batches.map(({ title }) => title), [
+          titles[4],
+        ]);
+        const cropSearch = await list(
+          new URLSearchParams({ search: "bitter gourd" }),
+        );
+        assert.deepEqual(cropSearch.batches.map(({ title }) => title), [
+          titles[11],
+        ]);
+
+        const vegetableFilter = await list(
+          new URLSearchParams({ category: "Vegetable" }),
+        );
+        assert.deepEqual(
+          vegetableFilter.batches.map(({ category }) => category),
+          ["Vegetable"],
+        );
+        const districtFilter = await list(
+          new URLSearchParams({ search: "Challenge", district: "Bogura" }),
+        );
+        assert.deepEqual(
+          districtFilter.batches.map(({ district }) => district),
+          ["Bogura", "Bogura", "Bogura"],
+        );
+
+        const ascending = await list(
+          new URLSearchParams({ search: "Challenge", sort: "price-asc" }),
+        );
+        assert.deepEqual(
+          ascending.batches.map(({ title }) => title),
+          titles.slice(0, 9),
+        );
+        assert.deepEqual(
+          {
+            total: ascending.total,
+            page: ascending.page,
+            limit: ascending.limit,
+            totalPages: ascending.totalPages,
+          },
+          { total: 12, page: 1, limit: 9, totalPages: 2 },
+        );
+
+        const descending = await list(
+          new URLSearchParams({ search: "Challenge", sort: "price-desc" }),
+        );
+        assert.deepEqual(
+          descending.batches.map(({ title }) => title),
+          titles.slice().reverse().slice(0, 9),
+        );
+        const harvestDateAscending = await list(
+          new URLSearchParams({
+            search: "Challenge",
+            sort: "harvestDate-asc",
+          }),
+        );
+        assert.deepEqual(
+          harvestDateAscending.batches.map(({ title }) => title),
+          titles.slice(0, 9),
+        );
+
+        const secondPage = await list(
+          new URLSearchParams({ search: "Challenge", page: "2" }),
+        );
+        assert.deepEqual(
+          {
+            total: secondPage.total,
+            page: secondPage.page,
+            limit: secondPage.limit,
+            totalPages: secondPage.totalPages,
+          },
+          { total: 12, page: 2, limit: 9, totalPages: 2 },
+        );
+        assert.deepEqual(
+          secondPage.batches.map(({ title }) => title),
+          titles.slice(9),
+        );
+
+        const customLimit = await list(
+          new URLSearchParams({
+            search: "Challenge",
+            sort: "price-asc",
+            page: "2",
+            limit: "5",
+          }),
+        );
+        assert.deepEqual(
+          {
+            total: customLimit.total,
+            page: customLimit.page,
+            limit: customLimit.limit,
+            totalPages: customLimit.totalPages,
+          },
+          { total: 12, page: 2, limit: 5, totalPages: 3 },
+        );
+        assert.deepEqual(
+          customLimit.batches.map(({ title }) => title),
+          titles.slice(5, 10),
+        );
       });
     } finally {
       if (server?.listening) {
