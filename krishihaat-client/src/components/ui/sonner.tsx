@@ -1,49 +1,44 @@
-"use client"
+"use client";
 
-import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
+/**
+ * The Harvest Ledger is a light-only system, so the toaster is pinned to light
+ * tokens rather than coupled to next-themes. Styling lives in globals.css.
+ */
+function Toaster({ ...props }: ToasterProps) {
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme="light"
+      position="top-right"
+      closeButton
       className="toaster group"
-      icons={{
-        success: (
-          <CircleCheckIcon className="size-4" />
-        ),
-        info: (
-          <InfoIcon className="size-4" />
-        ),
-        warning: (
-          <TriangleAlertIcon className="size-4" />
-        ),
-        error: (
-          <OctagonXIcon className="size-4" />
-        ),
-        loading: (
-          <Loader2Icon className="size-4 animate-spin" />
-        ),
+      toastOptions={{
+        classNames: {
+          toast: "kh-toast",
+          title: "kh-toast__title",
+          description: "kh-toast__description",
+          actionButton: "kh-toast__action",
+          cancelButton: "kh-toast__cancel",
+          closeButton: "kh-toast__close",
+          success: "kh-toast--success",
+          error: "kh-toast--error",
+          warning: "kh-toast--warning",
+          info: "kh-toast--info",
+          loading: "kh-toast--loading",
+        },
       }}
       style={
         {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--normal-bg": "var(--color-forest-deep)",
+          "--normal-text": "var(--color-rice)",
+          "--normal-border": "rgba(250, 246, 238, 0.14)",
+          "--border-radius": "var(--radius-md)",
         } as React.CSSProperties
       }
-      toastOptions={{
-        classNames: {
-          toast: "cn-toast",
-        },
-      }}
       {...props}
     />
-  )
+  );
 }
 
-export { Toaster }
+export { Toaster };

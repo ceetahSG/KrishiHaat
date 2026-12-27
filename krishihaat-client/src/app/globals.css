@@ -1,132 +1,181 @@
+@layer theme, base, components, utilities;
+
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "../styles/tokens.css" layer(base);
+@import "../styles/base.css" layer(base);
+@import "../styles/components.css" layer(components);
+@import "../styles/dashboard.css" layer(components);
 
+/* The Harvest Ledger is a light-only system: scope Tailwind's dark variant to
+   an explicit class so it never activates from prefers-color-scheme. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-display: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype",
+    Georgia, serif;
+  --font-heading: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype",
+    Georgia, serif;
+  --font-bangla: var(--font-hind-siliguri), "Noto Sans Bengali", sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2.125rem;
+  --radius-4xl: 2.5rem;
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Font stacks resolve to the self-hosted next/font/local families. */
+  --font-display: var(--font-fraunces), "Iowan Old Style",
+    "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-bangla: var(--font-hind-siliguri), "Noto Sans Bengali", sans-serif;
 
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  /* shadcn/ui semantic variables mapped onto Harvest Ledger tokens. */
+  --background: var(--surface-canvas);
+  --foreground: var(--text-primary);
+  --card: var(--surface-raised);
+  --card-foreground: var(--text-primary);
+  --popover: var(--color-cotton);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--color-forest);
+  --primary-foreground: var(--color-rice);
+  --secondary: var(--color-husk);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--color-husk);
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--color-forest-wash);
+  --accent-foreground: var(--color-forest-deep);
+  --destructive: var(--status-danger-fg);
+  --destructive-foreground: #fffaf3;
+  --border: var(--border-subtle);
+  --input: var(--color-chaff);
+  --ring: var(--color-mango-ink);
+  --chart-1: var(--color-mango);
+  --chart-2: var(--color-forest-mid);
+  --chart-3: #5b8a6d;
+  --chart-4: var(--color-clay);
+  --chart-5: #3b7c8c;
+  --sidebar: var(--color-forest-deep);
+  --sidebar-foreground: var(--color-rice);
+  --sidebar-primary: var(--color-mango);
+  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-accent: rgba(250, 246, 238, 0.11);
+  --sidebar-accent-foreground: var(--color-rice);
+  --sidebar-border: rgba(250, 246, 238, 0.14);
+  --sidebar-ring: var(--color-mango-bright);
+  --radius: 0.75rem;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
-  button:not(:disabled), [role="button"]:not(:disabled) {
-    cursor: pointer;
-    }
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border-subtle);
+  }
+
   html {
-    @apply font-sans;
-    }
+    background: var(--surface-canvas);
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--color-mango);
+    color: var(--color-forest-deep);
+  }
+}
+
+/* Sonner toasts — themed to the forest ledger surface (light-only system). */
+.kh-toast {
+  border: 1px solid rgba(250, 246, 238, 0.14) !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--color-forest-deep) !important;
+  color: var(--color-rice) !important;
+  box-shadow: var(--shadow-float) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.8125rem !important;
+  line-height: 1.45 !important;
+}
+.kh-toast [data-title] {
+  font-weight: 650;
+  color: var(--color-rice);
+}
+.kh-toast [data-description] {
+  color: var(--text-on-dark-soft);
+}
+.kh-toast [data-button] {
+  border-radius: var(--radius-xs);
+  background: var(--color-mango);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+.kh-toast [data-cancel-button] {
+  border-radius: var(--radius-xs);
+  background: rgba(250, 246, 238, 0.12);
+  color: var(--color-rice);
+}
+.kh-toast [data-close-button] {
+  border-color: rgba(250, 246, 238, 0.2);
+  background: var(--color-forest-deep);
+  color: var(--color-rice);
+}
+.kh-toast--error [data-icon] {
+  color: #ffb4ab;
+}
+.kh-toast--success [data-icon] {
+  color: var(--color-mango-bright);
+}
+.kh-toast--warning [data-icon],
+.kh-toast--info [data-icon] {
+  color: var(--color-mango-bright);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-toast {
+    transition: none !important;
+  }
 }
