@@ -10,8 +10,10 @@ import {
   createOperatorBatchRouter,
 } from "../modules/batch/batch.routes.js";
 import { createAdminCropRouter, createCropRouter } from "../modules/crop/crop.routes.js";
+import { createOperatorDashboardRouter } from "../modules/dashboard/dashboard.routes.js";
 import { createOrderRouter } from "../modules/order/order.routes.js";
 import { createPaymentRouter } from "../modules/payment/payment.routes.js";
+import { createUserRouter } from "../modules/user/user.routes.js";
 import { createAiRouter } from "../modules/ai/ai.routes.js";
 import {
   createSslCommerzClient,
@@ -57,10 +59,12 @@ export function createApiRouter(
     sendSuccess(res, { status: "ok" });
   });
 
+  router.use("/users", createUserRouter(auth));
   router.use("/crops", createCropRouter(auth));
   router.use("/admin/crops", createAdminCropRouter(auth));
   router.use("/batches", createBatchRouter(auth));
   router.use("/operator/batches", createOperatorBatchRouter(auth));
+  router.use("/operator", createOperatorDashboardRouter(auth));
   router.use("/admin/batches", createAdminBatchRouter(auth));
   router.use("/orders", createOrderRouter(auth, paymentGateway));
   router.use(
