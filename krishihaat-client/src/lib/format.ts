@@ -254,6 +254,19 @@ export function resolvePostAuthPath(
   return target;
 }
 
+/**
+ * Absolute callback URL for OAuth (`callbackURL`) on the client origin after
+ * honouring a safe `redirect` target (or the role dashboard fallback).
+ */
+export function buildPostAuthCallbackUrl(
+  origin: string,
+  redirectParam: string | null | undefined,
+  role: string | null | undefined,
+): string {
+  const target = resolvePostAuthPath(redirectParam, role);
+  return new URL(target, origin).toString();
+}
+
 /** Today's Asia/Dhaka calendar date as `YYYY-MM-DD` for date inputs. */
 export function getDhakaTodayString(now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
