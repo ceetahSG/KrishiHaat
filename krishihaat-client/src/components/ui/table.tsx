@@ -1,18 +1,30 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { TableScroll } from "@/components/shared/TableScroll";
 
 export interface TableProps extends React.ComponentProps<"table"> {
   wrapperClassName?: string;
+  /** Accessible label used when the table wrapper overflows horizontally. */
+  wrapperLabel?: string;
 }
 
-function Table({ className, wrapperClassName, ...props }: TableProps) {
+function Table({
+  className,
+  wrapperClassName,
+  wrapperLabel,
+  ...props
+}: TableProps) {
   return (
-    <div
-      data-slot="table-container"
-      className={cn("table-wrap w-full", wrapperClassName)}
+    <TableScroll
+      label={wrapperLabel}
+      className={cn("w-full", wrapperClassName)}
     >
-      <table data-slot="table" className={cn("data-table", className)} {...props} />
-    </div>
+      <table
+        data-slot="table"
+        className={cn("data-table", className)}
+        {...props}
+      />
+    </TableScroll>
   );
 }
 
@@ -28,7 +40,10 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t border-border bg-harvest-husk/50 font-medium", className)}
+      className={cn(
+        "border-t border-border bg-harvest-husk/50 font-medium",
+        className,
+      )}
       {...props}
     />
   );
@@ -39,14 +54,19 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
 }
 
 function TableHead({ className, ...props }: React.ComponentProps<"th">) {
-  return <th data-slot="table-head" scope="col" className={className} {...props} />;
+  return (
+    <th data-slot="table-head" scope="col" className={className} {...props} />
+  );
 }
 
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return <td data-slot="table-cell" className={className} {...props} />;
 }
 
-function TableCaption({ className, ...props }: React.ComponentProps<"caption">) {
+function TableCaption({
+  className,
+  ...props
+}: React.ComponentProps<"caption">) {
   return (
     <caption
       data-slot="table-caption"

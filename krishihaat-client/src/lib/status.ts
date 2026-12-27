@@ -87,7 +87,7 @@ export function getBatchStatusBadge(status: BatchStatus): StatusPresentation {
   return BATCH_STATUS_BADGES[status] ?? { label: status, tone: "neutral" };
 }
 
-type BatchBadgeSource = Pick<
+export type BatchBadgeSource = Pick<
   BatchView,
   "status" | "orderable" | "soldOut" | "harvestDate" | "orderClosedReason"
 >;
