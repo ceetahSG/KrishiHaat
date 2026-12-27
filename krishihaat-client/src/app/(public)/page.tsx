@@ -8,9 +8,9 @@ export default function HomePage() {
         Pre-order this season&apos;s harvest, straight from the farmer.
       </h1>
       <p className="t-lead t-muted mt-4 max-w-xl">
-        The KrishiHaat client foundation is in place: Harvest Ledger theme,
-        public and dashboard shells, shared components and route protection.
-        Harvest pages are next.
+        Reserve your share of a grower&apos;s crop in kilograms before harvest
+        day, then pay securely through SSLCommerz when your pre-order is
+        confirmed.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className="btn btn--primary" href="/batches">
