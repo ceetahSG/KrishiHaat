@@ -77,6 +77,8 @@ export interface BrandProps {
   href?: string;
   /** Light-on-forest lockup for footer, sidebar and dark bands. */
   light?: boolean;
+  /** Accessible name when the wordmark may be visually hidden (icon rail). */
+  ariaLabel?: string;
   className?: string;
 }
 
@@ -84,10 +86,16 @@ export interface BrandProps {
  * Shared KrishiHaat lockup: mark + Latin wordmark + Bangla signature.
  * The visible text is the accessible name; the SVG is decorative.
  */
-export function Brand({ href = "/", light = false, className }: BrandProps) {
+export function Brand({
+  href = "/",
+  light = false,
+  ariaLabel,
+  className,
+}: BrandProps) {
   return (
     <Link
       href={href}
+      aria-label={ariaLabel}
       className={cn("brand", light && "brand--light", className)}
     >
       <BrandMark inverse={light} />
