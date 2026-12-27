@@ -171,6 +171,7 @@
   white-space: nowrap;
   transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
+button.side-link { width: 100%; text-align: left; }
 .side-link:hover { background: rgba(250, 246, 238, 0.07); color: var(--color-rice); }
 .side-link .icon { width: 1.05rem; height: 1.05rem; flex: none; }
 .side-link.is-active { background: rgba(250, 246, 238, 0.11); color: var(--color-rice); font-weight: 600; }

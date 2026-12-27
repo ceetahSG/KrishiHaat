@@ -510,3 +510,6 @@ button.quick-link { width: 100%; text-align: left; cursor: pointer; }
   .device-toggle button { padding: 0.42rem 0.55rem; font-size: 0.72rem; }
   .device-toggle button .icon { display: none; }
 }
+.dash-stack { display: grid; gap: 0.9rem; min-width: 0; align-content: start; }
+.stat-card__unit { margin-left: 0.18em; font-family: var(--font-sans); font-size: 0.5em; font-weight: 600; letter-spacing: 0; color: var(--text-secondary); }
+.ledger-list { display: grid; gap: 0.5rem; }

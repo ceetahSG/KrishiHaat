@@ -57,6 +57,7 @@
       <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
       <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
       <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="m8 11 7-4M8 13l7 4"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.2s-7.2-4.5-7.2-9.7A4.1 4.1 0 0 1 12 7.9a4.1 4.1 0 0 1 7.2 2.6c0 5.2-7.2 9.7-7.2 9.7Z"/></symbol>
       <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/><path d="M19 16.5v4M17 18.5h4"/></symbol>
       <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.5 4.2 5.5 4.2 9s-1.4 6.5-4.2 9c-2.8-2.5-4.2-5.5-4.2-9S9.2 5.5 12 3Z"/></symbol>
       <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol>
@@ -922,7 +923,1204 @@
       </div>
     </section>
 
-    <!-- SECTIONS -->
+    <!-- =========================== 04 BATCH DETAILS ========================= -->
+    <section class="spec-chapter spec-chapter--tint" id="ch-04" aria-labelledby="ch04-title">
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">04<small>DETAIL</small></div>
+          <div>
+            <p class="eyebrow">Harvest Batches · /batches/[id]</p>
+            <h2 class="chapter-head__title" id="ch04-title">Batch details</h2>
+          </div>
+          <p class="chapter-head__note">The full ledger entry: one large photograph, four facts on the rule, the grower's story, and a sticky pre-order panel that states price, stock and dates before asking for anything. <strong>One panel, every role:</strong> buyers see Pre-order Now; operators and admins see “Only buyers can place orders.”; closed states disable the button with the reason.</p>
+        </header>
+
+        <div class="specimen specimen--paper reveal">
+          <div class="detail-page">
+            <div class="container">
+              <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a href="#ch-03">Harvests</a><span class="breadcrumb__sep">/</span>
+                <a href="#ch-03">Fruit</a><span class="breadcrumb__sep">/</span>
+                <span aria-current="page">Himsagar Mango</span>
+              </nav>
+
+              <div class="detail-grid">
+                <div class="detail-main">
+                  <figure class="detail-hero">
+                    <img src="assets/images/batch-mango.webp" alt="Ripe yellow-green Himsagar mangoes piled in a green woven basket" width="1200" height="750">
+                    <figcaption class="detail-hero__stamp"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>Picked before dawn · 10 Jun 2027</figcaption>
+                  </figure>
+
+                  <div class="detail-head">
+                    <div class="detail-head__meta">
+                      <span class="status status--success">Booking open</span>
+                      <span class="meta-text">Fruit</span><span class="dot"></span>
+                      <span class="meta-text">Batch № 014</span><span class="dot"></span>
+                      <span class="meta-text">80 kg reserved by 7 households</span>
+                    </div>
+                    <h1>Himsagar Mango</h1>
+                    <div class="detail-head__origin">
+                      <span><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Rajshahi</span>
+                      <span><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg>Barind Mango Growers</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-facts">
+                    <div class="fact">
+                      <span class="fact__label"><svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>Harvest window</span>
+                      <span class="fact__value">10 Jun 2027</span>
+                      <span class="fact__sub">One morning pick</span>
+                    </div>
+                    <div class="fact">
+                      <span class="fact__label"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg>Minimum order</span>
+                      <span class="fact__value">5 kg</span>
+                      <span class="fact__sub">Whole kilograms only</span>
+                    </div>
+                    <div class="fact">
+                      <span class="fact__label"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>Delivery charge</span>
+                      <span class="fact__value">৳60 flat</span>
+                      <span class="fact__sub">Added once at checkout</span>
+                    </div>
+                    <div class="fact">
+                      <span class="fact__label"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>Available</span>
+                      <span class="fact__value">420 kg</span>
+                      <span class="fact__sub">of 500 kg total</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-body">
+                    <div class="detail-story">
+                      <h2>About this harvest</h2>
+                      <p>Grown in the red-earth orchards of the Barind tract, these Himsagar mangoes stay on the tree until the shoulder turns gold and the air around them turns sweet. Growers pick before dawn, grade by hand, and pack into ventilated crates the same morning.</p>
+                      <p>Because the harvest is booked in advance, nothing is picked on speculation. Your kilograms are set aside from the day's picking and dispatched within three days of harvest.</p>
+                    </div>
+
+                    <blockquote class="field-note">
+                      “Himsagar is ready when the smell turns sweet. We pick at first light so the fruit reaches you with the bloom still on its skin.”
+                      <footer>— Md. Rafiqul Islam, Barind Mango Growers</footer>
+                    </blockquote>
+
+                    <div class="detail-grower">
+                      <span class="avatar avatar--xl avatar--mango" aria-hidden="true">BM</span>
+                      <div class="detail-grower__body">
+                        <div class="detail-grower__name">Barind Mango Growers</div>
+                        <div class="detail-grower__meta">Rajshahi · Mango, lychee and mustard · 7 open batches this season</div>
+                      </div>
+                      <span class="status status--success status--plain">Verified grower</span>
+                    </div>
+                  </div>
+                </div>
+
+                <aside class="order-panel" aria-label="Pre-order panel">
+                  <div class="order-panel__top">
+                    <div>
+                      <div class="order-panel__label">Reserve from this harvest</div>
+                      <div class="order-panel__price">
+                        <span class="price__amount"><span class="currency">৳</span>120</span>
+                        <span class="price__unit">/ kg</span>
+                      </div>
+                      <p class="order-panel__min">Minimum order · 5 kg</p>
+                    </div>
+                    <button class="icon-btn icon-btn--bordered order-panel__save" type="button" aria-label="Save this harvest" aria-pressed="false" data-save-toggle>
+                      <svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>
+                    </button>
+                  </div>
+
+                  <div class="order-panel__stock">
+                    <div class="stock-line"><span><strong>420 kg</strong> left of 500 kg</span><span>84%</span></div>
+                    <div class="progress" role="img" aria-label="84 percent of this batch is still available"><span class="progress__bar" style="--value:84%"></span></div>
+                  </div>
+
+                  <div class="order-panel__rows">
+                    <div class="leader-row"><span class="leader-row__label">Harvest day</span><span class="leader-row__rule"></span><span class="leader-row__value">10 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Dispatch window</span><span class="leader-row__rule"></span><span class="leader-row__value">11–13 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Delivery charge</span><span class="leader-row__rule"></span><span class="leader-row__value">৳60 flat</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Payment</span><span class="leader-row__rule"></span><span class="leader-row__value">SSLCommerz</span></div>
+                  </div>
+
+                  <div class="order-panel__cta">
+                    <a class="btn btn--primary btn--lg btn--block" href="#ch-05">Pre-order Now <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                    <p class="order-panel__buyer"><span class="avatar" aria-hidden="true">RU</span>Buying as Rahim Uddin · phone and address are editable at checkout.</p>
+                  </div>
+                  <p class="order-panel__fine">Logged out? You'll sign in first and come straight back here. Only buyer accounts can place orders.</p>
+
+                  <ul class="order-panel__trust">
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Stock is reserved once SSLCommerz validates your payment.</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg>One flat delivery charge — ৳60 for this batch.</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg>Packed on picking day; track order and payment status in your dashboard.</li>
+                  </ul>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="spec-fig"><strong>Fig. 04</strong> The aside is sticky on desktop (1024px+) and flows below the story on smaller screens. Toggle the heart to see the saved state.</p>
+      </div>
+    </section>
+
+    <!-- ========================== 05 PRE-ORDER FORM ========================= -->
+    <section class="spec-chapter" id="ch-05" aria-labelledby="ch05-title">
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">05<small>CHECKOUT</small></div>
+          <div>
+            <p class="eyebrow">Pre-order · Buyer checkout</p>
+            <h2 class="chapter-head__title" id="ch05-title">Pre-order form</h2>
+          </div>
+          <p class="chapter-head__note">The order form lives inline or in a dialog; here it runs as a two-column checkout with a live paperless summary. Every figure comes from the batch: <strong>kg × price per kg + delivery charge = total</strong>. <strong>Try it:</strong> change the quantity to see validation and totals update.</p>
+        </header>
+
+        <div class="specimen specimen--husk reveal">
+          <div class="preorder">
+            <div class="preorder__grid">
+              <form class="form-card" id="preorder-form" aria-label="Pre-order Himsagar Mango">
+                <div class="form-product">
+                  <img src="assets/images/batch-mango.webp" alt="Himsagar mangoes in a basket" width="1200" height="750">
+                  <div class="form-product__body">
+                    <div class="form-product__name">Himsagar Mango</div>
+                    <div class="form-product__meta">Barind Mango Growers · Rajshahi · Harvest 10 Jun 2027</div>
+                  </div>
+                  <a class="text-link form-product__back" href="#ch-04">Details</a>
+                </div>
+
+                <section class="form-step" aria-labelledby="step-basket">
+                  <div class="form-step__head">
+                    <span class="form-step__no">1</span>
+                    <h3 class="form-step__title" id="step-basket">Build your basket</h3>
+                    <span class="form-step__hint">৳120 / kg · min. 5 kg</span>
+                  </div>
+                  <div class="qty-row">
+                    <div class="field">
+                      <label class="field__label" for="pre-qty">Quantity in kilograms</label>
+                      <div class="qty">
+                        <button class="qty__btn" type="button" data-qty-step="-1" aria-label="Decrease quantity by one kilogram"><svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg></button>
+                        <input class="qty__input" id="pre-qty" name="quantity" type="number" inputmode="numeric" min="5" max="420" step="1" value="10" aria-describedby="qty-msg">
+                        <span class="qty__unit" aria-hidden="true">kg</span>
+                        <button class="qty__btn" type="button" data-qty-step="1" aria-label="Increase quantity by one kilogram"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></button>
+                      </div>
+                      <p class="qty-meta" id="qty-msg" aria-live="polite">Whole kilograms, 5 to 420 kg.</p>
+                    </div>
+                    <div class="field">
+                      <span class="field__label" id="qty-preset-label">Quick pick</span>
+                      <div class="qty-presets" role="group" aria-labelledby="qty-preset-label">
+                        <button class="qty-preset" type="button" data-qty-preset="5" aria-pressed="false">5 kg</button>
+                        <button class="qty-preset is-active" type="button" data-qty-preset="10" aria-pressed="true">10 kg</button>
+                        <button class="qty-preset" type="button" data-qty-preset="20" aria-pressed="false">20 kg</button>
+                        <button class="qty-preset" type="button" data-qty-preset="50" aria-pressed="false">50 kg</button>
+                      </div>
+                      <p class="field__hint">5 kg makes about 25–30 glasses of mango lassi. Sharing a crate? Choose 20 kg or more.</p>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="form-step" aria-labelledby="step-delivery">
+                  <div class="form-step__head">
+                    <span class="form-step__no">2</span>
+                    <h3 class="form-step__title" id="step-delivery">Delivery details</h3>
+                    <span class="form-step__hint">Prefilled from your profile</span>
+                  </div>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label class="field__label" for="pre-name">Full name</label>
+                      <input class="input" id="pre-name" name="name" type="text" value="Rahim Uddin" autocomplete="name" required>
+                    </div>
+                    <div class="field">
+                      <label class="field__label" for="pre-email">Email <span class="field__optional">from session</span></label>
+                      <input class="input" id="pre-email" name="email" type="email" value="rahim@example.com" readonly>
+                    </div>
+                    <div class="field">
+                      <label class="field__label" for="pre-phone">Phone</label>
+                      <input class="input" id="pre-phone" name="phone" type="tel" value="01712-345678" autocomplete="tel" required>
+                    </div>
+                    <div class="field">
+                      <label class="field__label" for="pre-district">Delivery district</label>
+                      <div class="select-wrap">
+                        <select class="select" id="pre-district" name="district" required>
+                          <option selected>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option><option>Sylhet</option><option>Rangpur</option><option>Barishal</option><option>Mymensingh</option>
+                        </select>
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                      </div>
+                    </div>
+                    <div class="field field--full">
+                      <label class="field__label" for="pre-address">Delivery address</label>
+                      <textarea class="textarea" id="pre-address" name="address" rows="2" autocomplete="street-address" required>House 14, Road 7, Dhanmondi, Dhaka 1209</textarea>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="form-step" aria-labelledby="step-payment">
+                  <div class="form-step__head">
+                    <span class="form-step__no">3</span>
+                    <h3 class="form-step__title" id="step-payment">Payment</h3>
+                    <span class="form-step__hint">Redirects to SSLCommerz</span>
+                  </div>
+                  <label class="choice form-choice">
+                    <input type="radio" name="payment" value="sslcommerz" checked>
+                    <span class="choice__body">
+                      <span class="choice__title">Pay securely with SSLCommerz <span class="tag">Recommended</span></span>
+                      <span class="choice__desc">After you continue, SSLCommerz validates the payment first. Only then is your stock reserved and your order confirmed.</span>
+                      <span class="paymarks" aria-label="Supported payment methods"><span class="paymark">bKash</span><span class="paymark">Nagad</span><span class="paymark">Rocket</span><span class="paymark">VISA</span><span class="paymark">Mastercard</span><span class="paymark">Internet banking</span></span>
+                    </span>
+                  </label>
+                  <label class="check form-terms">
+                    <input type="checkbox" name="terms" checked required>
+                    <span>I understand this is a pre-order for an upcoming harvest, delivered after 10 Jun 2027. I agree to the <a href="#handoff">pre-order terms</a>.</span>
+                  </label>
+                </section>
+
+                <div class="form-submit">
+                  <button class="btn btn--primary btn--lg" id="pre-submit" type="submit">Continue to secure payment <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                  <p class="form-submit__note">No card details ever touch KrishiHaat. The server recomputes kg × price + delivery before opening checkout.</p>
+                </div>
+              </form>
+
+              <aside class="summary-card" aria-label="Live order summary" data-price="120" data-delivery="60" data-min="5" data-available="420">
+                <div class="summary-card__head">
+                  <h3 class="summary-card__title">Order summary</h3>
+                  <span class="summary-card__no">Draft · № 014</span>
+                </div>
+                <div class="summary-card__product">
+                  <img src="assets/images/batch-mango.webp" alt="" width="1200" height="750">
+                  <div><strong>Himsagar Mango</strong><span>Barind Mango Growers · Rajshahi</span></div>
+                </div>
+                <div class="summary-card__rows">
+                  <div class="leader-row leader-row--dark"><span class="leader-row__label">Himsagar Mango</span><span class="leader-row__rule"></span><span class="leader-row__value"><span data-summary="qty">10</span> kg</span></div>
+                  <div class="leader-row leader-row--dark"><span class="leader-row__label">Weight subtotal</span><span class="leader-row__rule"></span><span class="leader-row__value" data-summary="subtotal">৳1,200</span></div>
+                  <div class="leader-row leader-row--dark"><span class="leader-row__label">Delivery (flat)</span><span class="leader-row__rule"></span><span class="leader-row__value" data-summary="delivery">৳60</span></div>
+                </div>
+                <div class="summary-card__total">
+                  <span>Total payable</span>
+                  <span class="price__amount"><span class="currency">৳</span><span data-summary="total">1,260</span></span>
+                </div>
+                <p class="summary-card__note"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Harvest 10 Jun 2027. Stock is reserved only after SSLCommerz validates your payment.</p>
+                <div class="summary-card__steps" aria-hidden="true">
+                  <span><svg class="icon"><use href="#i-leaf"></use></svg>Harvest</span><i class="sep"></i>
+                  <span><svg class="icon"><use href="#i-card"></use></svg>Pay</span><i class="sep"></i>
+                  <span><svg class="icon"><use href="#i-truck"></use></svg>Delivered</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+        <p class="spec-fig"><strong>Fig. 05</strong> Quantity accepts whole kilograms from 5 to 420. Out-of-range values flip the hint to a danger message, disable submission and keep the last valid total; submitting this prototype shows a toast instead of starting a payment.</p>
+      </div>
+    </section>
+
+    <!-- ============================== 06 FOOTER ============================= -->
+    <section class="spec-chapter spec-chapter--flush-top" id="ch-06" aria-labelledby="ch06-title">
+      <div class="container">
+        <header class="chapter-head reveal">
+          <div class="chapter-head__no">06<small>FOOT</small></div>
+          <div>
+            <p class="eyebrow">Every public page</p>
+            <h2 class="chapter-head__title" id="ch06-title">Footer</h2>
+          </div>
+          <p class="chapter-head__note">A deep-forest close with the same ruled-paper motif as the hero. Four columns — brand, quick links, the six crop categories and real contact lines — then a thin legal rule. Saffron is reserved for column titles and hover cues.</p>
+        </header>
+
+        <div class="specimen specimen--flush reveal">
+          <footer class="kh-footer">
+            <div class="container">
+              <div class="kh-footer__grid">
+                <div class="kh-footer__brand">
+                  <a class="brand brand--light" href="#top" aria-label="KrishiHaat home">
+                    <svg class="brand__mark" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+                    <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                  </a>
+                  <p class="kh-footer__tagline">Farm-fresh harvests, reserved before they leave the field.</p>
+                  <div class="kh-footer__socials">
+                    <a href="#ch-06" aria-label="KrishiHaat on X (Twitter)"><svg class="icon" aria-hidden="true"><use href="#i-x-social"></use></svg></a>
+                    <a href="#ch-06" aria-label="KrishiHaat on Facebook"><svg class="icon" aria-hidden="true"><use href="#i-facebook"></use></svg></a>
+                    <a href="#ch-06" aria-label="KrishiHaat on Instagram"><svg class="icon" aria-hidden="true"><use href="#i-instagram"></use></svg></a>
+                  </div>
+                </div>
+
+                <nav class="footer-col" aria-label="Quick links">
+                  <h3 class="footer-col__title">Explore</h3>
+                  <ul>
+                    <li><a href="#public">Home</a></li>
+                    <li><a href="#ch-03">Harvest Batches</a></li>
+                    <li><a href="#ch-05">AI Harvest Assistant</a></li>
+                    <li><a href="#handoff">About KrishiHaat</a></li>
+                  </ul>
+                </nav>
+
+                <nav class="footer-col" aria-label="Crop categories">
+                  <h3 class="footer-col__title">Crop categories</h3>
+                  <ul>
+                    <li><a href="#ch-03">Fruit</a></li>
+                    <li><a href="#ch-03">Vegetable</a></li>
+                    <li><a href="#ch-03">Rice &amp; Grain</a></li>
+                    <li><a href="#ch-03">Fish</a></li>
+                    <li><a href="#ch-03">Honey &amp; Dairy</a></li>
+                    <li><a href="#ch-03">Spice</a></li>
+                  </ul>
+                </nav>
+
+                <div class="footer-col">
+                  <h3 class="footer-col__title">Talk to us</h3>
+                  <ul class="footer-contact">
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-mail"></use></svg><a href="mailto:hello@krishihaat.com.bd">hello@krishihaat.com.bd</a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg><a href="tel:+8801712345678">+880 1712-345678</a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>House 12, Road 5, Dhanmondi,<br>Dhaka 1205, Bangladesh</span></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><span>Saturday–Thursday · 9am–6pm</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="kh-footer__bottom">
+                <span>© 2026 KrishiHaat. All rights reserved. Grown in Bangladesh, booked in Bangladesh.</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Secure payments validated by SSLCommerz</span>
+              </div>
+            </div>
+          </footer>
+        </div>
+        <p class="spec-fig"><strong>Fig. 06</strong> Columns collapse 4 → 2 → 1. The X mark uses the current logo path; links carry a saffron underline on hover so the deep green never relies on colour alone.</p>
+      </div>
+    </section>
+
+    <!-- ============================== DASHBOARDS ============================= -->
+    <section class="spec-section spec-section--dash" id="dashboards" aria-labelledby="dashboards-title">
+      <div class="container">
+        <header class="spec-intro reveal">
+          <div>
+            <p class="eyebrow">Role dashboards · 07–09</p>
+            <h2 class="t-display-sm spec-intro__title" id="dashboards-title">One shell,<br><em class="em-italic">three working ledgers.</em></h2>
+          </div>
+          <div>
+            <p class="spec-intro__lead">Every signed-in role shares the same forest sidebar, paper topbar and card grammar — only the navigation, headline figures and actions change. Each specimen below is live: <strong>switch the preview width</strong> to test the container-query layout, <strong>collapse the sidebar</strong>, or open the off-canvas sheet on mobile.</p>
+            <div class="dash-intro__notes">
+              <span class="spec-pill"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Container queries, not media queries</span>
+              <span class="spec-pill"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>15.25rem sidebar</span>
+              <span class="spec-pill"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Role-aware navigation</span>
+            </div>
+          </div>
+        </header>
+        <ol class="role-strip reveal">
+          <li class="role-item"><span class="role-item__num">07</span><div><strong>Buyer</strong><span>“User” in the account menu. Tracks pre-orders, harvest dates and payments.</span></div></li>
+          <li class="role-item"><span class="role-item__num">08</span><div><strong>Operator</strong><span>Verified growers manage batches, stock and incoming pre-orders.</span></div></li>
+          <li class="role-item"><span class="role-item__num">09</span><div><strong>Admin</strong><span>Oversees users, operator verification, batch supply and revenue.</span></div></li>
+        </ol>
+
+        <!-- =========================== 07 USER DASHBOARD ======================== -->
+        <article class="dash-chapter" id="dash-user" data-dashboard aria-labelledby="ch07-title">
+          <header class="chapter-head reveal">
+            <div class="chapter-head__no">07<small>BUYER</small></div>
+            <div>
+              <p class="eyebrow">Signed in as User · /dashboard</p>
+              <h2 class="chapter-head__title" id="ch07-title">User dashboard</h2>
+            </div>
+            <p class="chapter-head__note">A buyer opens the dashboard to answer three questions: what is coming, when will it be picked, and what have I paid? The next-harvest card stays dark so upcoming dates stand out; the ledger table below keeps history quiet. <strong>Try it:</strong> switch preview width or collapse the sidebar with the button beside the logo.</p>
+          </header>
+
+          <div class="specimen-toolbar reveal">
+            <span class="specimen-toolbar__caption"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Preview width</span>
+            <div class="dash-toolbar-group">
+              <div class="device-toggle" role="group" aria-label="Preview width for user dashboard" data-device-toggle>
+                <button type="button" data-set-device="desktop" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Desktop</button>
+                <button type="button" data-set-device="tablet" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tablet"></use></svg>Tablet</button>
+                <button type="button" data-set-device="mobile" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mobile"></use></svg>Mobile</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser reveal">
+            <div class="browser__bar">
+              <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__url"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>krishihaat.com/dashboard</span>
+              <span class="browser__tag">Buyer · User</span>
+            </div>
+            <div class="browser__stage">
+              <div class="dash-viewport" data-device="desktop">
+                <div class="kh-app" id="user-app" data-verified="true">
+                  <button class="dash-scrim" type="button" aria-label="Close dashboard menu" data-dashboard-close-scrim tabindex="-1"></button>
+                  <aside class="kh-side" aria-label="Buyer navigation">
+                    <div class="kh-side__brand">
+                      <a class="brand brand--light" href="#public" aria-label="KrishiHaat home">
+                        <svg class="brand__mark" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+                        <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                      </a>
+                      <button class="kh-side__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-collapse title="Collapse sidebar">
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                      </button>
+                    </div>
+                    <div class="kh-side__context">
+                      <span class="avatar avatar--mango" aria-hidden="true">RU</span>
+                      <div class="kh-side__context-text">
+                        <strong>Buyer workspace</strong>
+                        <span>Season 2026–27</span>
+                        <span class="dash-role-tag">Buyer</span>
+                      </div>
+                    </div>
+                    <nav class="kh-side__nav" aria-label="Buyer dashboard">
+                      <a class="side-link is-active" href="#dash-user" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg><span class="side-link__label">Overview</span></a>
+                      <a class="side-link" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg><span class="side-link__label">My orders</span><span class="side-link__badge">8</span></a>
+                      <a class="side-link" href="#ch-03"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg><span class="side-link__label">Saved harvests</span></a>
+                      <a class="side-link" href="#dash-user"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg><span class="side-link__label">Profile</span></a>
+                    </nav>
+                    <div class="kh-side__foot">
+                      <div class="side-note">
+                        <div class="side-note__title">Harvest reminder</div>
+                        <p>Your next pick is Sundarbans Mustard Honey on 18 Jan 2027 — 22 days away.</p>
+                        <a href="#ch-03">Browse open harvests <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                      </div>
+                      <div class="side-user">
+                        <span class="avatar" aria-hidden="true">RU</span>
+                        <div class="side-user__meta"><strong>Rahim Uddin</strong><span>rahim@example.com</span></div>
+                      </div>
+                    </div>
+                  </aside>
+
+                  <div class="kh-main">
+                    <header class="kh-topbar">
+                      <button class="icon-btn kh-topbar__menu" type="button" aria-label="Open dashboard menu" aria-expanded="false" aria-controls="user-side" data-dashboard-menu><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+                      <div class="kh-topbar__heading">
+                        <span class="kh-topbar__eyebrow">Buyer dashboard</span>
+                        <span class="kh-topbar__title">Overview</span>
+                      </div>
+                      <span class="kh-topbar__spacer"></span>
+                      <a class="top-home" href="#public"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span>Public site</span></a>
+                      <button class="icon-btn kh-topbar__bell" type="button" aria-label="Notifications" data-demo-toast="You're all caught up on harvest updates."><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></button>
+                      <div class="kh-topbar__user">
+                        <span class="avatar" aria-hidden="true">RU</span>
+                        <div class="kh-topbar__user-meta"><strong>Rahim Uddin</strong><span>Buyer</span></div>
+                      </div>
+                    </header>
+
+                    <div class="kh-content">
+                      <div class="page-head">
+                        <div>
+                          <h1 class="page-head__title">Assalamu alaikum, Rahim</h1>
+                          <p class="page-head__sub">Your harvest ledger at a glance · <span class="bangla">স্বাগতম</span> to the 2026–27 season.</p>
+                        </div>
+                        <div class="page-head__actions">
+                          <a class="btn btn--primary" href="#ch-03"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg>Browse harvests</a>
+                          <button class="btn btn--outline" type="button" data-demo-toast="Showing all 8 orders in the full product.">View all orders</button>
+                        </div>
+                      </div>
+
+                      <div class="stat-grid">
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Total orders</span><span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg></span></div>
+                          <div class="stat-card__value">8</div>
+                          <div class="stat-card__meta"><strong>2 active</strong> · 6 completed</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Active pre-orders</span><span class="stat-card__icon stat-card__icon--info"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg></span></div>
+                          <div class="stat-card__value">2</div>
+                          <div class="stat-card__meta">Next pick 18 Jan 2027</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Reserved this season</span><span class="stat-card__icon stat-card__icon--mango"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg></span></div>
+                          <div class="stat-card__value">42<span class="stat-card__unit">kg</span></div>
+                          <div class="stat-card__meta">Across 8 harvest batches</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Total paid</span><span class="stat-card__icon stat-card__icon--clay"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span></div>
+                          <div class="stat-card__value"><span class="currency">৳</span>6,850</div>
+                          <div class="stat-card__meta"><strong>100%</strong> validated via SSLCommerz</div>
+                        </article>
+                      </div>
+
+                      <div class="dash-grid">
+                        <div class="dash-stack">
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Active pre-orders</h2>
+                                <p class="dash-card__sub">Confirmed and waiting for harvest day</p>
+                              </div>
+                              <button class="text-link" type="button" data-demo-toast="Showing all 8 orders in the full product.">View all <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="order-list">
+                                <div class="order-item">
+                                  <img class="order-item__thumb" src="assets/images/batch-mango.webp" alt="" width="48" height="48" loading="lazy">
+                                  <div class="order-item__body">
+                                    <span class="order-item__title">Himsagar Mango</span>
+                                    <span class="order-item__meta">10 kg <i></i> Harvest 10 Jun 2027 <i></i> ৳120/kg</span>
+                                    <div class="order-item__badges"><span class="status status--info">Confirmed</span><span class="status status--success">Paid</span></div>
+                                  </div>
+                                  <div class="order-item__side"><span class="order-item__amount">৳1,260</span><span class="order-item__sub">#KH-2041 · 10 kg</span></div>
+                                </div>
+                                <div class="order-item">
+                                  <img class="order-item__thumb" src="assets/images/batch-honey.webp" alt="" width="48" height="48" loading="lazy">
+                                  <div class="order-item__body">
+                                    <span class="order-item__title">Sundarbans Mustard Honey</span>
+                                    <span class="order-item__meta">2 kg <i></i> Harvest 18 Jan 2027 <i></i> ৳420/kg</span>
+                                    <div class="order-item__badges"><span class="status status--info">Confirmed</span><span class="status status--success">Paid</span></div>
+                                  </div>
+                                  <div class="order-item__side"><span class="order-item__amount">৳920</span><span class="order-item__sub">#KH-2037 · 2 kg</span></div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>2 of 8 orders in progress</span><span>Next dispatch after 18 Jan 2027</span></div>
+                          </article>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Order ledger</h2>
+                                <p class="dash-card__sub">Completed and closed harvests</p>
+                              </div>
+                              <span class="tag">Last 12 months</span>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="table-wrap">
+                                <table class="data-table">
+                                  <thead>
+                                    <tr><th scope="col">Harvest</th><th scope="col">Order</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Order status</th><th scope="col">Payment</th></tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <td><div class="table-prod"><img src="assets/images/batch-rice.webp" alt="" width="34" height="34" loading="lazy"><div><strong>Chinigura Aromatic Rice</strong><span>Harvest 20 May 2026</span></div></div></td>
+                                      <td><span class="txn-id">#KH-1968</span></td>
+                                      <td class="num">5 kg</td>
+                                      <td><span class="amount">৳535</span></td>
+                                      <td><span class="status status--success">Delivered</span></td>
+                                      <td><span class="status status--success">Paid</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><div class="table-prod"><img src="assets/images/batch-potato.webp" alt="" width="34" height="34" loading="lazy"><div><strong>Bogura New Potato</strong><span>Harvest 12 Feb 2026</span></div></div></td>
+                                      <td><span class="txn-id">#KH-1902</span></td>
+                                      <td class="num">10 kg</td>
+                                      <td><span class="amount">৳430</span></td>
+                                      <td><span class="status status--success">Delivered</span></td>
+                                      <td><span class="status status--success">Paid</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><div class="table-prod"><img src="assets/images/batch-pineapple.webp" alt="" width="34" height="34" loading="lazy"><div><strong>Sylhet Pineapple</strong><span>Harvest 15 Jun 2026</span></div></div></td>
+                                      <td><span class="txn-id">#KH-1864</span></td>
+                                      <td class="num">4 kg</td>
+                                      <td><span class="amount">৳430</span></td>
+                                      <td><span class="status status--rose">Cancelled</span></td>
+                                      <td><span class="status status--refund">Refund pending</span></td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>6 delivered · 1 cancelled with refund in progress</span><span>Total ৳6,850</span></div>
+                          </article>
+                        </div>
+
+                        <div class="dash-stack">
+                          <aside class="next-card" aria-label="Upcoming harvests">
+                            <div class="next-card__head">
+                              <h3>Coming up next</h3>
+                              <span class="next-card__count">2 HARVESTS</span>
+                            </div>
+                            <div class="next-list">
+                              <div class="next-item">
+                                <div class="next-date"><strong>18</strong><span>Jan</span></div>
+                                <div><span class="next-item__title">Sundarbans Mustard Honey</span><span class="next-item__meta">2 kg reserved · ৳920 paid · Khulna</span></div>
+                              </div>
+                              <div class="next-item">
+                                <div class="next-date"><strong>10</strong><span>Jun</span></div>
+                                <div><span class="next-item__title">Himsagar Mango</span><span class="next-item__meta">10 kg reserved · ৳1,260 paid · Rajshahi</span></div>
+                              </div>
+                            </div>
+                            <div class="next-card__foot"><span>We email you two days before dispatch.</span><a class="text-link text-link--light" href="#ch-04">Harvest details</a></div>
+                          </aside>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Quick links</h2>
+                                <p class="dash-card__sub">Your everyday tasks</p>
+                              </div>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="quick-links">
+                                <a class="quick-link" href="#ch-03"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg>Browse harvests</a>
+                                <a class="quick-link" href="#ch-04"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg>Saved harvests</a>
+                                <button class="quick-link" type="button" data-demo-toast="Profile editing lives in the account settings form."><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>Edit profile</button>
+                                <a class="quick-link" href="#ch-06"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>Help &amp; contact</a>
+                              </div>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="spec-fig"><strong>Fig. 07</strong> At the desktop width the sidebar is 244px with a collapse control. Below a 960px container it reduces to a 70px icon rail; below 620px it becomes an off-canvas sheet opened from the topbar hamburger. Stat cards fall 4 → 2 → 2 and the content grid stacks.</p>
+        </article>
+
+        <!-- ========================= 08 OPERATOR DASHBOARD ====================== -->
+        <article class="dash-chapter" id="dash-operator" data-dashboard aria-labelledby="ch08-title">
+          <header class="chapter-head reveal">
+            <div class="chapter-head__no">08<small>GROWER</small></div>
+            <div>
+              <p class="eyebrow">Signed in as Operator · /operator/dashboard</p>
+              <h2 class="chapter-head__title" id="ch08-title">Operator dashboard</h2>
+            </div>
+            <p class="chapter-head__note">Growers work in kilograms and harvest dates, so the overview leads with stock remaining per batch and the next pre-orders to fulfil. A single dark feature card promotes the batch that needs attention. <strong>Try it:</strong> switch the verification state — an unverified operator sees the pending banner and Create batch locks.</p>
+          </header>
+
+          <div class="specimen-toolbar reveal">
+            <span class="specimen-toolbar__caption"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Preview width &amp; verification state</span>
+            <div class="dash-toolbar-group">
+              <div class="device-toggle" role="group" aria-label="Preview width for operator dashboard" data-device-toggle>
+                <button type="button" data-set-device="desktop" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Desktop</button>
+                <button type="button" data-set-device="tablet" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tablet"></use></svg>Tablet</button>
+                <button type="button" data-set-device="mobile" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mobile"></use></svg>Mobile</button>
+              </div>
+              <div class="device-toggle" role="group" aria-label="Operator verification state" data-verified-toggle>
+                <button type="button" data-set-verified="true" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Verified</button>
+                <button type="button" data-set-verified="false" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Pending review</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser reveal">
+            <div class="browser__bar">
+              <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__url"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>krishihaat.com/operator/dashboard</span>
+              <span class="browser__tag">Operator</span>
+            </div>
+            <div class="browser__stage">
+              <div class="dash-viewport" data-device="desktop">
+                <div class="kh-app" id="operator-app" data-verified="true">
+                  <button class="dash-scrim" type="button" aria-label="Close dashboard menu" data-dashboard-close-scrim tabindex="-1"></button>
+                  <aside class="kh-side" aria-label="Operator navigation">
+                    <div class="kh-side__brand">
+                      <a class="brand brand--light" href="#public" aria-label="KrishiHaat home">
+                        <svg class="brand__mark" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+                        <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                      </a>
+                      <button class="kh-side__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-collapse title="Collapse sidebar">
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                      </button>
+                    </div>
+                    <div class="kh-side__context">
+                      <span class="avatar avatar--mango" aria-hidden="true">BM</span>
+                      <div class="kh-side__context-text">
+                        <strong>Barind Mango Growers</strong>
+                        <span>Rajshahi · Season 2026–27</span>
+                        <span class="dash-role-tag">Operator</span>
+                      </div>
+                    </div>
+                    <nav class="kh-side__nav" aria-label="Operator dashboard">
+                      <a class="side-link is-active" href="#dash-operator" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg><span class="side-link__label">Overview</span></a>
+                      <a class="side-link" href="#dash-operator"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg><span class="side-link__label">My batches</span><span class="side-link__badge">6</span></a>
+                      <button class="side-link needs-verify" type="button" data-demo-toast="Batch creation form opens in the full product."><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span class="side-link__label">Create batch</span></button>
+                      <button class="side-link" type="button" data-demo-toast="Order management shows all pre-orders for your batches."><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg><span class="side-link__label">Orders</span><span class="side-link__badge">7</span></button>
+                      <a class="side-link" href="#handoff"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg><span class="side-link__label">Payouts</span></a>
+                    </nav>
+                    <div class="kh-side__foot">
+                      <div class="side-note">
+                        <div class="side-note__title">Payout note</div>
+                        <p>Valid SSLCommerz payments settle weekly to your registered bKash or bank account.</p>
+                        <a href="#handoff">Read payout schedule <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                      </div>
+                      <div class="side-user">
+                        <span class="avatar avatar--mango" aria-hidden="true">RI</span>
+                        <div class="side-user__meta"><strong>Md. Rafiqul Islam</strong><span>Operator · Barind Growers</span></div>
+                      </div>
+                    </div>
+                  </aside>
+
+                  <div class="kh-main">
+                    <header class="kh-topbar">
+                      <button class="icon-btn kh-topbar__menu" type="button" aria-label="Open dashboard menu" aria-expanded="false" data-dashboard-menu><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+                      <div class="kh-topbar__heading">
+                        <span class="kh-topbar__eyebrow">Operator dashboard</span>
+                        <span class="kh-topbar__title">Overview</span>
+                      </div>
+                      <span class="kh-topbar__spacer"></span>
+                      <a class="top-home" href="#public"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span>Public site</span></a>
+                      <button class="icon-btn kh-topbar__bell" type="button" aria-label="Notifications" data-demo-toast="3 new pre-orders arrived for Himsagar Mango."><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></button>
+                      <div class="kh-topbar__user">
+                        <span class="avatar" aria-hidden="true">RI</span>
+                        <div class="kh-topbar__user-meta"><strong>Md. Rafiqul Islam</strong><span>Operator</span></div>
+                      </div>
+                    </header>
+
+                    <div class="kh-content">
+                      <div class="alert alert--warn verify-banner" role="status">
+                        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                        <div class="alert__body">
+                          <strong class="alert__title">Verification pending</strong>
+                          <p>Your account is waiting for admin verification. You can create batches after you are verified.</p>
+                          <a class="text-link" href="#dash-admin">See what admins review</a>
+                        </div>
+                      </div>
+
+                      <div class="page-head">
+                        <div>
+                          <h1 class="page-head__title">Operator overview</h1>
+                          <p class="page-head__sub">Barind Mango Growers · Rajshahi · Season 2026–27</p>
+                        </div>
+                        <div class="page-head__actions">
+                          <button class="btn btn--primary needs-verify" type="button" data-demo-toast="Batch creation form opens in the full product."><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Create batch</button>
+                          <a class="btn btn--outline" href="#ch-03">View storefront</a>
+                        </div>
+                      </div>
+
+                      <div class="stat-grid">
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Total batches</span><span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span></div>
+                          <div class="stat-card__value">6</div>
+                          <div class="stat-card__meta"><strong>3 open</strong> · 3 closed</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Open batches</span><span class="stat-card__icon stat-card__icon--info"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg></span></div>
+                          <div class="stat-card__value">3</div>
+                          <div class="stat-card__meta">Next harvest 20 May 2027</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Sold this season</span><span class="stat-card__icon stat-card__icon--mango"><svg class="icon" aria-hidden="true"><use href="#i-truck"></use></svg></span></div>
+                          <div class="stat-card__value">380<span class="stat-card__unit">kg</span></div>
+                          <div class="stat-card__meta">of 1,860 kg listed</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Revenue</span><span class="stat-card__icon stat-card__icon--clay"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span></div>
+                          <div class="stat-card__value"><span class="currency">৳</span>48,200</div>
+                          <div class="stat-card__meta"><strong>Valid</strong> SSLCommerz payments</div>
+                        </article>
+                      </div>
+
+                      <div class="dash-grid">
+                        <div class="dash-stack">
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Your open batches</h2>
+                                <p class="dash-card__sub">Stock still available for pre-order</p>
+                              </div>
+                              <button class="text-link" type="button" data-demo-toast="Batch management lists all six of your batches.">Manage all <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="batch-list">
+                                <div class="batch-row">
+                                  <img class="batch-row__thumb" src="assets/images/batch-mango.webp" alt="" width="44" height="44" loading="lazy">
+                                  <div class="batch-row__body">
+                                    <div class="batch-row__top"><span class="batch-row__name">Himsagar Mango</span><span class="status status--success">Open</span></div>
+                                    <span class="batch-row__meta">Harvest 10 Jun 2027 · ৳120/kg · min. 5 kg</span>
+                                    <div class="batch-row__bar">
+                                      <div class="progress" role="img" aria-label="420 of 500 kilograms still available"><span class="progress__bar" style="--value:84%"></span></div>
+                                      <span class="batch-row__nums"><strong>420 kg</strong> / 500</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="batch-row">
+                                  <img class="batch-row__thumb" src="assets/images/batch-lychee.webp" alt="" width="44" height="44" loading="lazy">
+                                  <div class="batch-row__body">
+                                    <div class="batch-row__top"><span class="batch-row__name">Bombai Lychee</span><span class="status status--success">Open</span></div>
+                                    <span class="batch-row__meta">Harvest 02 Jun 2027 · ৳240/kg · min. 2 kg</span>
+                                    <div class="batch-row__bar">
+                                      <div class="progress" role="img" aria-label="180 of 300 kilograms still available"><span class="progress__bar" style="--value:60%"></span></div>
+                                      <span class="batch-row__nums"><strong>180 kg</strong> / 300</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div class="batch-row">
+                                  <img class="batch-row__thumb" src="assets/images/batch-rice.webp" alt="" width="44" height="44" loading="lazy">
+                                  <div class="batch-row__body">
+                                    <div class="batch-row__top"><span class="batch-row__name">Chinigura Aromatic Rice</span><span class="status status--success">Open</span></div>
+                                    <span class="batch-row__meta">Harvest 20 May 2027 · ৳95/kg · min. 5 kg</span>
+                                    <div class="batch-row__bar">
+                                      <div class="progress" role="img" aria-label="620 of 800 kilograms still available"><span class="progress__bar" style="--value:78%"></span></div>
+                                      <span class="batch-row__nums"><strong>620 kg</strong> / 800</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>3 open batches · 1,220 kg still available</span><span>Close a batch any time</span></div>
+                          </article>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Incoming pre-orders</h2>
+                                <p class="dash-card__sub">Latest orders across your open batches</p>
+                              </div>
+                              <span class="tag">3 latest</span>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="table-wrap">
+                                <table class="data-table">
+                                  <thead>
+                                    <tr><th scope="col">Buyer</th><th scope="col">Batch</th><th scope="col">Qty</th><th scope="col">Total</th><th scope="col">Order status</th><th scope="col">Payment</th></tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <td><div class="table-prod"><div><strong>Rahim Uddin</strong><span>Dhanmondi, Dhaka</span></div></div></td>
+                                      <td>Himsagar Mango</td>
+                                      <td class="num">10 kg</td>
+                                      <td><span class="amount">৳1,260</span></td>
+                                      <td><span class="status status--info">Confirmed</span></td>
+                                      <td><span class="status status--success">Paid</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><div class="table-prod"><div><strong>Nusrat Jahan</strong><span>Uttara, Dhaka</span></div></div></td>
+                                      <td>Himsagar Mango</td>
+                                      <td class="num">5 kg</td>
+                                      <td><span class="amount">৳660</span></td>
+                                      <td><span class="status status--neutral">Pending</span></td>
+                                      <td><span class="status status--neutral">Unpaid</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><div class="table-prod"><div><strong>Kamal Hossain</strong><span>Boalia, Rajshahi</span></div></div></td>
+                                      <td>Bombai Lychee</td>
+                                      <td class="num">3 kg</td>
+                                      <td><span class="amount">৳790</span></td>
+                                      <td><span class="status status--info">Confirmed</span></td>
+                                      <td><span class="status status--success">Paid</span></td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>Showing 3 of 7 pre-orders on open batches</span><span>Updated 5 minutes ago</span></div>
+                          </article>
+                        </div>
+
+                        <div class="dash-stack">
+                          <div class="feature-card">
+                            <div class="feature-card__top">
+                              <span class="feature-card__kicker">Featured batch</span>
+                              <span class="status status--success status--plain">Open</span>
+                            </div>
+                            <h3>Himsagar Mango</h3>
+                            <p class="feature-card__meta">Harvest 10 Jun 2027 · Batch № 014</p>
+                            <div class="feature-card__metrics">
+                              <div class="feature-metric"><strong>7</strong><span>pre-orders</span></div>
+                              <div class="feature-metric"><strong>80 kg</strong><span>reserved</span></div>
+                              <div class="feature-metric"><strong>৳9,660</strong><span>booked value</span></div>
+                              <div class="feature-metric"><strong>420 kg</strong><span>still available</span></div>
+                            </div>
+                            <div class="feature-card__progress">
+                              <div class="stock-line"><span><strong>84%</strong> of stock left</span><span>420 of 500 kg</span></div>
+                              <div class="progress" role="img" aria-label="84 percent of Himsagar Mango stock remains"><span class="progress__bar" style="--value:84%"></span></div>
+                            </div>
+                            <a class="text-link text-link--light" href="#ch-04">View public batch <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                          </div>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Quick links</h2>
+                                <p class="dash-card__sub">Manage your season</p>
+                              </div>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="quick-links">
+                                <button class="quick-link needs-verify" type="button" data-demo-toast="Batch creation form opens in the full product."><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Create batch</button>
+                                <button class="quick-link" type="button" data-demo-toast="Order management shows all pre-orders for your batches."><svg class="icon" aria-hidden="true"><use href="#i-package"></use></svg>Orders</button>
+                                <a class="quick-link" href="#ch-03"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg>Storefront</a>
+                                <a class="quick-link" href="#handoff"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>Payouts</a>
+                              </div>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="spec-fig"><strong>Fig. 08</strong> The pending banner uses the shared warning alert tokens, and <code>.needs-verify</code> dims Create batch without removing it from the layout — so operators understand what unlocks after approval. In the full product the same lock gates the batch form route.</p>
+        </article>
+
+        <!-- ========================== 09 ADMIN DASHBOARD ======================== -->
+        <article class="dash-chapter" id="dash-admin" data-dashboard aria-labelledby="ch09-title">
+          <header class="chapter-head reveal">
+            <div class="chapter-head__no">09<small>ADMIN</small></div>
+            <div>
+              <p class="eyebrow">Signed in as Admin · /admin/dashboard</p>
+              <h2 class="chapter-head__title" id="ch09-title">Admin dashboard</h2>
+            </div>
+            <p class="chapter-head__note">The platform view reads top-down: four pulse figures, where revenue comes from, and the one decision waiting on a human — operator verification. The queue card sits beside the chart so approvals are never buried behind a menu.</p>
+          </header>
+
+          <div class="specimen-toolbar reveal">
+            <span class="specimen-toolbar__caption"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Preview width</span>
+            <div class="dash-toolbar-group">
+              <div class="device-toggle" role="group" aria-label="Preview width for admin dashboard" data-device-toggle>
+                <button type="button" data-set-device="desktop" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-desktop"></use></svg>Desktop</button>
+                <button type="button" data-set-device="tablet" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tablet"></use></svg>Tablet</button>
+                <button type="button" data-set-device="mobile" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-mobile"></use></svg>Mobile</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="browser reveal">
+            <div class="browser__bar">
+              <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser__url"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>krishihaat.com/admin/dashboard</span>
+              <span class="browser__tag">Admin</span>
+            </div>
+            <div class="browser__stage">
+              <div class="dash-viewport" data-device="desktop">
+                <div class="kh-app" id="admin-app" data-verified="true">
+                  <button class="dash-scrim" type="button" aria-label="Close dashboard menu" data-dashboard-close-scrim tabindex="-1"></button>
+                  <aside class="kh-side" aria-label="Admin navigation">
+                    <div class="kh-side__brand">
+                      <a class="brand brand--light" href="#public" aria-label="KrishiHaat home">
+                        <svg class="brand__mark" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+                        <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                      </a>
+                      <button class="kh-side__collapse" type="button" aria-label="Collapse sidebar" aria-expanded="true" data-sidebar-collapse title="Collapse sidebar">
+                        <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+                      </button>
+                    </div>
+                    <div class="kh-side__context">
+                      <span class="avatar avatar--clay" aria-hidden="true">AD</span>
+                      <div class="kh-side__context-text">
+                        <strong>Platform admin</strong>
+                        <span>KrishiHaat operations</span>
+                        <span class="dash-role-tag">Admin</span>
+                      </div>
+                    </div>
+                    <nav class="kh-side__nav" aria-label="Admin dashboard">
+                      <a class="side-link is-active" href="#dash-admin" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-layout"></use></svg><span class="side-link__label">Overview</span></a>
+                      <a class="side-link" href="#dash-admin"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span class="side-link__label">Users</span><span class="side-link__badge">7</span></a>
+                      <a class="side-link" href="#dash-admin"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span class="side-link__label">Operators</span><span class="side-link__badge">1</span></a>
+                      <a class="side-link" href="#dash-admin"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg><span class="side-link__label">Batches</span><span class="side-link__badge">12</span></a>
+                      <button class="side-link" type="button" data-demo-toast="Payment ledger lists every SSLCommerz transaction."><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg><span class="side-link__label">Payments</span></button>
+                      <button class="side-link" type="button" data-demo-toast="Reports export as CSV in the full product."><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg><span class="side-link__label">Reports</span></button>
+                    </nav>
+                    <div class="kh-side__foot">
+                      <div class="side-note">
+                        <div class="side-note__title">Review queue</div>
+                        <p>1 operator application is waiting. Approvals unlock batch creation.</p>
+                        <a href="#dash-admin">Open queue <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+                      </div>
+                      <div class="side-user">
+                        <span class="avatar avatar--clay" aria-hidden="true">AD</span>
+                        <div class="side-user__meta"><strong>KrishiHaat Admin</strong><span>admin@krishihaat.com.bd</span></div>
+                      </div>
+                    </div>
+                  </aside>
+
+                  <div class="kh-main">
+                    <header class="kh-topbar">
+                      <button class="icon-btn kh-topbar__menu" type="button" aria-label="Open dashboard menu" aria-expanded="false" data-dashboard-menu><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
+                      <div class="kh-topbar__heading">
+                        <span class="kh-topbar__eyebrow">Admin dashboard</span>
+                        <span class="kh-topbar__title">Overview</span>
+                      </div>
+                      <span class="kh-topbar__spacer"></span>
+                      <a class="top-home" href="#public"><svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg><span>Public site</span></a>
+                      <button class="icon-btn kh-topbar__bell" type="button" aria-label="Notifications" data-demo-toast="1 operator application is waiting for review."><svg class="icon" aria-hidden="true"><use href="#i-bell"></use></svg></button>
+                      <div class="kh-topbar__user">
+                        <span class="avatar" aria-hidden="true">AD</span>
+                        <div class="kh-topbar__user-meta"><strong>KrishiHaat Admin</strong><span>Admin</span></div>
+                      </div>
+                    </header>
+
+                    <div class="kh-content">
+                      <div class="page-head">
+                        <div>
+                          <h1 class="page-head__title">Platform overview</h1>
+                          <p class="page-head__sub">Every listing, operator and payment across KrishiHaat · Season 2026–27</p>
+                        </div>
+                        <div class="page-head__actions">
+                          <button class="btn btn--primary" type="button" data-demo-toast="Sylhet Hills Growers is the only pending operator application."><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>Review queue <span class="side-link__badge" style="margin-left:.1rem">1</span></button>
+                          <button class="btn btn--outline" type="button" data-demo-toast="Reports export as CSV in the full product.">Export report</button>
+                        </div>
+                      </div>
+
+                      <div class="stat-grid">
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Users</span><span class="stat-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span></div>
+                          <div class="stat-card__value">7</div>
+                          <div class="stat-card__meta">6 buyers · <strong>1 new</strong> this week</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Operators</span><span class="stat-card__icon stat-card__icon--info"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span></div>
+                          <div class="stat-card__value">3</div>
+                          <div class="stat-card__meta"><span class="warn-text">1 pending verification</span></div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Batches</span><span class="stat-card__icon stat-card__icon--mango"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span></div>
+                          <div class="stat-card__value">12</div>
+                          <div class="stat-card__meta">3 open for booking</div>
+                        </article>
+                        <article class="stat-card">
+                          <div class="stat-card__top"><span class="stat-card__label">Revenue</span><span class="stat-card__icon stat-card__icon--clay"><svg class="icon" aria-hidden="true"><use href="#i-card"></use></svg></span></div>
+                          <div class="stat-card__value"><span class="currency">৳</span>48,250</div>
+                          <div class="stat-card__meta"><strong>Valid</strong> payments only</div>
+                        </article>
+                      </div>
+
+                      <div class="dash-grid">
+                        <div class="dash-stack">
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Revenue by category</h2>
+                                <p class="dash-card__sub">Lifetime, valid SSLCommerz payments only</p>
+                              </div>
+                              <span class="tag">Season 2026–27</span>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="chart__summary">
+                                <span class="chart__total">৳48,250</span>
+                                <span class="chart__caption">across 6 crop categories · 44 valid orders</span>
+                              </div>
+                              <div class="bar-list" role="img" aria-label="Revenue by category: Fruit ৳24,000, 49.7 percent; Vegetable ৳8,000, 16.6 percent; Rice and Grain ৳6,200, 12.8 percent; Fish ৳5,400, 11.2 percent; Honey and Dairy ৳2,650, 5.5 percent; Spice ৳2,000, 4.1 percent.">
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Fruit</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill" style="--value:100%"></span></span>
+                                  <span class="bar-row__val">৳24,000<span>49.7%</span></span>
+                                </div>
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Vegetable</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill bar-row__fill--mango" style="--value:33.3%"></span></span>
+                                  <span class="bar-row__val">৳8,000<span>16.6%</span></span>
+                                </div>
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Rice &amp; Grain</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill bar-row__fill--wheat" style="--value:25.8%"></span></span>
+                                  <span class="bar-row__val">৳6,200<span>12.8%</span></span>
+                                </div>
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Fish</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill bar-row__fill--info" style="--value:22.5%"></span></span>
+                                  <span class="bar-row__val">৳5,400<span>11.2%</span></span>
+                                </div>
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Honey &amp; Dairy</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill bar-row__fill--mid" style="--value:11%"></span></span>
+                                  <span class="bar-row__val">৳2,650<span>5.5%</span></span>
+                                </div>
+                                <div class="bar-row">
+                                  <span class="bar-row__label">Spice</span>
+                                  <span class="bar-row__track"><span class="bar-row__fill bar-row__fill--clay" style="--value:8.3%"></span></span>
+                                  <span class="bar-row__val">৳2,000<span>4.1%</span></span>
+                                </div>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>Fruit drives half of platform revenue</span><span>Updated 10:42am</span></div>
+                          </article>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Recent payments</h2>
+                                <p class="dash-card__sub">Latest SSLCommerz gateway callbacks</p>
+                              </div>
+                              <span class="tag">5 latest</span>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="table-wrap">
+                                <table class="data-table">
+                                  <thead>
+                                    <tr><th scope="col">Transaction</th><th scope="col">Buyer</th><th scope="col">Batch</th><th scope="col">Amount</th><th scope="col">Payment</th></tr>
+                                  </thead>
+                                  <tbody>
+                                    <tr>
+                                      <td><span class="txn-id">SSL-9F2K1A</span></td>
+                                      <td><strong>Rahim Uddin</strong></td>
+                                      <td>Himsagar Mango</td>
+                                      <td><span class="amount">৳1,260</span></td>
+                                      <td><span class="status status--success status--plain">VALID</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><span class="txn-id">SSL-7D4M2Q</span></td>
+                                      <td><strong>Nusrat Jahan</strong></td>
+                                      <td>Bombai Lychee</td>
+                                      <td><span class="amount">৳550</span></td>
+                                      <td><span class="status status--success status--plain">VALID</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><span class="txn-id">SSL-3B8X6C</span></td>
+                                      <td><strong>Tanvir Ahmed</strong></td>
+                                      <td>Sylhet Pineapple</td>
+                                      <td><span class="amount">৳430</span></td>
+                                      <td><span class="status status--danger status--plain">FAILED</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><span class="txn-id">SSL-5H1R9T</span></td>
+                                      <td><strong>Sadia Islam</strong></td>
+                                      <td>Sundarbans Mustard Honey</td>
+                                      <td><span class="amount">৳920</span></td>
+                                      <td><span class="status status--success status--plain">VALID</span></td>
+                                    </tr>
+                                    <tr>
+                                      <td><span class="txn-id">SSL-2C6N8P</span></td>
+                                      <td><strong>Farhana Akter</strong></td>
+                                      <td>Bogura New Potato</td>
+                                      <td><span class="amount">৳430</span></td>
+                                      <td><span class="status status--rose status--plain">CANCELLED</span></td>
+                                    </tr>
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>Failed and cancelled attempts reserve no stock</span><span>Reconciled daily</span></div>
+                          </article>
+                        </div>
+
+                        <div class="dash-stack">
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Verification queue</h2>
+                                <p class="dash-card__sub">Operator applications await review</p>
+                              </div>
+                              <span class="status status--warn">1 pending</span>
+                            </div>
+                            <div class="dash-card__body">
+                              <div class="verify-profile">
+                                <span class="avatar avatar--lg avatar--mango" aria-hidden="true">SH</span>
+                                <div class="verify-profile__meta">
+                                  <span class="verify-profile__name">Sylhet Hills Growers</span>
+                                  <span class="verify-profile__sub">Moulvibazar, Sylhet · Applied 26 Dec 2026</span>
+                                </div>
+                              </div>
+                              <ul class="verify-checks">
+                                <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>Phone and email confirmed</li>
+                                <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>Trade licence uploaded and legible</li>
+                                <li><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>NID name matches applicant</li>
+                                <li><svg class="icon icon--pending" aria-hidden="true"><use href="#i-clock"></use></svg>Payout bKash number awaiting check</li>
+                              </ul>
+                              <div class="verify-actions">
+                                <button class="btn btn--forest" type="button" data-demo-toast="Sylhet Hills Growers approved — batch creation unlocked.">Approve operator</button>
+                                <button class="btn btn--outline" type="button" data-demo-toast="Application marked rejected and the operator is emailed.">Reject</button>
+                              </div>
+                              <p class="verify-foot">Approving unlocks batch creation and the operator dashboard. Rejection requires a short reason.</p>
+                            </div>
+                          </article>
+
+                          <article class="dash-card">
+                            <div class="dash-card__head">
+                              <div>
+                                <h2 class="dash-card__title">Operations ledger</h2>
+                                <p class="dash-card__sub">Today at a glance</p>
+                              </div>
+                            </div>
+                            <div class="dash-card__body">
+                              <div style="display:grid;gap:.5rem">
+                                <div class="leader-row"><span class="leader-row__label">Pending operator reviews</span><span class="leader-row__rule"></span><span class="leader-row__value">1</span></div>
+                                <div class="leader-row"><span class="leader-row__label">Open harvest batches</span><span class="leader-row__rule"></span><span class="leader-row__value">3</span></div>
+                                <div class="leader-row"><span class="leader-row__label">Orders awaiting dispatch</span><span class="leader-row__rule"></span><span class="leader-row__value">4</span></div>
+                                <div class="leader-row"><span class="leader-row__label">Refund requests pending</span><span class="leader-row__rule"></span><span class="leader-row__value">1</span></div>
+                                <div class="leader-row"><span class="leader-row__label">Flagged payments</span><span class="leader-row__rule"></span><span class="leader-row__value">0</span></div>
+                              </div>
+                            </div>
+                            <div class="dash-card__foot"><span>Season 2026–27</span><span>All figures in BDT</span></div>
+                          </article>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="spec-fig"><strong>Fig. 09</strong> Revenue bars are scaled to the highest category (Fruit = 100%, not 49.7%) so relative shape stays readable; exact values and shares sit in tabular figures on the right. On narrow frames the bar list, queue and ledger stack in a single column.</p>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer class="spec-footer">
