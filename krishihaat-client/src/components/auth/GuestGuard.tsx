@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { PageLoadingState } from "@/components/dashboard/DashboardSkeleton";
+import { PageLoadingState } from "@/components/shared/PageLoadingState";
 import { useSession } from "@/lib/auth-client";
 import { isRole } from "@/lib/constants";
 import { resolvePostAuthPath } from "@/lib/format";

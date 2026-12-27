@@ -71,22 +71,3 @@ export function DashboardSkeleton() {
   );
 }
 
-/** Simple centred loading card used outside the dashboard shell. */
-export function PageLoadingState({ label = "Loading…" }: { label?: string }) {
-  return (
-    <div
-      className="container section"
-      role="status"
-      aria-busy="true"
-      aria-label={label}
-    >
-      <div className="grid max-w-2xl gap-3">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-10 w-3/4" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-5/6" />
-      </div>
-      <span className="sr-only">{label}</span>
-    </div>
-  );
-}
