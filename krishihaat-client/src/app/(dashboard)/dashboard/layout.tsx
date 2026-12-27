@@ -1,10 +1,17 @@
-import type * as React from "react";
+import { Suspense, type ReactNode } from "react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
 export default function DashboardLayout({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  // Suspense keeps the shell's URL-dependent chrome (sidebar active links and
+  // topbar title) prerenderable on dynamic child routes such as batch details.
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardShell>{children}</DashboardShell>
+    </Suspense>
+  );
 }

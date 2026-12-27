@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { Clock, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Brand, XSocialIcon } from "@/components/brand/Logo";
 import { FOOTER_CATEGORY_LINKS } from "@/lib/constants";
@@ -41,9 +42,15 @@ function InstagramIcon() {
   );
 }
 
+async function getFooterYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
 /** Deep-forest footer with brand, explore links, categories and contact. */
-export function Footer() {
-  const year = new Date().getFullYear();
+export async function Footer() {
+  const year = await getFooterYear();
 
   return (
     <footer className="kh-footer">
