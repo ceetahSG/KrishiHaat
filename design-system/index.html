@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KrishiHaat — The Harvest Ledger Design System</title>
+  <meta name="description" content="The Harvest Ledger: KrishiHaat's visual design system for Bangladesh's farm-to-home harvest pre-order marketplace. Tokens, components and all nine product surfaces.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231F4D2E'/%3E%3Cpath d='M9 29h22' stroke='%23E39A2B' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 29V16.5' stroke='%23FAF6EE' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M20 20.5c.2-4.8 3.4-8 8.5-8 0 4.8-3.3 8-8.5 8Z' fill='%23FAF6EE'/%3E%3Cpath d='M20 24.6c-.2-3.7-2.8-6.2-7-6.2 0 3.7 2.8 6.2 7 6.2Z' fill='%23F4B25C'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/fraunces-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/dashboard.css">
+  <link rel="stylesheet" href="styles/showcase.css">
+  <script src="scripts/app.js" defer></script>
+</head>
+<body class="spec-body" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Icon & mark sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-mark" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#1F4D2E"/><path d="M9 29h22" fill="none" stroke="#E39A2B" stroke-width="2.4" stroke-linecap="round"/><path d="M20 29V16.5" fill="none" stroke="#FAF6EE" stroke-width="2.4" stroke-linecap="round"/><path d="M20 20.5c.2-4.8 3.4-8 8.5-8 0 4.8-3.3 8-8.5 8Z" fill="#FAF6EE"/><path d="M20 24.6c-.2-3.7-2.8-6.2-7-6.2 0 3.7 2.8 6.2 7 6.2Z" fill="#F4B25C"/></symbol>
+      <symbol id="i-mark-inverse" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#FAF6EE"/><path d="M9 29h22" fill="none" stroke="#C4552D" stroke-width="2.4" stroke-linecap="round"/><path d="M20 29V16.5" fill="none" stroke="#1F4D2E" stroke-width="2.4" stroke-linecap="round"/><path d="M20 20.5c.2-4.8 3.4-8 8.5-8 0 4.8-3.3 8-8.5 8Z" fill="#1F4D2E"/><path d="M20 24.6c-.2-3.7-2.8-6.2-7-6.2 0 3.7 2.8 6.2 7 6.2Z" fill="#E39A2B"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+      <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 2.9 7.8 7 9.5 4.1-1.7 7-5.1 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.2 10"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5-5.2"/></symbol>
+      <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.2"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 10v4.5M12 17v.2"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-13 0 9-5 14-13 14"/><path d="M5 19c3-4 6-7 10-9"/></symbol>
+      <symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 9h16l-1.8 10H5.8L4 9Z"/><path d="M8 9c0-2.8 1.8-5 4-5s4 2.2 4 5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.6-3.7 3.5-6 7.5-6s6.9 2.3 7.5 6"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 19.5c.5-3.2 2.8-5.2 6.2-5.2s5.7 2 6.2 5.2"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1M17.5 14.7c2.1.6 3.5 2.2 3.9 4.8"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+      <symbol id="i-package" viewBox="0 0 24 24"><path d="M4 8 12 4l8 4v8l-8 4-8-4V8Z"/><path d="m4 8 8 4 8-4M12 12v8"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9.5h18M7 15h4"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5 12 4Z"/><path d="m4 12.5 8 4.2 8-4.2M4 16.5 12 20.7l8-4.2"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+      <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="m8 11 7-4M8 13l7 4"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18l-1.8-5.4L4.5 10.8 10.2 9 12 3.5Z"/><path d="M19 16.5v4M17 18.5h4"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.5 4.2 5.5 4.2 9s-1.4 6.5-4.2 9c-2.8-2.5-4.2-5.5-4.2-9S9.2 5.5 12 3Z"/></symbol>
+      <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></symbol>
+      <symbol id="i-tablet" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M10.5 18h3"/></symbol>
+      <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18h3"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 3.5h3l1.5 4-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2C10 19 5 14 4.8 5.7A2 2 0 0 1 7 3.5Z"/></symbol>
+      <symbol id="i-x-social" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.65l-5.22-6.82-5.96 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M13.5 21v-7h2.4l.4-3h-2.8V9.2c0-.9.3-1.5 1.6-1.5h1.4V5.1c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8V11H8v3h2.6v7h2.9Z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.9" r="0.8" fill="currentColor" stroke="none"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Showcase guide bar -->
+  <header class="spec-bar">
+    <div class="container spec-bar__inner">
+      <a class="spec-bar__brand" href="#top" aria-label="KrishiHaat Design System — back to top">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+        <span>KrishiHaat <em>Design System</em></span>
+      </a>
+      <nav class="spec-bar__nav" aria-label="Design system sections">
+        <a href="#foundations" data-spy>Foundations</a>
+        <a href="#components" data-spy>Components</a>
+        <a href="#public" data-spy>Public UI</a>
+        <a href="#dashboards" data-spy>Dashboards</a>
+        <a href="#handoff" data-spy>Handoff</a>
+      </nav>
+      <span class="spec-bar__ver">v1.0</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== COVER ============================== -->
+    <section class="spec-cover" aria-labelledby="cover-title">
+      <div class="container spec-cover__grid">
+        <div class="spec-cover__copy">
+          <p class="spec-cover__meta"><span>KrishiHaat</span><span>Visual design system</span><span>v1.0 · December 2026</span></p>
+          <h1 class="spec-cover__title" id="cover-title">The Harvest <em>Ledger</em></h1>
+          <p class="spec-cover__lead">A field-led design language for Bangladesh's harvest pre-order marketplace — built on ruled paper, honest numbers, and the colours of ripe mango, fired clay and shal-leaf green.</p>
+          <div class="spec-cover__actions">
+            <a class="btn btn--primary btn--lg" href="#foundations">Explore the system <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
+            <a class="btn btn--outline-light btn--lg" href="#handoff">Jump to handoff</a>
+          </div>
+          <dl class="spec-cover__stats">
+            <div><dt>5</dt><dd>core colours, AA-checked</dd></div>
+            <div><dt>2</dt><dd>typefaces + Bangla</dd></div>
+            <div><dt>9</dt><dd>product specimens</dd></div>
+          </dl>
+        </div>
+
+        <div class="spec-cover__visual">
+          <span class="cover-sun" aria-hidden="true"></span>
+          <p class="cover-aside">Design for the season, not the shelf.</p>
+          <div class="cover-docket" aria-hidden="true">
+            <div class="cover-docket__head"><span>Harvest ledger</span><span>Season 2026–27</span></div>
+            <figure class="cover-docket__photo">
+              <img src="assets/images/batch-mango.webp" alt="">
+              <figcaption>Open batch · Rajshahi</figcaption>
+            </figure>
+            <div class="cover-docket__list">
+              <div class="cover-docket__row"><strong>Himsagar Mango</strong><small>Rajshahi</small><i></i><b>৳120/kg</b></div>
+              <div class="cover-docket__row"><strong>Bombai Lychee</strong><small>Dinajpur</small><i></i><b>৳240/kg</b></div>
+              <div class="cover-docket__row"><strong>Sylhet Pineapple</strong><small>Moulvibazar</small><i></i><b>৳90 each</b></div>
+              <div class="cover-docket__row"><strong>Chinigura Rice</strong><small>Rangpur</small><i></i><b>৳95/kg</b></div>
+              <div class="cover-docket__row"><strong>Mustard Honey</strong><small>Khulna</small><i></i><b>৳420/kg</b></div>
+            </div>
+            <div class="cover-docket__foot"><span>Open harvests this week</span><strong>06</strong></div>
+          </div>
+          <span class="cover-stamp" aria-hidden="true"><span>Season</span><strong>2026–27</strong><span>Field to home</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ FOUNDATIONS ============================ -->
+    <section class="spec-section" id="foundations" aria-labelledby="foundations-title">
+      <div class="container">
+        <header class="spec-intro reveal">
+          <div>
+            <p class="eyebrow">Foundations</p>
+            <h2 class="t-display-sm spec-intro__title" id="foundations-title">Built like a field ledger,<br><em class="em-italic">never a farmhouse cliché.</em></h2>
+          </div>
+          <p class="spec-intro__lead"><strong>Harvest Ledger</strong> borrows from the docket a grower keeps for a coming crop: ruled paper, dotted leader lines, a round season seal and figures you can trust. The result is warm but exact — a premium marketplace that feels accountable to the field.</p>
+        </header>
+
+        <div class="found-grid">
+          <!-- Identity -->
+          <article class="found-card found-card--identity reveal">
+            <div class="found-card__head">
+              <h3 class="found-card__title">The mark &amp; voice</h3>
+              <span class="found-card__tag">Identity</span>
+            </div>
+            <p class="found-card__lead">A sprout rising from a measured horizon: the grower's work, the weight of the harvest, the record kept. The voice is <em>plain-spoken, precise and quietly proud</em> — like a grower who knows every crate by weight.</p>
+            <div class="lockup-row">
+              <div class="lockup">
+                <span class="lockup__label">On forest</span>
+                <span class="brand brand--light">
+                  <svg class="brand__mark" aria-hidden="true"><use href="#i-mark-inverse"></use></svg>
+                  <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                </span>
+              </div>
+              <div class="lockup lockup--paper">
+                <span class="lockup__label">On paper</span>
+                <span class="brand">
+                  <svg class="brand__mark" aria-hidden="true"><use href="#i-mark"></use></svg>
+                  <span class="brand__text"><span class="brand__name">KrishiHaat</span><span class="brand__bn">কৃষিহাট</span></span>
+                </span>
+              </div>
+            </div>
+            <ul class="principle-list">
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+                <div><strong>Ledger lines</strong><span>Dotted leaders turn metadata into a glance: harvest date, available kilograms, price per kg.</span></div>
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-leaf"></use></svg>
+                <div><strong>Grower first, never rustic</strong><span>Paper, ink and produce carry the warmth. No burlap textures, fake stamps or wheat-sheaf clip art.</span></div>
+              </li>
+              <li>
+                <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+                <div><strong>Honest numbers</strong><span>Prices, weights and dates always use tabular figures and never hide behind vague labels.</span></div>
+              </li>
+            </ul>
+            <div class="motif-row" aria-label="Signature motifs">
+              <span class="motif-chip"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Dotted leader</span>
+              <span class="motif-chip"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Harvest docket</span>
+              <span class="motif-chip"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Season seal</span>
+              <span class="motif-chip"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Ruled paper</span>
+            </div>
+          </article>
+
+          <!-- Palette -->
+          <article class="found-card found-card--palette reveal">
+            <div class="found-card__head">
+              <h3 class="found-card__title">Palette</h3>
+              <span class="found-card__tag">5 core · 8 support · 8 statuses</span>
+            </div>
+            <p class="found-card__lead">Rice paper and forest ink do most of the work. Saffron is the single signal for action; terracotta is a quiet highlight for rules, seals and large editorial text.</p>
+            <div class="swatch-grid">
+              <div class="swatch">
+                <div class="swatch__chip" style="--sw:#FAF6EE;--sw-ink:#1C2A22">Aa</div>
+                <div class="swatch__meta"><strong>Rice</strong><code>#FAF6EE</code><span>Canvas · 13.9:1</span></div>
+              </div>
+              <div class="swatch">
+                <div class="swatch__chip" style="--sw:#1F4D2E;--sw-ink:#FAF6EE">Aa</div>
+                <div class="swatch__meta"><strong>Forest</strong><code>#1F4D2E</code><span>Primary · 9.0:1</span></div>
+              </div>
+              <div class="swatch">
+                <div class="swatch__chip" style="--sw:#E39A2B;--sw-ink:#1C2A22">Aa</div>
+                <div class="swatch__meta"><strong>Saffron</strong><code>#E39A2B</code><span>Signal · 6.4:1</span></div>
+              </div>
+              <div class="swatch">
+                <div class="swatch__chip" style="--sw:#C4552D;--sw-ink:#FFFDF8">Aa</div>
+                <div class="swatch__meta"><strong>Terracotta</strong><code>#C4552D</code><span>Highlight · 4.2:1*</span></div>
+              </div>
+              <div class="swatch">
+                <div class="swatch__chip" style="--sw:#1C2A22;--sw-ink:#FAF6EE">Aa</div>
+                <div class="swatch__meta"><strong>Ink</strong><code>#1C2A22</code><span>Text · 13.9:1</span></div>
+              </div>
+            </div>
+            <div class="support-swatches" aria-label="Supporting palette">
+              <span class="support-swatch"><i style="--sw:#0E2E1D"></i><span>Forest Deep</span><code>#0E2E1D</code></span>
+              <span class="support-swatch"><i style="--sw:#2A6442"></i><span>Forest Mid</span><code>#2A6442</code></span>
+              <span class="support-swatch"><i style="--sw:#F4B25C"></i><span>Mango Bright</span><code>#F4B25C</code></span>
+              <span class="support-swatch"><i style="--sw:#A84E0A"></i><span>Mango Ink</span><code>#A84E0A</code></span>
+              <span class="support-swatch"><i style="--sw:#8C3A1F"></i><span>Clay Ink</span><code>#8C3A1F</code></span>
+              <span class="support-swatch"><i style="--sw:#F2ECDF"></i><span>Husk</span><code>#F2ECDF</code></span>
+              <span class="support-swatch"><i style="--sw:#DED4C0"></i><span>Chaff</span><code>#DED4C0</code></span>
+              <span class="support-swatch"><i style="--sw:#DCEBDD"></i><span>Forest Soft</span><code>#DCEBDD</code></span>
+            </div>
+            <p class="found-card__note">Contrast is measured against Rice paper. *Terracotta reads at 4.2:1, so it is reserved for rules, fills and 24px+ display text; use Clay Ink (7.1:1) for small copy. On dark bands Saffron switches to Mango Bright (5.3:1 on Forest); every status pairing is AA at 12px.</p>
+          </article>
+
+          <!-- Typography -->
+          <article class="found-card found-card--type reveal">
+            <div class="found-card__head">
+              <h3 class="found-card__title">Typography</h3>
+              <span class="found-card__tag">Fraunces · Inter · Hind Siliguri</span>
+            </div>
+            <p class="found-card__lead">Fraunces carries the voice — headlines, names and money — with a soft, old-ledger serif. Inter carries the interface with quiet clarity. Hind Siliguri signs the brand in Bangla.</p>
+            <div class="type-layout">
+              <div class="type-hero">
+                <div class="type-hero__aa" aria-hidden="true">Aa</div>
+                <div>
+                  <p class="type-hero__name">Fraunces <em>&amp; Inter</em></p>
+                  <p class="type-hero__meta">Display: Fraunces 420–620, optical size 100–144, italic for emphasis. Interface: Inter 400–650. Bangla: Hind Siliguri 500/600.</p>
+                </div>
+              </div>
+              <div class="type-samples">
+                <div class="type-sample">
+                  <span class="type-sample__tag">Display · Fraunces 500 · 46–78px · −3.5%</span>
+                  <p class="type-sample__display">Harvest, <em>on the record.</em></p>
+                </div>
+                <div class="type-sample">
+                  <span class="type-sample__tag">Heading · Fraunces 550 · 26–34px</span>
+                  <p class="type-sample__h">Straight from the farmer</p>
+                </div>
+                <div class="type-sample">
+                  <span class="type-sample__tag">Body · Inter 400 · 16px / 1.6</span>
+                  <p class="type-sample__body">Reserve a share of an upcoming harvest before it is picked. Prices are set per kilogram by the grower and shown in Bangladeshi Taka.</p>
+                </div>
+                <div class="type-sample type-sample--split">
+                  <div>
+                    <span class="type-sample__tag">Money · Fraunces 590 · tabular</span>
+                    <p class="type-money">৳1,260</p>
+                  </div>
+                  <div>
+                    <span class="type-sample__tag">Bangla · Hind Siliguri 500</span>
+                    <p class="type-bangla">কৃষিহাট<small>মাঠ থেকে ঘরে</small></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <dl class="scale-list" aria-label="Type scale">
+              <div class="scale-row"><dt>Display</dt><dd>46–78px</dd><dd class="scale-row__sample scale-row__sample--display">Pre-order the harvest</dd></div>
+              <div class="scale-row"><dt>Heading 1</dt><dd>32–44px</dd><dd class="scale-row__sample scale-row__sample--h1">Harvest details</dd></div>
+              <div class="scale-row"><dt>Heading 2</dt><dd>26–34px</dd><dd class="scale-row__sample scale-row__sample--h2">Open this season</dd></div>
+              <div class="scale-row"><dt>Body</dt><dd>16px / 1.6</dd><dd class="scale-row__sample scale-row__sample--body">Himsagar Mango · Barind Mango Growers</dd></div>
+              <div class="scale-row"><dt>Caption</dt><dd>12px / 1.45</dd><dd class="scale-row__sample scale-row__sample--small">Harvest 10 Jun 2027 · Minimum order 5 kg</dd></div>
+            </dl>
+          </article>
+
+          <!-- Space, shape & motion -->
+          <article class="found-card found-card--space reveal">
+            <div class="found-card__head">
+              <h3 class="found-card__title">Space, shape &amp; motion</h3>
+              <span class="found-card__tag">4px grid · restrained depth</span>
+            </div>
+            <div class="space-block">
+              <h4 class="mini-title">Spacing scale <span>4 → 112px, 4px base</span></h4>
+              <div class="space-scale" aria-hidden="true">
+                <div><i style="--h:4px"></i>4</div>
+                <div><i style="--h:8px"></i>8</div>
+                <div><i style="--h:12px"></i>12</div>
+                <div><i style="--h:16px"></i>16</div>
+                <div><i style="--h:24px"></i>24</div>
+                <div><i style="--h:32px"></i>32</div>
+                <div><i style="--h:48px"></i>48</div>
+                <div><i style="--h:64px"></i>64</div>
+                <div><i style="--h:88px"></i>96</div>
+              </div>
+              <div class="space-meta"><span><strong>Gutter</strong> 20–32px</span><span><strong>Section</strong> 64–120px</span><span><strong>Container</strong> 1248px</span><span><strong>Grid gap</strong> 24px</span></div>
+            </div>
+            <div class="space-section">
+              <h4 class="mini-title">Radius <span>soft corners, not bubbles</span></h4>
+              <div class="radius-grid">
+                <div class="radius-tile"><i style="--r:6px"></i><strong>6</strong>tags, small</div>
+                <div class="radius-tile"><i style="--r:10px"></i><strong>10</strong>inputs, buttons</div>
+                <div class="radius-tile"><i style="--r:16px"></i><strong>16</strong>batch cards</div>
+                <div class="radius-tile"><i style="--r:28px"></i><strong>28</strong>hero media</div>
+              </div>
+            </div>
+            <div class="space-section">
+              <h4 class="mini-title">Elevation <span>four shadows, used sparingly</span></h4>
+              <div class="elevation-row">
+                <div class="elevation-tile" style="--e:var(--shadow-xs)">xs · hairline</div>
+                <div class="elevation-tile" style="--e:var(--shadow-card)">card · hover</div>
+                <div class="elevation-tile" style="--e:var(--shadow-float)">float · docket</div>
+              </div>
+            </div>
+            <div class="space-section">
+              <h4 class="mini-title">Motion <span>one entrance, one hover lift</span></h4>
+              <div class="token-pills">
+                <span class="token-pill"><strong>140ms</strong>micro</span>
+                <span class="token-pill"><strong>220ms</strong>control</span>
+                <span class="token-pill"><strong>420ms</strong>panel</span>
+                <span class="token-pill"><strong>720ms</strong>reveal</span>
+              </div>
+              <p class="motion-note">Ease-out <code>cubic-bezier(.22,1,.36,1)</code>. Hover lifts a card 4px; nothing loops, pulses or parallaxes. <code>prefers-reduced-motion</code> removes every transition and scroll reveal.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ COMPONENT KIT =========================== -->
+    <section class="spec-section spec-section--tint" id="components" aria-labelledby="components-title">
+      <div class="container">
+        <header class="spec-intro reveal">
+          <div>
+            <p class="eyebrow">Component kit</p>
+            <h2 class="t-display-sm spec-intro__title" id="components-title">Small parts,<br><em class="em-italic">strictly repeated.</em></h2>
+          </div>
+          <p class="spec-intro__lead">One primitive for every job, one status mapping for every colour. Buttons use 10px corners and a 44px minimum height; inputs sit on cotton with a chaff rule; badges always carry a dot and a label — colour is never the only signal.</p>
+        </header>
+
+        <div class="kit-grid">
+          <!-- Buttons -->
+          <article class="kit-card kit-card--buttons reveal">
+            <div class="kit-card__head">
+              <h3 class="kit-card__title">Buttons &amp; actions</h3>
+              <span class="kit-card__meta">6 variants · 3 sizes</span>
+            </div>
+            <div class="button-board">
+              <div class="button-row">
+                <button class="btn btn--primary" type="button">Browse harvests <svg class="icon icon--arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+                <button class="btn btn--secondary" type="button">Secondary</button>
+              </div>
+              <div class="button-row">
+                <button class="btn btn--outline" type="button">Outline</button>
+                <button class="btn btn--ghost" type="button">Ghost</button>
+                <button class="btn btn--destructive" type="button">Cancel batch</button>
+              </div>
+              <div class="button-row">
+                <button class="btn btn--primary btn--sm" type="button">Small</button>
+                <button class="btn btn--primary" type="button">Medium</button>
+                <button class="btn btn--outline" type="button" disabled>Disabled</button>
+              </div>
+              <div class="button-board__dark">
+                <button class="btn btn--light" type="button">Light on forest</button>
+                <button class="btn btn--outline-light" type="button">Outline light</button>
+              </div>
+            </div>
+            <p class="button-note"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>One primary action per view. Saffron fills always pair with Ink text (6.4:1) — never white. Destructive actions use the deep danger red, not terracotta.</span></p>
+          </article>
+
+          <!-- Forms -->
+          <article class="kit-card kit-card--forms reveal">
+            <div class="kit-card__head">
+              <h3 class="kit-card__title">Form fields</h3>
+              <span class="kit-card__meta">Labels above · hints below · errors inline</span>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label class="field__label" for="kit-name">Full name</label>
+                <input class="input" id="kit-name" type="text" value="Rahim Uddin" autocomplete="name">
+              </div>
+              <div class="field">
+                <label class="field__label" for="kit-email">Email <span class="field__optional">read-only from session</span></label>
+                <input class="input" id="kit-email" type="email" value="rahim@example.com" readonly>
+              </div>
+              <div class="field">
+                <label class="field__label" for="kit-district">Delivery district</label>
+                <div class="select-wrap">
+                  <select class="select" id="kit-district">
+                    <option>Dhaka</option><option>Chattogram</option><option>Rajshahi</option><option>Khulna</option><option>Sylhet</option><option>Rangpur</option>
+                  </select>
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                </div>
+                <span class="field__hint">All 64 districts are listed in production.</span>
+              </div>
+              <div class="field field--error">
+                <label class="field__label" for="kit-phone">Phone</label>
+                <input class="input" id="kit-phone" type="tel" value="01712" aria-invalid="true" aria-describedby="kit-phone-error">
+                <span class="field__error" id="kit-phone-error"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>Enter a valid 11-digit Bangladeshi mobile number.</span>
+              </div>
+              <div class="field field--full">
+                <label class="field__label" for="kit-address">Delivery address</label>
+                <textarea class="textarea" id="kit-address" rows="2">House 14, Road 7, Dhanmondi, Dhaka 1209</textarea>
+                <span class="field__hint">House, road, area and any landmark that helps the rider find you on harvest week.</span>
+              </div>
+              <label class="check field--full">
+                <input type="checkbox" checked>
+                <span>I understand this is a pre-order for an upcoming harvest and delivery begins after the harvest date.</span>
+              </label>
+            </div>
+          </article>
+
+          <!-- Status system -->
+          <article class="kit-card kit-card--status reveal">
+            <div class="kit-card__head">
+              <h3 class="kit-card__title">Status system</h3>
+              <span class="kit-card__meta">StatusBadge · single source of truth</span>
+            </div>
+            <div class="status-board">
+              <div class="status-group">
+                <div class="status-group__name"><span>Order status</span><code>orders.status</code></div>
+                <div class="status-group__list">
+                  <span class="status status--neutral">Pending</span>
+                  <span class="status status--info">Confirmed</span>
+                  <span class="status status--warn">Dispatched</span>
+                  <span class="status status--success">Delivered</span>
+                  <span class="status status--danger">Failed</span>
+                  <span class="status status--rose">Cancelled</span>
+                </div>
+              </div>
+              <div class="status-group">
+                <div class="status-group__name"><span>Payment status</span><code>orders.paymentStatus</code></div>
+                <div class="status-group__list">
+                  <span class="status status--neutral">Unpaid</span>
+                  <span class="status status--success">Paid</span>
+                  <span class="status status--refund">Refund pending</span>
+                </div>
+              </div>
+              <div class="status-group">
+                <div class="status-group__name"><span>Payment record</span><code>payments.status</code></div>
+                <div class="status-group__list">
+                  <span class="status status--success status--plain">VALID</span>
+                  <span class="status status--danger status--plain">FAILED</span>
+                  <span class="status status--rose status--plain">CANCELLED</span>
+                </div>
+              </div>
+              <div class="status-group">
+                <div class="status-group__name"><span>Batch status</span><code>batches.status</code></div>
+                <div class="status-group__list">
+                  <span class="status status--success">Open</span>
+                  <span class="status status--info">Dispatched</span>
+                  <span class="status status--success">Delivered</span>
+                  <span class="status status--rose">Cancelled</span>
+                  <span class="status status--neutral">Sold out</span>
+                  <span class="status status--rose">Harvest passed</span>
+                </div>
+              </div>
+            </div>
+            <p class="status-usenote"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg><span>Render every state through one <code>StatusBadge</code> component. Order <em>Confirmed</em> and batch <em>Dispatched</em> share the info blue; <em>Refund pending</em> gets its own clay tone; <em>Sold out</em> is a derived neutral state, never a batch status.</span></p>
+          </article>
+
+          <!-- Steps + feedback -->
+          <article class="kit-card kit-card--steps reveal">
+            <div class="kit-card__head">
+              <h3 class="kit-card__title">Steps &amp; feedback</h3>
+              <span class="kit-card__meta">Real sequence only</span>
+            </div>
+            <ol class="steps steps--two">
+              <li class="step"><div class="step__head"><span class="step__num">1</span><span class="step__line"></span></div><span class="step__title">Choose a harvest</span><span class="step__desc">Compare crop, grower and harvest window.</span></li>
+              <li class="step"><div class="step__head"><span class="step__num">2</span><span class="step__line"></span></div><span class="step__title">Pre-order in kg</span><span class="step__desc">Pick your weight above the grower's minimum.</span></li>
+              <li class="step"><div class="step__head"><span class="step__num">3</span><span class="step__line"></span></div><span class="step__title">Pay securely</span><span class="step__desc">Checkout runs through SSLCommerz.</span></li>
+              <li class="step"><div class="step__head"><span class="step__num">4</span><span class="step__line"></span></div><span class="step__title">Delivered after harvest</span><span class="step__desc">Packed on picking day and sent to your door.</span></li>
+            </ol>
+            <div class="kit-feedback">
+              <div class="alert alert--warn" role="note">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+                <div class="alert__body"><strong class="alert__title">Verification pending</strong>Your account is waiting for admin verification. You can create batches after you are verified.</div>
+              </div>
+              <div class="toast" role="status">
+                <span class="toast__icon"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
+                <div class="toast__body"><strong class="toast__title">Harvest reserved.</strong><span class="toast__desc">10 kg of Himsagar Mango is held for harvest day, 10 June 2027.</span></div>
+                <button class="icon-btn toast__close" type="button" aria-label="Dismiss notification" data-dismiss-toast><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Edge states -->
+          <article class="kit-card kit-card--edges reveal">
+            <div class="kit-card__head">
+              <h3 class="kit-card__title">Batch card edge states &amp; small patterns</h3>
+              <span class="kit-card__meta">Equal heights · 16:10 media · disabled CTA carries the reason</span>
+            </div>
+            <div class="edge-grid">
+              <article class="batch-card batch-card--soldout">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-mango.webp" alt="A basket of ripe mangoes at a market" loading="lazy" width="1200" height="750">
+                  <span class="status status--neutral batch-card__status">Sold out</span>
+                  <span class="batch-card__cat">Fruit</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Rajshahi · Barind Mango Growers</p>
+                  <h4 class="batch-card__title">Ashwina Mango</h4>
+                  <p class="batch-card__desc">The orchard's late-season second flush sold out in nine days.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">25 Jun 2027</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">5 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span><strong>0 kg</strong> of 300 kg left</span><span>0%</span></div>
+                    <div class="progress" aria-hidden="true"><span class="progress__bar" style="--value:0%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>110</span><span class="price__unit">/ kg</span></span>
+                    <button class="btn btn--outline btn--sm" type="button" disabled>Sold out</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="batch-card batch-card--passed">
+                <div class="batch-card__media">
+                  <img src="assets/images/batch-lychee.webp" alt="Ripe lychees hanging in clusters on the branch" loading="lazy" width="1200" height="750">
+                  <span class="status status--rose batch-card__status">Harvest passed</span>
+                  <span class="batch-card__cat">Fruit</span>
+                </div>
+                <div class="batch-card__body">
+                  <p class="batch-card__origin"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Dinajpur · Dinajpur Lychee Orchard</p>
+                  <h4 class="batch-card__title">Bombai Lychee — 2026</h4>
+                  <p class="batch-card__desc">Last season's lychee window closed on 2 June 2026.</p>
+                  <div class="batch-card__meta">
+                    <div class="leader-row"><span class="leader-row__label">Harvest</span><span class="leader-row__rule"></span><span class="leader-row__value">02 Jun 2026</span></div>
+                    <div class="leader-row"><span class="leader-row__label">Minimum order</span><span class="leader-row__rule"></span><span class="leader-row__value">2 kg</span></div>
+                  </div>
+                  <div class="batch-card__stock">
+                    <div class="stock-line"><span>26 kg left at close · <strong>sold out</strong></span><span>100%</span></div>
+                    <div class="progress progress--rose" aria-hidden="true"><span class="progress__bar" style="--value:100%"></span></div>
+                  </div>
+                  <div class="batch-card__foot">
+                    <span class="price"><span class="price__amount"><span class="currency">৳</span>220</span><span class="price__unit">/ kg</span></span>
+                    <button class="btn btn--outline btn--sm" type="button" disabled>Booking closed</button>
+                  </div>
+                </div>
+              </article>
+
+              <div class="edge-extras">
+                <div class="edge-extra">
+                  <div class="edge-extra__title">Stock meters <span>progress</span></div>
+                  <div class="meter-list">
+                    <div class="meter-row"><span>Himsagar Mango</span><strong>84% left</strong><div class="progress"><span class="progress__bar" style="--value:84%"></span></div></div>
+                    <div class="meter-row"><span>Sylhet Pineapple</span><strong>15% left</strong><div class="progress progress--warn"><span class="progress__bar" style="--value:15%"></span></div></div>
+                  </div>
+                </div>
+                <div class="edge-extra">
+                  <div class="edge-extra__title">Pagination <span>9 per page</span></div>
+                  <nav class="pagination" aria-label="Pagination example">
+                    <button class="page-btn" type="button" disabled aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+                    <button class="page-btn" type="button" aria-current="page">1</button>
+                    <button class="page-btn" type="button">2</button>
+                    <button class="page-btn" type="button">3</button>
+                    <span class="page-gap">…</span>
+                    <button class="page-btn" type="button">6</button>
+                    <button class="page-btn" type="button" aria-label="Next page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+                  </nav>
+                </div>
+                <div class="edge-extra">
+                  <div class="edge-extra__title">Empty state <span>filtered list</span></div>
+                  <div class="mini-empty">
+                    <span class="empty-state__icon"><svg class="icon" aria-hidden="true"><use href="#i-basket"></use></svg></span>
+                    <span>No harvests match those filters yet. Clear one or two, or browse every open batch.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTIONS -->
+  </main>
+
+  <footer class="spec-footer">
+    <div class="container spec-footer__inner">
+      <span><strong>KrishiHaat Design System</strong> · The Harvest Ledger · v1.0 — December 2026</span>
+      <span>Specification: <code>DESIGN_SYSTEM.md</code> · Tokens: <code>tokens.json</code> · <a href="#top">Back to top ↑</a></span>
+    </div>
+  </footer>
+
+  <div class="demo-toast-region" id="demo-toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
