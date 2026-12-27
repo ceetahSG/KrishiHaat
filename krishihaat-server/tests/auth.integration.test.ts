@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { MongoClient } from "mongodb";
 import mongoose from "mongoose";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { createApp } from "../src/app.js";
+import { createApp } from "../src/express-app.js";
 import { createAuth, type AuthConfig } from "../src/modules/auth/auth.js";
 
 const mongoUri = process.env.AUTH_TEST_MONGODB_URI;

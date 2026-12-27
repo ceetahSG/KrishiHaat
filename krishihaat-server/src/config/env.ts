@@ -193,7 +193,7 @@ const sandboxFlagSchema = z
 export const envSchema = z
   .object({
     NODE_ENV: nodeEnvSchema,
-    PORT: portSchema,
+    PORT: portSchema.default(5000),
     MONGODB_URI: mongoUriSchema,
     CLIENT_URL: originUrlSchema("CLIENT_URL"),
     SERVER_URL: originUrlSchema("SERVER_URL"),

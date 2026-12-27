@@ -14,7 +14,7 @@ KrishiHaat is two apps in one GitHub project:
 | Folder | App | Local URL | Production host |
 |---|---|---|---|
 | `krishihaat-client/` | Next.js 16 App Router (React 19, TypeScript) | `http://localhost:3000` | Vercel recommended; URL not assigned |
-| `krishihaat-server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Render recommended; URL not assigned |
+| `krishihaat-server/` | Express 5 + TypeScript ESM + Mongoose 9 + Better Auth | `http://localhost:5000` | Vercel Function ready; deployment not verified |
 | docs (`*.md`) | These documents | — | — |
 
 **Install / accounts needed before implementation starts:**
@@ -24,7 +24,7 @@ KrishiHaat is two apps in one GitHub project:
 - **Google Cloud** project with OAuth 2.0 Web client (for Google login).
 - **SSLCommerz sandbox** merchant account (`store_id` + `store_passwd`); project stays in sandbox mode.
 - **Google AI Studio** API key for Gemini (server-side only).
-- Accounts on **Render** (API) and **Vercel** (client) for deployment.
+- A **Vercel** account for the client and optionally the API, or **Render** for the API.
 
 Package versions are recorded in each app's `package.json` and lockfile. The client and server package manifests and lockfiles are in their respective folders.
 
@@ -32,16 +32,16 @@ Package versions are recorded in each app's `package.json` and lockfile. The cli
 
 ## 2. Environment Variables
 
-Server variables live in `krishihaat-server/.env` (local) and Render → Environment (production). Client variables live in `krishihaat-client/.env.local` (local) and Vercel → Project Settings → Environment Variables (production). `.env` and `.env.local` are gitignored; `.env.example` files are committed with placeholder values only.
+Server variables live in `krishihaat-server/.env` (local) and the selected server host's environment settings (production). Client variables live in `krishihaat-client/.env.local` (local) and Vercel → Project Settings → Environment Variables (production). `.env` and `.env.local` are gitignored; `.env.example` files are committed with placeholder values only.
 
 `krishihaat-server/src/config/env.ts` validates every variable below with Zod at boot and exits with a clear message listing missing/invalid names. The client validates `NEXT_PUBLIC_API_URL` at startup/build (`krishihaat-client/src/lib/api-client.ts` / `auth-client.ts`). URL variables must be **absolute, `http(s)://`, and have no trailing slash**.
 
-### 2.1 Server (`krishihaat-server/.env` / Render)
+### 2.1 Server (`krishihaat-server/.env` / production server)
 
 | Variable | Required | Local example | Production example | Validation / notes |
 |---|---|---|---|---|
 | `NODE_ENV` | yes | `development` | `production` | enum `development \| production \| test`; drives secure cookies, Better Auth limiter, error verbosity |
-| `PORT` | yes | `5000` | Render-provided (fallback `10000`) | integer 1–65535; server listens on `0.0.0.0` |
+| `PORT` | no | `5000` | Not used by Vercel Functions | Optional integer 1–65535; defaults to `5000` for local and traditional Node hosting |
 | `MONGODB_URI` | yes | `mongodb+srv://krishihaat_app:…@cluster0.xxxxx.mongodb.net/krishihaat?retryWrites=true&w=majority` | Atlas SRV URI for production DB | Must include database name `krishihaat`; Atlas replica set (transactions). Never commit. |
 | `CLIENT_URL` | yes | `http://localhost:3000` | Final HTTPS frontend origin (not assigned) | Exact client origin. Used in CORS allowlist, Better Auth `trustedOrigins`, payment callback redirects, Google callback target. No trailing slash. |
 | `SERVER_URL` | yes | `http://localhost:5000` | Final HTTPS API origin (not assigned) | Public API origin; used to build SSLCommerz `success_url`/`fail_url`/`cancel_url`. No trailing slash. |
@@ -102,7 +102,7 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 
 1. Create a free M0 cluster (replica set; required for Better Auth transactions when `client` is passed to `mongodbAdapter`).
 2. Database Access → add a dedicated user with **Read and write to any database** restricted to the `krishihaat` database (or `readWrite` on `krishihaat`); use a strong random password.
-3. Network Access → allow Render egress. Render free instances do not guarantee a static outbound IP, so `0.0.0.0/0` is often necessary; document this trade-off and rely on strong credentials + Atlas alerts (use Render static outbound IPs if available). For local dev, add your current IP.
+3. Network Access → allow egress from the selected API host. If that host does not provide a stable outbound IP, a broader Atlas IP rule may be necessary; document the trade-off and rely on strong credentials + Atlas alerts. For local dev, add your current IP.
 4. Copy the SRV connection string, include database name `/krishihaat` before `?`, set as `MONGODB_URI`.
 5. Collections and indexes are created during API startup (`Model.init()` + Better Auth). Demo records are optional and created only when the seed script is explicitly run.
 
@@ -217,7 +217,7 @@ The local server integration suite passed 36 tests with a disposable MongoDB rep
 | SSLCommerz callbacks | `http://localhost:5000/api/payments/{success,fail,cancel}` | `${SERVER_URL}/api/payments/{success,fail,cancel}` after assigning the API origin |
 | MongoDB | local replica set or dev Atlas cluster | production Atlas cluster (`krishihaat` DB, least-privilege user) |
 | Seed | run locally after setup | run once against production Atlas before submission |
-| API host | local Node process | Render Web Service (Node 22) |
+| API host | local Node process | Vercel Function (Node 22; prepared, not deployed) or Render Web Service |
 | Client host | local Next dev | Vercel (Next.js 16) |
 
 There is no production deployment configured. Preview deployments require explicit CORS and Better Auth trusted-origin configuration; wildcard origins are not allowed.
@@ -229,10 +229,10 @@ There is no production deployment configured. Preview deployments require explic
 ### 6.1 Order of provisioning
 
 1. **Atlas:** create production cluster/DB/user/network rule → `MONGODB_URI`.
-2. **Render (server):** create a Web Service from the `ceetahSG/KrishiHaat` GitHub project; set Root Directory to `krishihaat-server`. The root `render.yaml` provides a blueprint with the build/start commands, health check, and secret placeholders. Add all required values from §2.1 before deployment; `CLIENT_URL`, `SERVER_URL`, and `BETTER_AUTH_URL` must use the final HTTPS origins and the latter two must match.
+2. **Server:** choose a provider. For Vercel, import the `ceetahSG/KrishiHaat` project and set Root Directory to `krishihaat-server`; `src/app.ts` is the Express Function entry, with `npm run build` as the build command and no custom start command or `PORT`. For Render, use the root `render.yaml` blueprint. Add all required values from §2.1; `CLIENT_URL`, `SERVER_URL`, and `BETTER_AUTH_URL` must use the final HTTPS origins and the latter two must match.
 3. **Vercel (client):** import the same GitHub project; set Root Directory to `krishihaat-client`; framework Next.js; add `NEXT_PUBLIC_API_URL` with the deployed API origin before build.
 4. **Google Cloud:** add production JavaScript origin (`CLIENT_URL`) and redirect URI (`${BETTER_AUTH_URL}/api/auth/callback/google`); add test users if consent screen is in Testing.
-5. **Server env fix-up:** if Vercel assigned a different final domain, update `CLIENT_URL` on Render and redeploy (CORS/trustedOrigins/callbacks read env at boot).
+5. **Server env fix-up:** update `CLIENT_URL` on the selected server host and redeploy (CORS/trustedOrigins/callbacks read env at boot).
 6. **Production seed:** do not seed production by default. Only after explicit authorization, provide unique test-only credentials through secure process environment variables, set `SEED_CONFIRMATION=SEED_DEMO_DATA`, run the seed against the intended database, and verify fixture markers and account access. Never copy those passwords into docs or source.
 7. **SSLCommerz sandbox test on production:** place a test order; verify callback hits `https://<server>/api/payments/success`, redirects to `https://<client>/payment/success?orderId=…&result=…`, order/payment/stock update; repeat fail and cancel; test sold-out and concurrency path (see `DEVELOPMENT_PLAN.md §6`).
 8. **Hard reload / deep-link test:** login and reload every route (`/dashboard/user/orders`, `/batches/[id]`, filtered `/batches?...`, `/payment/success?...`, etc.) — no bounce to login on private reload; unknown route shows custom 404.
@@ -255,9 +255,17 @@ There is no production deployment configured. Preview deployments require explic
 - `next.config.ts`: images remote patterns for stock/demo image hosts used in seed and allowed profile/batch/crop image URLs, or use plain `<img>` with `eslint-disable` as needed; consistent rendering. (No file uploads or image optimization service required; D6.)
 - Vercel domain must exactly match `CLIENT_URL` on the server (no `www` mismatch unless both configured deliberately).
 
-### 6.4 Domain change checklist
+### 6.4 Vercel backend details
 
-Whenever the client origin changes: update `CLIENT_URL` on Render → redeploy server; update Google OAuth JS origin; update SSLCommerz nothing (callbacks are on server); verify CORS/trustedOrigins/Google login and payment redirects. Whenever the server origin changes: update `SERVER_URL` and `BETTER_AUTH_URL` on Render; update `NEXT_PUBLIC_API_URL` on Vercel and redeploy; update Google OAuth redirect URI; callbacks automatically use the new `SERVER_URL`; existing JWTs become invalid (issuer/audience changed) — log in again.
+- Create a separate Vercel project from the same GitHub repository with Root Directory `krishihaat-server`; use Node.js 22.x.
+- The default Express Function is `src/app.ts`; use `npm run build` and leave the start command unset. `PORT` is not needed for function execution.
+- Configure every required variable from §2.1 in the backend project's environment. `SERVER_URL` and `BETTER_AUTH_URL` must be the deployed backend origin; `CLIENT_URL` must be the deployed frontend origin.
+- MongoDB connections and the application bootstrap are reused within a warm function instance. Atlas must allow connections from the selected Vercel deployment; confirm networking and database transaction support.
+- This repository change prepares the Express adapter but does not verify a Vercel deployment. Test function duration limits, cold starts, authentication callbacks, and SSLCommerz sandbox redirects after deployment.
+
+### 6.5 Domain change checklist
+
+Whenever the client origin changes: update `CLIENT_URL` on the selected server host and redeploy; update Google OAuth JS origin; verify CORS/trustedOrigins/Google login and payment redirects. Whenever the server origin changes: update `SERVER_URL` and `BETTER_AUTH_URL` on the server host; update `NEXT_PUBLIC_API_URL` on Vercel and redeploy; update Google OAuth redirect URI; callbacks automatically use the new `SERVER_URL`; existing JWTs become invalid (issuer/audience changed) — log in again.
 
 ---
 

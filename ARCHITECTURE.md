@@ -13,7 +13,7 @@ KrishiHaat is a decoupled two-app system plus managed services:
 
 ```
 ┌──────────────────────────────┐         HTTPS / JSON          ┌───────────────────────────────────┐
-│  krishihaat-client/ (Vercel) │   Authorization: Bearer JWT   │  krishihaat-server/ (Render)      │
+│  krishihaat-client/ (Vercel) │   Authorization: Bearer JWT   │  krishihaat-server/ (Vercel Fn)   │
 │  Next.js 16 App Router       │ ────────────────────────────▶ │  Node 22 · Express 5 · TS (ESM)   │
 │  React 19 · TypeScript       │ ◀──────────────────────────── │  Feature modules (exactly 8):     │
 │  Tailwind + shadcn/ui        │   CORS (CLIENT_URL) +         │   auth · user · crop · batch      │
@@ -432,15 +432,15 @@ Both stacks use the same MongoDB database (`MONGODB_URI`, database name `krishih
 
 | Concern | File (`krishihaat-server/src/`) | Configuration |
 |---|---|---|
-| App models | `config/db.ts` | `mongoose.connect(env.MONGODB_URI)`; default Mongoose connection used by all five models/services |
-| Better Auth adapter | `config/mongo-client.ts` | one module-level `new MongoClient(env.MONGODB_URI)`; exports `mongoClient` and `authDb = mongoClient.db()`; `modules/auth/auth.ts` calls `mongodbAdapter(authDb, { client: mongoClient })` |
+| App models | `config/db.ts` | Cached in-flight `mongoose.connect(env.MONGODB_URI)`; default Mongoose connection used by all five models/services |
+| Better Auth adapter | `config/mongo-client.ts` | One module-level `MongoClient` and cached connection promise; exports the shared client and auth database for `mongodbAdapter(authDb, { client: mongoClient })` |
 | Env validation | `config/env.ts` | Zod-parsed environment, validated once at import/boot; exits with a readable message listing missing/invalid variable **names** (never values) |
 
-- **Startup (`server.ts`):** validate `env` → `await connectMongo()` (Mongoose) → `await mongoClient.connect()` (native client) → `await Promise.all([User.init(), Crop.init(), Batch.init(), Order.init(), Payment.init()])` so unique/partial indexes exist before traffic → `app.listen(env.PORT, "0.0.0.0")`. Better Auth's adapter creates its own indexes for auth collections when the instance initializes. Any failure logs a sanitized reason and exits non-zero.
+- **Startup (`bootstrap.ts`):** the local `server.ts` listener and Vercel `app.ts` entry share a cached bootstrap promise: validate env → connect Mongoose and the native client → initialize model indexes once for the warm runtime → create Better Auth and Express. Local development listens on `PORT` (default `5000`); the Vercel entry exports an Express app and does not create a listener. Failed initialization clears the bootstrap promise so a later invocation can retry.
 - **Shutdown (`SIGTERM`/`SIGINT`):** stop accepting HTTP connections (`server.close`), then close Mongoose (`mongoose.connection.close()`), then the native client (`mongoClient.close()`); with a force-exit timeout (~10 s).
 - **Seed (`seed/seed.ts`):** `npm run seed` performs the same env validation, opens both connections, runs the idempotent seed (accounts through `auth.api.signUpEmail`, then Mongoose patches), calls `init()` on the five models, closes both clients and exits. `npm run seed -- --reset` deletes the documents in the five application collections and the Better Auth collections first (never drops the database).
 - **Payment allocation does not use a multi-document transaction:** after SSLCommerz validation, the unique VALID-payment index claims an order once, then `Batch.findOneAndUpdate({ _id, status: "open", availableKg: { $gte: quantityKg } }, { $inc: { availableKg: -quantityKg } })` allocates inventory atomically. This single-document atomicity plus the unique claim prevents overselling and duplicate deductions without a replica-set transaction requirement; no JavaScript read/modify/save is used. Better Auth still uses MongoDB transactions, so the application deployment remains a replica set as documented in §8.1. The accepted crash window between payment claim, stock allocation, and order finalization remains documented in §9.4.
-- Both connections are created once per process and reused (module-level singletons); no per-request clients.
+- Both database clients and their in-flight connection promises are module-level singletons reused across warm invocations; requests do not create or disconnect clients.
 
 ### 8.2 Models
 Five Mongoose models exactly as specified in `DATABASE.md` (`User`, `Crop`, `Batch`, `Order`, `Payment`), one per owning module, with indexes as listed there. `User` is `strict: false, timestamps: false` so it never fights Better Auth's writes.
@@ -593,13 +593,14 @@ Buyer (/assistant) ──POST /api/ai/chat { message }──▶ verifyToken → 
 | Component | Host | Configuration |
 |---|---|---|
 | Client | Vercel (Next.js 16) | Import GitHub repo `krishihaat-client`; Root Directory = repository root (`.`); env `NEXT_PUBLIC_API_URL=https://<server-host>`; no secrets in the client; production domain e.g., `https://krishihaat.vercel.app` |
-| Server | Render Web Service (Node 22) | Import GitHub repo `krishihaat-server`; Root Directory = repository root (`.`); build `npm ci && npm run build`; start `npm start` (`node dist/server.js`); health check `GET /api/health`; env from `ENVIRONMENT.md §2.1`; `SERVER_URL`, `BETTER_AUTH_URL`, `CLIENT_URL` absolute HTTPS |
-| Database | MongoDB Atlas (M0 replica set) | DB `krishihaat`; least-privilege user (`readWrite` on the DB); Render egress allowed; `npm run seed` once against Atlas |
+| Server | Vercel Function (Node 22) | Import GitHub repo `KrishiHaat`; Root Directory = `krishihaat-server`; Express entry is `src/app.ts`; build with `npm run build`; no listener or `PORT` required; env from `ENVIRONMENT.md §2.1`; `SERVER_URL`, `BETTER_AUTH_URL`, `CLIENT_URL` absolute HTTPS |
+| Server alternative | Render Web Service (Node 22) | Root Directory = `krishihaat-server`; build `npm ci && npm run build`; start `npm start` (`node dist/server.js`); health check `GET /api/health`; `PORT` defaults to `5000` locally |
+| Database | MongoDB Atlas (M0 replica set) | DB `krishihaat`; least-privilege user (`readWrite` on the DB); allow egress from the selected server host; `npm run seed` once against Atlas |
 | OAuth | Google Cloud Console | Authorized JS origin `CLIENT_URL`; redirect URI `${BETTER_AUTH_URL}/api/auth/callback/google` |
 | Payments | SSLCommerz sandbox | Store credentials in server env; callback URLs `${SERVER_URL}/api/payments/{success,fail,cancel}` |
 | AI | Google AI Studio key | `GEMINI_API_KEY` and `GEMINI_MODEL` only in server env |
 
-**Deployment checklist (see `ENVIRONMENT.md §6`):** CORS origin == `CLIENT_URL`; Better Auth `trustedOrigins` includes `CLIENT_URL`; SSLCommerz URLs point to the deployed server; hard reload works on every route (client guards rely on `/api/auth/get-session` with credentials); server runs with ESM + Express 5 wildcard; indexes initialised; seed executed; Render cold-start handled by client skeletons and optional uptime ping to `/api/health`.
+**Deployment checklist (see `ENVIRONMENT.md §6`):** CORS origin == `CLIENT_URL`; Better Auth `trustedOrigins` includes `CLIENT_URL`; SSLCommerz URLs point to the deployed server; hard reload works on every route (client guards rely on `/api/auth/get-session` with credentials); Express 5 wildcard routes and model indexes initialize; seed executed. The Vercel Function adapter is prepared but deployment and provider-specific timeout behavior remain unverified.
 
 ---
 
@@ -631,7 +632,7 @@ Buyer (/assistant) ──POST /api/ai/chat { message }──▶ verifyToken → 
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Cross-site auth cookies blocked (Safari ITP / strict privacy) — option D1-A | Google login / session fails on some browsers | Documented fallback: Vercel `/api/*` rewrite proxy (D1-B) makes cookies first-party; test in Chrome + Safari before submission |
-| Render free-tier cold start / 50 s+ spin-up | Slow first page, SSR fetch timeout | Client skeletons; SSR fetches use `AbortSignal.timeout(8000)` and render graceful empty states; optional external ping to `/api/health`; API on paid/always-on instance if available |
+| Serverless cold start / function duration limits | First request includes database, auth, and model-index initialization; long payment or AI calls may exceed the configured function duration | Reuse module-level bootstrap and database clients across warm invocations; verify the selected Vercel plan's duration limits and exercise cold-start/payment/AI paths after deployment |
 | SSLCommerz sandbox flakiness / validator timeouts | Payments stuck pending | Never mark failed on validator network error; idempotent callbacks; optional IPN + reconciliation (D7); show "check My Orders" copy |
 | Double callback / concurrent payers for last kg | Overselling / double decrement | Unique partial index claim + atomic conditional `$inc`; duplicate path never decrements; concurrency test script |
 | Role escalation through Better Auth additional fields | Attacker becomes admin | Create sanitization, update block hook, DB lookup per request, admin verify endpoint limited to `isVerified` on operators |
