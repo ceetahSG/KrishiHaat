@@ -179,7 +179,7 @@
   border: 1px solid var(--border-on-dark) !important;
   border-radius: var(--radius-md) !important;
   background: var(--color-forest-deep) !important;
-  color: var(--color-rice) !important;
+  color: #ffffff !important;
   box-shadow: var(--shadow-float) !important;
   font-family: var(--font-sans) !important;
   font-size: 0.8125rem !important;
@@ -187,10 +187,10 @@
 }
 .kh-toast [data-title] {
   font-weight: 650;
-  color: var(--color-rice);
+  color: #ffffff !important;
 }
 .kh-toast [data-description] {
-  color: var(--text-on-dark-soft);
+  color: #ffffff !important;
 }
 .kh-toast [data-button] {
   border-radius: var(--radius-xs);
