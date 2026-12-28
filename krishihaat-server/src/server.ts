@@ -29,7 +29,9 @@ async function shutdown(reason: string): Promise<void> {
   logger.info("Shutting down server", { reason, exitCode });
 
   const forceExit = setTimeout(() => {
-    logger.error("Graceful shutdown timed out", { timeoutMs: SHUTDOWN_TIMEOUT_MS });
+    logger.error("Graceful shutdown timed out", {
+      timeoutMs: SHUTDOWN_TIMEOUT_MS,
+    });
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS);
 
@@ -47,7 +49,10 @@ async function shutdown(reason: string): Promise<void> {
     process.exit(exitCode);
   } catch (error) {
     clearTimeout(forceExit);
-    logger.error("Error during shutdown", { reason, error: serializeError(error) });
+    logger.error("Error during shutdown", {
+      reason,
+      error: serializeError(error),
+    });
     process.exit(1);
   }
 }
@@ -110,7 +115,9 @@ if (process.env.VERCEL !== "1") {
   });
 
   process.on("unhandledRejection", (reason: unknown) => {
-    logger.error("Unhandled promise rejection", { error: serializeError(reason) });
+    logger.error("Unhandled promise rejection", {
+      error: serializeError(reason),
+    });
     initiateShutdown("unhandledRejection", 1);
   });
 
