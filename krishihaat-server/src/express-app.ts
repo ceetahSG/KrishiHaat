@@ -1,9 +1,12 @@
 import cors from "cors";
 import express, { type Express } from "express";
-import helmet from "helmet";
+
 import { toNodeHandler } from "better-auth/node";
 import type { Env } from "./config/env.js";
-import { createErrorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import {
+  createErrorHandler,
+  notFoundHandler,
+} from "./middlewares/error-handler.js";
 import { requestLogger } from "./middlewares/request-logger.js";
 import type { Auth } from "./modules/auth/auth.js";
 import { createApiRouter } from "./routes/index.js";
@@ -31,7 +34,7 @@ export function createApp(
   app.set("trust proxy", 1);
 
   app.use(requestLogger);
-  app.use(helmet());
+
   app.use(
     cors({
       origin: [config.CLIENT_URL],
@@ -50,7 +53,9 @@ export function createApp(
   app.use("/api", createApiRouter(config));
 
   app.use(notFoundHandler);
-  app.use(createErrorHandler({ isProduction: config.NODE_ENV === "production" }));
+  app.use(
+    createErrorHandler({ isProduction: config.NODE_ENV === "production" }),
+  );
 
   return app;
 }
