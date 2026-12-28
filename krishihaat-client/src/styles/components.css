@@ -749,6 +749,7 @@
 }
 @media (max-width: 767px) {
   .kh-nav__links, .kh-nav__actions .nav-auth { display: none; }
+  .kh-nav__links + .kh-nav__actions { margin-left: auto; }
   .kh-nav__toggle {
     display: inline-grid;
     place-items: center;
