@@ -11,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useLogout } from "@/components/auth/use-logout";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   DropdownMenu,
@@ -71,10 +72,12 @@ export function DashboardTopbar({
         <span>Public site</span>
       </Link>
 
+      <ThemeToggle />
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            className="kh-topbar__user cursor-pointer rounded-[0.65rem] transition-colors hover:bg-harvest-husk/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-harvest-forest"
+            className="kh-topbar__user cursor-pointer rounded-[0.65rem] transition-colors hover:bg-harvest-husk/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-harvest-brand"
             type="button"
             title="Account menu"
           >

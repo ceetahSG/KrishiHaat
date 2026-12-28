@@ -32,7 +32,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
     <h3
       data-slot="card-title"
       className={cn(
-        "font-display text-[1.2rem] leading-tight font-[570] tracking-[-0.015em] text-harvest-forest-deep",
+        "font-display text-[1.2rem] leading-tight font-[570] tracking-[-0.015em] text-harvest-strong",
         className,
       )}
       {...props}
@@ -78,7 +78,7 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-footer"
       className={cn(
-        "flex items-center justify-between gap-3 border-t border-border bg-[rgba(250,246,238,0.5)] px-5 py-2.5 text-xs text-harvest-ink-soft",
+        "flex items-center justify-between gap-3 border-t border-border bg-[var(--overlay-tint)] px-5 py-2.5 text-xs text-harvest-ink-soft",
         className,
       )}
       {...props}

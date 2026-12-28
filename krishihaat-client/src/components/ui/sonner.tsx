@@ -1,15 +1,18 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 /**
- * The Harvest Ledger is a light-only system, so the toaster is pinned to light
- * tokens rather than coupled to next-themes. Styling lives in globals.css.
+ * Toasts keep the dark forest ledger surface in both themes; only Sonner's
+ * own theme flag follows the resolved color scheme. Styling lives in globals.css.
  */
 function Toaster({ ...props }: ToasterProps) {
+  const { resolvedTheme } = useTheme();
+
   return (
     <Sonner
-      theme="light"
+      theme={resolvedTheme === "light" ? "light" : "dark"}
       position="top-right"
       closeButton
       className="toaster group"
@@ -32,7 +35,7 @@ function Toaster({ ...props }: ToasterProps) {
         {
           "--normal-bg": "var(--color-forest-deep)",
           "--normal-text": "var(--color-rice)",
-          "--normal-border": "rgba(250, 246, 238, 0.14)",
+          "--normal-border": "var(--border-on-dark)",
           "--border-radius": "var(--radius-md)",
         } as React.CSSProperties
       }

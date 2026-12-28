@@ -33,7 +33,7 @@ export function ForbiddenState({
       <p className="eyebrow mb-0">403 · Forbidden</p>
       <h1
         id="forbidden-title"
-        className="font-display text-[clamp(1.8rem,1.4rem+1.4vw,2.4rem)] leading-[1.08] font-[560] tracking-[-0.02em] text-harvest-forest-deep"
+        className="font-display text-[clamp(1.8rem,1.4rem+1.4vw,2.4rem)] leading-[1.08] font-[560] tracking-[-0.02em] text-harvest-strong"
       >
         You don&apos;t have access to this page.
       </h1>

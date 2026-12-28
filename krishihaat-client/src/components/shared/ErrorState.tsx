@@ -46,7 +46,7 @@ export function ErrorState({
       <p className="eyebrow mb-0">Something went wrong</p>
       <h1
         id="error-state-title"
-        className="font-display text-[clamp(1.6rem,1.3rem+1.3vw,2.2rem)] leading-[1.08] font-[560] tracking-[-0.02em] text-harvest-forest-deep"
+        className="font-display text-[clamp(1.6rem,1.3rem+1.3vw,2.2rem)] leading-[1.08] font-[560] tracking-[-0.02em] text-harvest-strong"
       >
         {title}
       </h1>

@@ -215,7 +215,7 @@ export function UserOverviewClient() {
                         <td>
                           <Link
                             href={`/batches/${order.batchId}`}
-                            className="font-semibold text-harvest-forest hover:underline"
+                            className="font-semibold text-harvest-brand hover:underline"
                           >
                             {order.batchTitle}
                           </Link>
@@ -231,7 +231,7 @@ export function UserOverviewClient() {
                         <td>
                           <StatusBadge tone={paymentBadge.tone} label={paymentBadge.label} />
                           {order.isTestFixture ? (
-                            <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                            <div className="mt-1 text-xs font-semibold text-harvest-warning">
                               Demo fixture — not a real payment
                             </div>
                           ) : null}

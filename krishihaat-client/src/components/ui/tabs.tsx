@@ -62,7 +62,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-harvest-ink-soft transition-colors outline-none hover:text-harvest-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-harvest-mango-ink disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-harvest-cotton data-[state=active]:font-semibold data-[state=active]:text-harvest-forest-deep data-[state=active]:shadow-[var(--shadow-xs)]",
+        "inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-medium whitespace-nowrap text-harvest-ink-soft transition-colors outline-none hover:text-harvest-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-harvest-mango-ink disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-harvest-cotton data-[state=active]:font-semibold data-[state=active]:text-harvest-strong data-[state=active]:shadow-[var(--shadow-xs)]",
         "group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:border-b-2 group-data-[variant=line]/tabs-list:border-transparent group-data-[variant=line]/tabs-list:px-3 group-data-[variant=line]/tabs-list:py-2 group-data-[variant=line]/tabs-list:data-[state=active]:border-harvest-mango group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none",
         className,
       )}

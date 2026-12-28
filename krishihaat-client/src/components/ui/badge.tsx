@@ -7,11 +7,11 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-harvest-forest text-harvest-rice",
+        default: "bg-harvest-brand-surface text-harvest-rice",
         tag: "tag",
-        secondary: "bg-harvest-husk text-harvest-forest-deep",
+        secondary: "bg-harvest-husk text-harvest-strong",
         outline:
-          "border border-harvest-chaff bg-harvest-cotton text-harvest-forest-deep",
+          "border border-harvest-chaff bg-harvest-cotton text-harvest-strong",
         mango: "bg-harvest-mango-wash text-harvest-mango-ink",
         clay: "bg-harvest-clay-wash text-harvest-clay-ink",
         open: "bg-harvest-open-bg text-harvest-open",

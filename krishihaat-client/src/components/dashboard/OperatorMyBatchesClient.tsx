@@ -305,7 +305,7 @@ export function OperatorMyBatchesClient() {
                               <div className="min-w-0">
                                 <Link
                                   href={`/dashboard/operator/my-batches/${batch._id}`}
-                                  className="block truncate font-semibold text-harvest-forest hover:underline"
+                                  className="block truncate font-semibold text-harvest-brand hover:underline"
                                 >
                                   {batch.title}
                                 </Link>

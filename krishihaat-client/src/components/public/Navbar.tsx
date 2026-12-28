@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Brand } from "@/components/brand/Logo";
 import { useLogout } from "@/components/auth/use-logout";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   DropdownMenu,
@@ -66,9 +67,24 @@ export function Navbar() {
       }
     };
     const handlePointerDown = (event: PointerEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) {
-        setOpenPath(null);
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
       }
+      if (navRef.current?.contains(target)) {
+        return;
+      }
+      // Radix menus portal outside the header; interacting with the mobile
+      // theme dropdown should not dismiss the mobile navigation drawer.
+      if (
+        target instanceof Element &&
+        target.closest(
+          '[data-slot="dropdown-menu-content"], [data-radix-popper-content-wrapper]',
+        )
+      ) {
+        return;
+      }
+      setOpenPath(null);
     };
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("pointerdown", handlePointerDown);
@@ -106,6 +122,7 @@ export function Navbar() {
         </nav>
 
         <div className="kh-nav__actions">
+          <ThemeToggle className="kh-nav__desktop-theme" />
           <div className="nav-auth nav-auth--guest">
             <Link className="btn btn--ghost" href="/login">
               Login
@@ -205,6 +222,10 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
+        <div className="kh-nav__mobile-theme">
+          <span>Theme</span>
+          <ThemeToggle />
+        </div>
         <div className="kh-nav__mobile-auth">
           {user ? (
             <div className="kh-mobile-user">

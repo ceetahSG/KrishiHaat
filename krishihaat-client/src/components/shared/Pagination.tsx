@@ -38,7 +38,7 @@ export function getPaginationTokens(page: number, totalPages: number): PageToken
 const itemBase =
   "inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-[9px] border px-2.5 text-[0.78rem] font-semibold transition-colors";
 const itemIdle =
-  "border-harvest-chaff bg-harvest-cotton text-harvest-forest hover:border-harvest-forest hover:bg-harvest-forest-wash";
+  "border-harvest-chaff bg-harvest-cotton text-harvest-brand hover:border-harvest-brand-border hover:bg-harvest-forest-wash";
 const itemDisabled =
   "pointer-events-none border-harvest-chaff-soft bg-harvest-husk/60 text-harvest-ink-faint opacity-60";
 
@@ -105,7 +105,7 @@ export function Pagination({
                   aria-current="page"
                   className={cn(
                     itemBase,
-                    "border-harvest-forest bg-harvest-forest text-harvest-rice",
+                    "border-harvest-brand-surface bg-harvest-brand-surface text-harvest-rice",
                   )}
                 >
                   {token}

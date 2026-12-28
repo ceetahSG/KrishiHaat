@@ -7,8 +7,7 @@
 @import "../styles/components.css" layer(components);
 @import "../styles/dashboard.css" layer(components);
 
-/* The Harvest Ledger is a light-only system: scope Tailwind's dark variant to
-   an explicit class so it never activates from prefers-color-scheme. */
+/* Class-based dark mode driven by next-themes (`.dark` on <html>). */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -92,6 +91,13 @@
   --color-harvest-neutral: var(--status-neutral-fg);
   --color-harvest-neutral-bg: var(--status-neutral-bg);
 
+  /* Semantic helpers for theme-aware utilities. */
+  --color-harvest-brand: var(--text-brand);
+  --color-harvest-brand-surface: var(--surface-brand);
+  --color-harvest-brand-border: var(--border-brand);
+  --color-harvest-strong: var(--text-strong);
+  --color-harvest-warning: var(--text-warning);
+
   --radius-xs: 0.375rem;
   --radius-sm: 0.625rem;
   --radius-md: 0.75rem;
@@ -117,28 +123,28 @@
   --card-foreground: var(--text-primary);
   --popover: var(--color-cotton);
   --popover-foreground: var(--text-primary);
-  --primary: var(--color-forest);
-  --primary-foreground: var(--color-rice);
+  --primary: var(--surface-brand);
+  --primary-foreground: var(--surface-brand-foreground);
   --secondary: var(--color-husk);
   --secondary-foreground: var(--text-primary);
   --muted: var(--color-husk);
   --muted-foreground: var(--text-secondary);
   --accent: var(--color-forest-wash);
-  --accent-foreground: var(--color-forest-deep);
-  --destructive: var(--status-danger-fg);
-  --destructive-foreground: #fffaf3;
+  --accent-foreground: var(--text-strong);
+  --destructive: var(--surface-danger);
+  --destructive-foreground: var(--text-on-danger);
   --border: var(--border-subtle);
   --input: var(--color-chaff);
   --ring: var(--color-mango-ink);
   --chart-1: var(--color-mango);
-  --chart-2: var(--color-forest-mid);
-  --chart-3: #5b8a6d;
-  --chart-4: var(--color-clay);
-  --chart-5: #3b7c8c;
+  --chart-2: var(--chart-secondary);
+  --chart-3: var(--chart-mid);
+  --chart-4: var(--chart-clay);
+  --chart-5: var(--chart-info);
   --sidebar: var(--color-forest-deep);
   --sidebar-foreground: var(--color-rice);
   --sidebar-primary: var(--color-mango);
-  --sidebar-primary-foreground: var(--color-ink);
+  --sidebar-primary-foreground: var(--text-on-accent);
   --sidebar-accent: rgba(250, 246, 238, 0.11);
   --sidebar-accent-foreground: var(--color-rice);
   --sidebar-border: rgba(250, 246, 238, 0.14);
@@ -168,9 +174,9 @@
   }
 }
 
-/* Sonner toasts — themed to the forest ledger surface (light-only system). */
+/* Sonner toasts — always the dark forest ledger surface in both themes. */
 .kh-toast {
-  border: 1px solid rgba(250, 246, 238, 0.14) !important;
+  border: 1px solid var(--border-on-dark) !important;
   border-radius: var(--radius-md) !important;
   background: var(--color-forest-deep) !important;
   color: var(--color-rice) !important;
@@ -189,7 +195,7 @@
 .kh-toast [data-button] {
   border-radius: var(--radius-xs);
   background: var(--color-mango);
-  color: var(--color-ink);
+  color: var(--text-on-accent);
   font-weight: 650;
 }
 .kh-toast [data-cancel-button] {

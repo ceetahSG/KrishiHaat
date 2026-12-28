@@ -134,7 +134,7 @@ export function UserPaymentsClient() {
                           <td>
                             <StatusBadge tone={badge.tone} label={badge.label} />
                             {payment.isTestFixture ? (
-                              <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                              <div className="mt-1 text-xs font-semibold text-harvest-warning">
                                 Demo fixture — not a real payment
                               </div>
                             ) : null}

@@ -58,6 +58,52 @@
   --accent-text: var(--color-mango-ink);
 
   /* ------------------------------------------------------------------------
+     Component roles — separate brand surfaces from brand text so dark mode
+     can lighten links/icons without turning filled buttons into light chips.
+     ------------------------------------------------------------------------ */
+  --text-brand: var(--color-forest);
+  --text-brand-hover: var(--color-forest-mid);
+  --text-brand-soft: var(--color-forest-mid);
+  --text-strong: var(--color-forest-deep);
+  --text-warning: var(--color-clay);
+  --text-on-accent: #1c2a22;
+  --text-on-danger: #fffaf3;
+
+  --surface-brand: var(--color-forest);
+  --surface-brand-hover: var(--color-forest-mid);
+  --surface-brand-foreground: var(--color-rice);
+  --surface-danger: var(--status-danger-fg);
+  --surface-danger-hover: #81231d;
+  --surface-chrome: #eee7d9;
+
+  --border-brand-hover: var(--color-forest-mid);
+  --border-on-dark: rgba(250, 246, 238, 0.14);
+
+  /* Translucent surfaces and scrims */
+  --overlay-canvas: rgba(250, 246, 238, 0.95);
+  --overlay-chip: rgba(255, 253, 248, 0.92);
+  --overlay-tint: rgba(250, 246, 238, 0.5);
+  --overlay-surface-soft: rgba(255, 253, 248, 0.55);
+  --overlay-surface-hover: rgba(255, 253, 248, 0.6);
+  --overlay-url: rgba(255, 253, 248, 0.7);
+  --overlay-scrim: rgba(14, 46, 29, 0.5);
+
+  /* Charts & data visualisation */
+  --chart-bar: var(--color-forest);
+  --chart-secondary: var(--color-forest-mid);
+  --chart-clay: var(--color-clay);
+  --chart-mid: #5b8a6d;
+  --chart-info: #3b7c8c;
+  --chart-wheat: #b6935c;
+  --chart-grid: var(--color-chaff-soft);
+  --chart-axis: var(--color-chaff);
+  --chart-tick: var(--color-ink-soft);
+  --chart-cursor: var(--color-husk);
+  --tooltip-bg: var(--color-cotton);
+  --tooltip-border: var(--color-chaff);
+  --tooltip-text: var(--color-ink);
+
+  /* ------------------------------------------------------------------------
      Status colours — the one source of truth for StatusBadge
      Every pairing is AA (≥ 4.5:1) at 12px+.
      ------------------------------------------------------------------------ */
@@ -191,6 +237,8 @@
   --focus-outline: 2px solid var(--color-mango-ink);
   --focus-offset: 3px;
   --focus-halo: 0 0 0 5px rgba(233, 144, 40, 0.26);
+  --focus-error-halo: 0 0 0 4px rgba(155, 44, 37, 0.14);
+  --focus-error-halo-sm: 0 0 0 3px rgba(155, 44, 37, 0.12);
 
   /* Layering */
   --z-base: 1;
@@ -207,6 +255,109 @@
      xl  1280–1535 desktop
      2xl ≥ 1536    wide desktop
   */
+}
+
+/* ==========================================================================
+   Dark theme — the same ledger after dusk.
+   Raw dark-band materials (forest, forest-deep, mango, clay) stay fixed so
+   hero/footer/sidebar bands keep their character; surface, border, text and
+   status roles are overridden to keep AA contrast on dark canvases.
+   ========================================================================== */
+:root.dark {
+  color-scheme: dark;
+
+  --color-cotton: #16281f;
+  --color-husk: #1c3024;
+  --color-chaff: #5c7b69;
+  --color-chaff-soft: #31493b;
+
+  --color-ink: #f2ecdf;
+  --color-ink-soft: #b8c5bb;
+  --color-ink-faint: #93a398;
+
+  --color-forest-soft: #1b3a2a;
+  --color-forest-wash: #173023;
+
+  --color-mango-ink: #f2b56b;
+  --color-mango-wash: #3a2a12;
+
+  --color-clay-ink: #f1aa8e;
+  --color-clay-wash: #3a2118;
+
+  --surface-canvas: #0f1d16;
+  --surface-brand: #2a6442;
+  --surface-brand-hover: #32774f;
+
+  --text-brand: #8ccfa5;
+  --text-brand-hover: #a9e0bd;
+  --text-brand-soft: #8ccfa5;
+  --text-strong: var(--color-ink);
+  --text-warning: var(--color-clay-ink);
+
+  --border-brand: #5f9f7b;
+  --border-brand-hover: #6fb38b;
+
+  --surface-danger: #b23a32;
+  --surface-danger-hover: #9d2f28;
+  --surface-chrome: #12211a;
+
+  --overlay-canvas: rgba(15, 29, 22, 0.95);
+  --overlay-chip: rgba(22, 40, 31, 0.92);
+  --overlay-tint: rgba(250, 246, 238, 0.04);
+  --overlay-surface-soft: rgba(22, 40, 31, 0.55);
+  --overlay-surface-hover: rgba(22, 40, 31, 0.6);
+  --overlay-url: rgba(250, 246, 238, 0.06);
+  --overlay-scrim: rgba(4, 12, 8, 0.65);
+
+  --status-open-fg: #83d6a6;
+  --status-open-bg: #123324;
+  --status-open-dot: #83d6a6;
+
+  --status-info-fg: #8fd4e2;
+  --status-info-bg: #102b33;
+  --status-info-dot: #8fd4e2;
+
+  --status-warn-fg: #f4cc80;
+  --status-warn-bg: #33260f;
+  --status-warn-dot: #f4cc80;
+
+  --status-refund-fg: #f3b195;
+  --status-refund-bg: #351d14;
+  --status-refund-dot: #f3b195;
+
+  --status-success-fg: #86d8aa;
+  --status-success-bg: #112f21;
+  --status-success-dot: #86d8aa;
+
+  --status-danger-fg: #f7aaa2;
+  --status-danger-bg: #3a1a18;
+  --status-danger-dot: #f7aaa2;
+
+  --status-rose-fg: #f1aab9;
+  --status-rose-bg: #351a24;
+  --status-rose-dot: #f1aab9;
+
+  --status-neutral-fg: #bcc8cc;
+  --status-neutral-bg: #1d292d;
+  --status-neutral-dot: #bcc8cc;
+
+  --chart-bar: #63b385;
+  --chart-secondary: #74b591;
+  --chart-clay: #e08b66;
+  --chart-mid: #8cc9a7;
+  --chart-info: #5fb3c4;
+  --chart-wheat: #d0ab6f;
+
+  --focus-outline: 2px solid var(--color-mango-bright);
+  --focus-halo: 0 0 0 5px rgba(227, 154, 43, 0.32);
+  --focus-error-halo: 0 0 0 4px rgba(247, 170, 162, 0.24);
+  --focus-error-halo-sm: 0 0 0 3px rgba(247, 170, 162, 0.22);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 18px 40px -26px rgba(0, 0, 0, 0.75);
+  --shadow-float: 0 28px 70px -28px rgba(0, 0, 0, 0.8);
+  --shadow-dialog: 0 40px 100px -30px rgba(0, 0, 0, 0.85);
 }
 
 /* Favicon-safe tint for native controls */

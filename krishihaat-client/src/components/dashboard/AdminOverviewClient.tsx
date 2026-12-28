@@ -195,27 +195,33 @@ export function AdminOverviewClient() {
                     data={stats.revenueByCategory}
                     margin={{ top: 10, right: 16, left: 8, bottom: 12 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#ebe3d4" vertical={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="var(--chart-grid)"
+                      vertical={false}
+                    />
                     <XAxis
                       dataKey="category"
-                      tick={{ fill: "#4f6157", fontSize: 12 }}
-                      axisLine={{ stroke: "#ded4c0" }}
+                      tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
+                      axisLine={{ stroke: "var(--chart-axis)" }}
                       tickLine={false}
                     />
                     <YAxis
-                      tick={{ fill: "#4f6157", fontSize: 12 }}
+                      tick={{ fill: "var(--chart-tick)", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                       tickFormatter={(value: number) => `৳${formatNumber(value)}`}
                     />
                     <Tooltip
-                      cursor={{ fill: "#f2ecdf" }}
+                      cursor={{ fill: "var(--chart-cursor)" }}
                       contentStyle={{
-                        backgroundColor: "#fffdf8",
-                        borderColor: "#ded4c0",
+                        backgroundColor: "var(--tooltip-bg)",
+                        borderColor: "var(--tooltip-border)",
                         borderRadius: "10px",
-                        color: "#1c2a22",
+                        color: "var(--tooltip-text)",
                       }}
+                      labelStyle={{ color: "var(--tooltip-text)" }}
+                      itemStyle={{ color: "var(--tooltip-text)" }}
                       formatter={(value) => [
                         formatTaka(typeof value === "number" ? value : Number(value ?? 0)),
                         "Revenue",
@@ -223,7 +229,7 @@ export function AdminOverviewClient() {
                     />
                     <Bar
                       dataKey="revenue"
-                      fill="#1f4d2e"
+                      fill="var(--chart-bar)"
                       radius={[8, 8, 0, 0]}
                       maxBarSize={52}
                     />

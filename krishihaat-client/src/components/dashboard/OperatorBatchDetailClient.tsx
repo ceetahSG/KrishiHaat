@@ -255,7 +255,7 @@ export function OperatorBatchDetailClient() {
                         <td>
                           <StatusBadge tone={paymentBadge.tone} label={paymentBadge.label} />
                           {order.isTestFixture ? (
-                            <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                            <div className="mt-1 text-xs font-semibold text-harvest-warning">
                               Demo fixture — not a real payment
                             </div>
                           ) : null}

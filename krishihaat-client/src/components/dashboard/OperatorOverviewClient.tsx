@@ -239,7 +239,7 @@ export function OperatorOverviewClient() {
                         <td>
                           <Link
                             href={`/dashboard/operator/my-batches/${batch._id}`}
-                            className="font-semibold text-harvest-forest hover:underline"
+                            className="font-semibold text-harvest-brand hover:underline"
                           >
                             {batch.title}
                           </Link>

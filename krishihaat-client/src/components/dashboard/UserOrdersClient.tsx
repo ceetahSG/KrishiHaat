@@ -213,7 +213,7 @@ export function UserOrdersClient() {
                               <div className="min-w-0">
                                 <Link
                                   href={`/batches/${order.batchId}`}
-                                  className="block truncate font-semibold text-harvest-forest hover:underline"
+                                  className="block truncate font-semibold text-harvest-brand hover:underline"
                                 >
                                   {order.batchTitle}
                                 </Link>
@@ -239,7 +239,7 @@ export function UserOrdersClient() {
                           <td>
                             <StatusBadge tone={paymentBadge.tone} label={paymentBadge.label} />
                             {order.isTestFixture ? (
-                              <div className="mt-1 text-xs font-semibold text-harvest-clay">
+                              <div className="mt-1 text-xs font-semibold text-harvest-warning">
                                 Demo fixture — not a real payment
                               </div>
                             ) : null}
